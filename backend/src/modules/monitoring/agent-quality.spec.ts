@@ -465,6 +465,22 @@ describe('runs on another target (R60a, R61)', () => {
       page({ ...FILTER, set: 'set-m' }).rows.map((r) => r.agentKey),
     ).toEqual(['insights-analyst']);
   });
+
+  it("find the set of an old run (no setId) among its own agent's sets", () => {
+    const old = { ...asWorkflow, setId: undefined, caseIds: ['a1'] };
+    const rows = buildAgentQualityPage({
+      agents: [AGENT, OTHER],
+      runs: new Map([
+        ['assistant', [old]],
+        ['insights-analyst', [] as EvalRunView[]],
+      ]),
+      liveCalls: [],
+      liveModels: [],
+      filter: { ...FILTER, set: 'set-a' },
+    }).rows;
+    const michael = rows.find((r) => r.agentKey === 'insights-analyst');
+    expect(michael?.eval.lastRun?.jobId).toBe(asWorkflow.jobId);
+  });
 });
 
 function call(over: Partial<LiveCall> = {}): LiveCall {

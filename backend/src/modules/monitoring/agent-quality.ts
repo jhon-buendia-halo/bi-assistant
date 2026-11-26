@@ -299,18 +299,25 @@ export function liveFigures(calls: LiveCall[]): AgentQualityRow['live'] {
 /**
  * The runs regrouped by the agent that answered (R61): a run whose questions
  * went to another target (`EVAL_TARGET`, agents-evals R252) belongs to that
- * target's row, not to the set's agent.
+ * target's row, not to the set's agent. An old run with no `setId` gets its
+ * set from the set's agent first, the only agent whose sets hold its cases.
  */
 export function byRunTarget(
   runs: Map<string, EvalRunView[]>,
+  agents: QualityAgent[] = [],
 ): Map<string, EvalRunView[]> {
   const out = new Map<string, EvalRunView[]>();
   for (const [key, list] of runs) {
     if (!out.has(key)) out.set(key, []);
+    const own = agents.find((a) => a.key === key);
     for (const run of list) {
       const owner = run.target ?? key;
       const into = out.get(owner) ?? [];
-      into.push(run);
+      const setId =
+        run.target && run.setId === undefined && own
+          ? (normaliseRuns(own, [run])[0]?.setId ?? undefined)
+          : undefined;
+      into.push(setId ? { ...run, setId } : run);
       out.set(owner, into);
     }
   }
@@ -324,7 +331,7 @@ function byName(a: string, b: string): number {
 /** The whole page. */
 export function buildAgentQualityPage(input: QualityInput): AgentQualityPage {
   const { agents, liveCalls, filter } = input;
-  const runs = byRunTarget(input.runs);
+  const runs = byRunTarget(input.runs, agents);
   const sorted = [...agents].sort((a, b) => byName(a.name, b.name));
   const allSets = agents.flatMap((a) => a.sets);
 
