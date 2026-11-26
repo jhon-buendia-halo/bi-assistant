@@ -316,6 +316,157 @@ describe('evalFigures', () => {
   });
 });
 
+/** A question asked 3 times in one run, one attempt per entry. */
+function repeated(
+  id: string,
+  attempts: {
+    passed: boolean;
+    ms: number;
+    cost: number | null;
+    calls?: { error?: string }[];
+    /** The model call reported no token numbers. */
+    unreported?: boolean;
+  }[],
+): EvalRunView['results'][number] {
+  const base = result(
+    id,
+    attempts.every((a) => a.passed),
+  );
+  return {
+    ...base,
+    runs: attempts.length,
+    passes: attempts.filter((a) => a.passed).length,
+    attempts: attempts.map((a, i) => ({
+      attempt: i + 1,
+      status: a.passed ? 'passed' : 'failed',
+      passed: a.passed,
+      scores: {},
+      checkResults: [],
+      answer: '',
+      toolCalls: (a.calls ?? []).map((c) => ({ name: 't', ...c })),
+      durationMs: a.ms,
+      usage: a.unreported
+        ? [
+            {
+              agent: 'assistant',
+              model: 'claude-sonnet-5-5',
+              inputTokens: 0,
+              cachedInputTokens: 0,
+              outputTokens: 0,
+              reasoningTokens: 0,
+              calls: 0,
+              unreportedCalls: 1,
+            },
+          ]
+        : [],
+      costUsd: a.cost,
+    })),
+  };
+}
+
+describe('repeated questions (R63, R64a)', () => {
+  it('counts each attempt as an answer for pass^3, tools, latency and cost', () => {
+    const r = run({
+      day: 3,
+      repeats: 3,
+      results: [
+        repeated('a1', [
+          { passed: true, ms: 1000, cost: 0.01, calls: [{}, {}] },
+          { passed: true, ms: 3000, cost: 0.03, calls: [{ error: 'x' }] },
+          { passed: true, ms: 2000, cost: null, calls: [{}] },
+        ]),
+        repeated('a2', [
+          { passed: true, ms: 4000, cost: 0.02 },
+          { passed: false, ms: 5000, cost: 0.02 },
+          { passed: true, ms: 6000, cost: 0.02 },
+        ]),
+      ],
+    });
+    const fig = evalFigures(AGENT, [r], FILTER);
+    expect(fig.pass3).toEqual({
+      state: 'ok',
+      value: 0.5,
+      cases: 2,
+      totalCases: 2,
+    });
+    expect(fig.questions).toBe(2);
+    expect(fig.answers).toBe(6);
+    expect(fig.toolCalls).toBe(4);
+    expect(fig.toolCallsPerQuestion).toBeCloseTo(4 / 6);
+    expect(fig.toolErrorRate).toBe(0.25);
+    expect(fig.p95Ms).toBe(6000);
+    expect(fig.costPerAnswerUsd).toBeCloseTo(0.1 / 5);
+  });
+
+  it('gives no cost when the calls reported no tokens, not $0', () => {
+    const r = run({
+      day: 3,
+      results: [
+        repeated('a1', [
+          { passed: true, ms: 10, cost: 0, unreported: true },
+          { passed: true, ms: 10, cost: 0, unreported: true },
+        ]),
+      ],
+    });
+    expect(evalFigures(AGENT, [r], FILTER).costPerAnswerUsd).toBeNull();
+  });
+
+  it('has no latency or cost without answers', () => {
+    const fig = evalFigures(AGENT, [run({ day: 1, results: [] })], FILTER);
+    expect(fig.p95Ms).toBeNull();
+    expect(fig.costPerAnswerUsd).toBeNull();
+  });
+});
+
+describe('runs on another target (R60a, R61)', () => {
+  const asWorkflow = run({
+    day: 4,
+    target: 'insights-analyst',
+    results: [
+      repeated('a1', [
+        { passed: true, ms: 1, cost: 0 },
+        { passed: true, ms: 1, cost: 0 },
+        { passed: true, ms: 1, cost: 0 },
+      ]),
+    ],
+  });
+  const page = (filter: QualityFilter) =>
+    buildAgentQualityPage({
+      agents: [AGENT, OTHER],
+      runs: new Map([
+        ['assistant', [run({ day: 2 }), asWorkflow]],
+        ['insights-analyst', [] as EvalRunView[]],
+      ]),
+      liveCalls: [],
+      liveModels: [],
+      filter,
+    });
+
+  it("count in the target's row, not the set's agent's", () => {
+    const [emily, michael] = page(FILTER).rows;
+    expect(emily.eval.lastRun?.jobId).not.toBe(asWorkflow.jobId);
+    expect(emily.eval.runs).toBe(1);
+    expect(michael.eval.lastRun?.jobId).toBe(asWorkflow.jobId);
+    expect(michael.eval.pass3).toEqual({
+      state: 'ok',
+      value: 1,
+      cases: 1,
+      totalCases: 1,
+    });
+  });
+
+  it("show the target's row beside the owner's under the set filter", () => {
+    const rows = page({ ...FILTER, set: 'set-a' }).rows;
+    expect(rows.map((r) => r.agentKey)).toEqual([
+      'assistant',
+      'insights-analyst',
+    ]);
+    expect(
+      page({ ...FILTER, set: 'set-m' }).rows.map((r) => r.agentKey),
+    ).toEqual(['insights-analyst']);
+  });
+});
+
 function call(over: Partial<LiveCall> = {}): LiveCall {
   return {
     agentId: 'assistant',

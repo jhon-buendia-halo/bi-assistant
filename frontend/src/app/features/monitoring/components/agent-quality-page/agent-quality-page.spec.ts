@@ -32,8 +32,11 @@ function row(
       pass3: { state: 'ok', value: 0.5, cases: 8, totalCases: 10 },
       questions: 30,
       toolCalls: 75,
+      answers: 30,
       toolCallsPerQuestion: 2.5,
       toolErrorRate: 0.04,
+      p95Ms: 42100,
+      costPerAnswerUsd: 0.0871,
     },
     live: { calls: 12, p95Ms: 17300, pricedCalls: 12, costPerCallUsd: 0.0213 },
     ...extra,
@@ -130,6 +133,8 @@ describe('AgentQualityPage', () => {
     expect(text('agent-quality-pass3-assistant')).toBe('50% (8 of 10)');
     expect(text('agent-quality-tools-assistant')).toBe('2.5');
     expect(text('agent-quality-tool-errors-assistant')).toBe('4.0 %');
+    expect(text('agent-quality-eval-p95-assistant')).toBe('42.1 s');
+    expect(text('agent-quality-eval-cost-assistant')).toBe('$0.0871');
     expect(text('agent-quality-p95-assistant')).toBe('17.3 s');
     expect(text('agent-quality-cost-assistant')).toBe('$0.0213');
     expect(text('agent-quality-last-assistant')).toBe('Nov 21');

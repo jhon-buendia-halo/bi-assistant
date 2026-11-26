@@ -55,12 +55,19 @@ export interface AgentQualityRow {
       | { state: 'needs-runs'; runs: 0 | 1 | 2 }
       | { state: 'unknown-model' }
       | null;
-    /** Case results counted for the tool figures. */
+    /** Case results of the runs on M. */
     questions: number;
+    /** Answers of those results: each attempt of a repeated question (R63). */
+    answers: number;
     toolCalls: number;
+    /** Tool calls over answers. */
     toolCallsPerQuestion: number | null;
     /** 0..1. */
     toolErrorRate: number | null;
+    /** Nearest-rank p95 of the answers' wall time (R64a). */
+    p95Ms: number | null;
+    /** Mean cost of the priced answers, US dollars (R64a). */
+    costPerAnswerUsd: number | null;
   };
   live: {
     calls: number;

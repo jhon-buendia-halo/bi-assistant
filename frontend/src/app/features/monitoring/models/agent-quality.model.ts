@@ -47,9 +47,15 @@ export interface AgentQualityEval {
   lastRun: { jobId: string; at: string; passed: number; total: number } | null;
   pass3: QualityPass3 | null;
   questions: number;
+  /** Each attempt of a repeated question is one answer. */
+  answers: number;
   toolCalls: number;
   toolCallsPerQuestion: number | null;
   toolErrorRate: number | null;
+  /** p95 wall time of the answers (eval runs). */
+  p95Ms: number | null;
+  /** Mean cost of the priced answers (eval runs). */
+  costPerAnswerUsd: number | null;
 }
 
 export interface AgentQualityLive {

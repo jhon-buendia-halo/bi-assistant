@@ -160,6 +160,12 @@
               Tool errors
             </th>
             <th scope="col" class="px-3 py-2 text-right font-medium">
+              p95 latency (eval)
+            </th>
+            <th scope="col" class="px-3 py-2 text-right font-medium">
+              Cost per answer (eval)
+            </th>
+            <th scope="col" class="px-3 py-2 text-right font-medium">
               p95 latency (live)
             </th>
             <th scope="col" class="px-3 py-2 text-right font-medium">
@@ -258,6 +264,18 @@
               >
                 {{ formatErrorRate(row.eval.toolErrorRate) }}
               </td>
+              <td
+                class="px-3 py-2 text-right whitespace-nowrap tabular-nums"
+                [attr.data-testid]="'agent-quality-eval-p95-' + row.agentKey"
+              >
+                {{ formatDuration(row.eval.p95Ms) }}
+              </td>
+              <td
+                class="px-3 py-2 text-right whitespace-nowrap tabular-nums"
+                [attr.data-testid]="'agent-quality-eval-cost-' + row.agentKey"
+              >
+                {{ formatCost(row.eval.costPerAnswerUsd) }}
+              </td>
 
               <td
                 class="px-3 py-2 text-right whitespace-nowrap tabular-nums"
@@ -295,10 +313,11 @@
     </div>
 
     <p data-testid="agent-quality-legend" class="text-[12px] text-fg-muted">
-      pass^3: share of questions that passed in each of their last 3 runs on the
-      same model. Eval figures come from the agent persona's eval runs; live
-      figures from its LLM calls outside eval runs. Choose a row to open its
-      eval executions.
+      pass^3: share of questions whose last 3 answers on the same model all
+      passed (each repeat counts as an answer). Eval figures come from the eval
+      runs the agent persona answered, including another persona's questions put
+      to it; live figures from its LLM calls outside eval runs. Choose a row to
+      open its eval executions.
     </p>
   }
 </div>

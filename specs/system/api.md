@@ -1457,16 +1457,19 @@ interface AgentQualityRow {
       | { state: 'needs-runs'; runs: 0 | 1 | 2 }
       | { state: 'unknown-model' }
       | null;                     // null unless eval.state === 'ok'
-    questions: number;            // case results counted for the tool figures
+    questions: number;            // case results of the runs on M
+    answers: number;              // their answers: each attempt of a repeated question (monitoring R63)
     toolCalls: number;
-    toolCallsPerQuestion: number | null;
+    toolCallsPerQuestion: number | null; // tool calls over answers
     toolErrorRate: number | null; // 0..1
+    p95Ms: number | null;         // nearest-rank p95 of the answers' wall time (monitoring R64a)
+    costPerAnswerUsd: number | null; // mean cost of the priced answers (monitoring R64a)
   };
   live: { calls: number; p95Ms: number | null; pricedCalls: number; costPerCallUsd: number | null };
 }
 ```
 
-- Live calls are the `model_generation` calls of the row's `agentId` in the period (and of the model when filtered) whose trace has no span with `metadata."eval-run-id"` (data-model 1.2); the formulas for pass rate, pass^3, tool figures, p95 and cost are monitoring R61-R65.
+- Live calls are the `model_generation` calls of the row's `agentId` in the period (and of the model when filtered) whose trace has no span with `metadata."eval-run-id"` (data-model 1.2); the formulas for pass rate, pass^3, tool figures, p95 and cost are monitoring R61-R65 (eval latency and cost R64a). A run whose questions went to another target (`target`, agents-evals R252) counts in the target's row (R61).
 
 ### 2.9 Testing data
 
