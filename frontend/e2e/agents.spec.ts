@@ -1042,6 +1042,7 @@ const EVAL_SETS: ReadonlyArray<[id: string, name: string, questions: number]> =
     ['health-insurance', 'Health Insurance', 42],
     ['genomics', 'Genomics', 49],
     ['supply-chain', 'Supply Chain', 20],
+    ['ecommerce', 'E-commerce (Edge Cases)', 100],
     ['marketing-analytics', 'Marketing Analytics', 56],
     ['marketing-analytics-rest', 'Marketing Analytics (REST API)', 56],
     ['marketing-analytics-databricks', 'Marketing Analytics (Databricks)', 56],

@@ -44,6 +44,11 @@ import { INSIGHTS_ANALYST_EDGE_EVAL_SET } from './insights-analyst-edge.evals';
 import { INSIGHTS_ANALYST_RETAIL_EVAL_SET } from './insights-analyst-retail.evals';
 import { IMAGE_READER_EVAL_SET } from './image-reader.evals';
 import {
+  MATRIX_EXPLAIN_EVAL_SET,
+  MATRIX_READINESS_EVAL_SET,
+  MATRIX_TRAPS_EVAL_SET,
+} from './persona-matrix.evals';
+import {
   READINESS_WORKFLOW_EVAL_TARGET,
   readinessWorkflowEvalTarget,
 } from './readiness-workflow-target';
@@ -74,6 +79,9 @@ export const EVAL_SETS: AssistantEvalSet[] = [
   RESULT_EXPLORER_EDGE_EVAL_SET,
   SITE_REVIEWER_EVAL_SET,
   BI_ANALYST_EVAL_SET,
+  MATRIX_EXPLAIN_EVAL_SET,
+  MATRIX_READINESS_EVAL_SET,
+  MATRIX_TRAPS_EVAL_SET,
 ];
 
 /** The registry key a set runs on. */

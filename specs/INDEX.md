@@ -529,7 +529,7 @@ specs/capabilities/agent-panel/spec.md:103-138  ### Feature: Agent panel
 specs/capabilities/agent-panel/spec.md:140-151  ## Acceptance
 
 specs/capabilities/agents-evals/spec.md:5-39  ## Concepts
-specs/capabilities/agents-evals/spec.md:41-725  ## Rules
+specs/capabilities/agents-evals/spec.md:41-726  ## Rules
 specs/capabilities/agents-evals/spec.md:44-44  R1 The **Agent personas** screen SHALL be the Agent Hub. It SHALL show th
 specs/capabilities/agents-evals/spec.md:45-45  R2 Search SHALL match the trimmed query, case-insensitively, as a substri
 specs/capabilities/agents-evals/spec.md:46-46  R3 Every section SHALL show all its cards; there is no `Show more` or `Sh
@@ -654,131 +654,131 @@ specs/capabilities/agents-evals/spec.md:417-417  R111 **Eval runs are background
 specs/capabilities/agents-evals/spec.md:418-418  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
 specs/capabilities/agents-evals/spec.md:419-419  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
 specs/capabilities/agents-evals/spec.md:420-420  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
-specs/capabilities/agents-evals/spec.md:422-448  ### Question bank files and the validator
+specs/capabilities/agents-evals/spec.md:422-449  ### Question bank files and the validator
 specs/capabilities/agents-evals/spec.md:424-424  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
 specs/capabilities/agents-evals/spec.md:425-432  R248 The system SHALL refuse to start, with an error naming the file and th
 specs/capabilities/agents-evals/spec.md:433-433  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
 specs/capabilities/agents-evals/spec.md:434-434  R250 The system SHALL offer a **validator**, run from the command line with
 specs/capabilities/agents-evals/spec.md:435-435  R251 The command-line run of R42 SHALL take exactly one selection: a set id
-specs/capabilities/agents-evals/spec.md:436-436  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
-specs/capabilities/agents-evals/spec.md:437-437  R253 A whole-workflow target (the `insights-analyst` target, [agents.md](..
-specs/capabilities/agents-evals/spec.md:438-438  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
-specs/capabilities/agents-evals/spec.md:439-439  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
-specs/capabilities/agents-evals/spec.md:440-440  R256 A target MAY declare a case **not applicable**: one that takes away a
-specs/capabilities/agents-evals/spec.md:441-441  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
-specs/capabilities/agents-evals/spec.md:442-442  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
-specs/capabilities/agents-evals/spec.md:443-443  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
-specs/capabilities/agents-evals/spec.md:444-444  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
-specs/capabilities/agents-evals/spec.md:445-445  R261 A failed question **broke at** the first step, in run order (Plan, Ana
-specs/capabilities/agents-evals/spec.md:446-446  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
-specs/capabilities/agents-evals/spec.md:447-447  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
-specs/capabilities/agents-evals/spec.md:448-448  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
-specs/capabilities/agents-evals/spec.md:450-477  ### REST samples and the REST-only set
-specs/capabilities/agents-evals/spec.md:454-471  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
-specs/capabilities/agents-evals/spec.md:472-472  R165 A run SHALL select the API variant through its datasource. Each server
-specs/capabilities/agents-evals/spec.md:473-473  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
-specs/capabilities/agents-evals/spec.md:474-474  R167 `down-shirt-number` SHALL have no reference query, because it could ne
-specs/capabilities/agents-evals/spec.md:475-475  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
-specs/capabilities/agents-evals/spec.md:476-476  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
-specs/capabilities/agents-evals/spec.md:477-477  R170 The `next-url` variant serves a paging style the connector cannot foll
-specs/capabilities/agents-evals/spec.md:479-506  ### Databricks samples and the Databricks-only set
-specs/capabilities/agents-evals/spec.md:483-483  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
-specs/capabilities/agents-evals/spec.md:484-484  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
-specs/capabilities/agents-evals/spec.md:485-485  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
-specs/capabilities/agents-evals/spec.md:486-486  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
-specs/capabilities/agents-evals/spec.md:487-487  R188 A unit test SHALL hold every Databricks reference of every set, withou
-specs/capabilities/agents-evals/spec.md:488-503  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
-specs/capabilities/agents-evals/spec.md:504-504  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
-specs/capabilities/agents-evals/spec.md:505-505  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
-specs/capabilities/agents-evals/spec.md:506-506  R192 A Databricks reference SHALL be written with the canonical catalog ``
-specs/capabilities/agents-evals/spec.md:508-514  ### Dialect references
-specs/capabilities/agents-evals/spec.md:510-510  R204 Every case of the World Cup bank and the finance and marketing analyti
-specs/capabilities/agents-evals/spec.md:511-511  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
-specs/capabilities/agents-evals/spec.md:512-512  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
-specs/capabilities/agents-evals/spec.md:513-513  R207 A bank SHALL have one variant per datasource kind whose sample is in t
-specs/capabilities/agents-evals/spec.md:514-514  R208 Each SQLite reference SHALL be checked before it is committed by runni
-specs/capabilities/agents-evals/spec.md:516-577  ### Deterministic checks
-specs/capabilities/agents-evals/spec.md:518-522  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
-specs/capabilities/agents-evals/spec.md:523-523  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
-specs/capabilities/agents-evals/spec.md:524-524  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
-specs/capabilities/agents-evals/spec.md:525-543  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
-specs/capabilities/agents-evals/spec.md:544-550  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
-specs/capabilities/agents-evals/spec.md:551-551  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
-specs/capabilities/agents-evals/spec.md:552-557  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
-specs/capabilities/agents-evals/spec.md:558-558  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
-specs/capabilities/agents-evals/spec.md:559-559  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
-specs/capabilities/agents-evals/spec.md:560-560  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
-specs/capabilities/agents-evals/spec.md:561-561  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:562-562  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:563-566  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
-specs/capabilities/agents-evals/spec.md:567-567  R125 Every check in a question bank file MAY name the criterion it measures
-specs/capabilities/agents-evals/spec.md:568-577  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
-specs/capabilities/agents-evals/spec.md:579-597  ### Judge option, statuses and the run summary
-specs/capabilities/agents-evals/spec.md:583-583  R144 A run SHALL take a **judge option**: `off`, the default when none is g
-specs/capabilities/agents-evals/spec.md:584-584  R145 The LLM judge SHALL run on a question that has a rubric only when the
-specs/capabilities/agents-evals/spec.md:585-585  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
-specs/capabilities/agents-evals/spec.md:586-586  R147 Every question result SHALL carry its case's **category** when the cas
-specs/capabilities/agents-evals/spec.md:587-591  R148 Every run SHALL carry a **summary** of its finished results, updated a
-specs/capabilities/agents-evals/spec.md:592-592  R149 An open set's run controls SHALL include a select labelled **Judge** w
-specs/capabilities/agents-evals/spec.md:593-593  R150 The eval sets of R12 SHALL serve every case with a category and a spli
-specs/capabilities/agents-evals/spec.md:594-594  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
-specs/capabilities/agents-evals/spec.md:595-595  R152 An execution with at least one finished question SHALL show, when expa
-specs/capabilities/agents-evals/spec.md:596-596  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
-specs/capabilities/agents-evals/spec.md:597-597  R154 The command-line run (R42) SHALL read the judge option from the settin
-specs/capabilities/agents-evals/spec.md:599-656  ### Repeats, dev and held-out, tokens and cost
-specs/capabilities/agents-evals/spec.md:603-603  R209 A run SHALL take a **repeats** option, the number of attempts per ques
-specs/capabilities/agents-evals/spec.md:604-604  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
-specs/capabilities/agents-evals/spec.md:605-605  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
-specs/capabilities/agents-evals/spec.md:606-606  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
-specs/capabilities/agents-evals/spec.md:607-612  R213 The run summary (R148) SHALL also carry:
-specs/capabilities/agents-evals/spec.md:613-613  R214 An open set's run controls SHALL include a select labelled **Repeats**
-specs/capabilities/agents-evals/spec.md:614-614  R215 Every question result SHALL carry its case's **split**, `dev` or `held
-specs/capabilities/agents-evals/spec.md:615-620  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
-specs/capabilities/agents-evals/spec.md:621-627  R217 The Details panel (R37) SHALL show, for a question that has a result:
-specs/capabilities/agents-evals/spec.md:628-637  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
-specs/capabilities/agents-evals/spec.md:638-644  R219 Each attempt SHALL record the **usage** of every model call made for i
-specs/capabilities/agents-evals/spec.md:645-645  R220 Prices SHALL come from the **price table** bundled with the app ([data
-specs/capabilities/agents-evals/spec.md:646-648  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
-specs/capabilities/agents-evals/spec.md:649-654  R222 The command-line run (R42) SHALL also read:
-specs/capabilities/agents-evals/spec.md:655-655  R223 A command-line run SHALL be saved as a run started in the app is ([dat
-specs/capabilities/agents-evals/spec.md:656-656  R224 An **exported run file**, the input of the loop tools (R225 to R228),
-specs/capabilities/agents-evals/spec.md:658-693  ### Improvement loop tools
-specs/capabilities/agents-evals/spec.md:662-662  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
-specs/capabilities/agents-evals/spec.md:663-670  R226 `eval:diff` SHALL then print:
-specs/capabilities/agents-evals/spec.md:671-678  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
-specs/capabilities/agents-evals/spec.md:679-683  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
-specs/capabilities/agents-evals/spec.md:684-684  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
-specs/capabilities/agents-evals/spec.md:685-693  R230 The leak check SHALL reject an added line that holds:
-specs/capabilities/agents-evals/spec.md:695-725  ### Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:699-699  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
-specs/capabilities/agents-evals/spec.md:700-700  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
-specs/capabilities/agents-evals/spec.md:701-701  R233 The memory questions SHALL live in one question bank file, `memory.jso
-specs/capabilities/agents-evals/spec.md:702-707  R234 A **memory case** SHALL carry:
-specs/capabilities/agents-evals/spec.md:708-708  R235 The loader SHALL refuse to start, naming the file and the case as R248
-specs/capabilities/agents-evals/spec.md:709-715  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
-specs/capabilities/agents-evals/spec.md:716-716  R237 The validator (R250) SHALL take a memory set like any set, with no mod
-specs/capabilities/agents-evals/spec.md:717-717  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
-specs/capabilities/agents-evals/spec.md:718-718  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
-specs/capabilities/agents-evals/spec.md:719-719  R240 The attempt SHALL then **probe**: it asks the probe question as every
-specs/capabilities/agents-evals/spec.md:720-720  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
-specs/capabilities/agents-evals/spec.md:721-721  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
-specs/capabilities/agents-evals/spec.md:722-722  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
-specs/capabilities/agents-evals/spec.md:723-723  R244 The criteria SHALL include a memory bucket after cost and latency: **M
-specs/capabilities/agents-evals/spec.md:724-724  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
-specs/capabilities/agents-evals/spec.md:725-725  R246 The report and the command line SHALL write the arm's memory after the
-specs/capabilities/agents-evals/spec.md:728-776  ## Edge cases and errors
-specs/capabilities/agents-evals/spec.md:778-790  ## Contracts
-specs/capabilities/agents-evals/spec.md:792-794  ## UI
-specs/capabilities/agents-evals/spec.md:796-2161  ## Flows
-specs/capabilities/agents-evals/spec.md:1278-1374  ### Feature: Agent skills
-specs/capabilities/agents-evals/spec.md:1376-1634  ### Feature: Agent editor
-specs/capabilities/agents-evals/spec.md:1636-1722  ### Feature: Skill library
-specs/capabilities/agents-evals/spec.md:1724-1956  ### Feature: Built-in agent prompts
-specs/capabilities/agents-evals/spec.md:1958-2042  ### Feature: Improvement loop tools
-specs/capabilities/agents-evals/spec.md:2044-2124  ### Feature: Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:2126-2161  ### Feature: Databricks samples
-specs/capabilities/agents-evals/spec.md:2163-2176  ## Acceptance
-specs/capabilities/agents-evals/spec.md:2178-2200  ## Open questions
+specs/capabilities/agents-evals/spec.md:436-437  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
+specs/capabilities/agents-evals/spec.md:438-438  R253 A whole-workflow target (the `insights-analyst` target, [agents.md](..
+specs/capabilities/agents-evals/spec.md:439-439  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
+specs/capabilities/agents-evals/spec.md:440-440  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
+specs/capabilities/agents-evals/spec.md:441-441  R256 A target MAY declare a case **not applicable**: one that takes away a
+specs/capabilities/agents-evals/spec.md:442-442  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
+specs/capabilities/agents-evals/spec.md:443-443  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
+specs/capabilities/agents-evals/spec.md:444-444  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
+specs/capabilities/agents-evals/spec.md:445-445  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
+specs/capabilities/agents-evals/spec.md:446-446  R261 A failed question **broke at** the first step, in run order (Plan, Ana
+specs/capabilities/agents-evals/spec.md:447-447  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
+specs/capabilities/agents-evals/spec.md:448-448  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
+specs/capabilities/agents-evals/spec.md:449-449  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
+specs/capabilities/agents-evals/spec.md:451-478  ### REST samples and the REST-only set
+specs/capabilities/agents-evals/spec.md:455-472  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
+specs/capabilities/agents-evals/spec.md:473-473  R165 A run SHALL select the API variant through its datasource. Each server
+specs/capabilities/agents-evals/spec.md:474-474  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
+specs/capabilities/agents-evals/spec.md:475-475  R167 `down-shirt-number` SHALL have no reference query, because it could ne
+specs/capabilities/agents-evals/spec.md:476-476  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
+specs/capabilities/agents-evals/spec.md:477-477  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
+specs/capabilities/agents-evals/spec.md:478-478  R170 The `next-url` variant serves a paging style the connector cannot foll
+specs/capabilities/agents-evals/spec.md:480-507  ### Databricks samples and the Databricks-only set
+specs/capabilities/agents-evals/spec.md:484-484  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
+specs/capabilities/agents-evals/spec.md:485-485  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
+specs/capabilities/agents-evals/spec.md:486-486  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
+specs/capabilities/agents-evals/spec.md:487-487  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
+specs/capabilities/agents-evals/spec.md:488-488  R188 A unit test SHALL hold every Databricks reference of every set, withou
+specs/capabilities/agents-evals/spec.md:489-504  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
+specs/capabilities/agents-evals/spec.md:505-505  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
+specs/capabilities/agents-evals/spec.md:506-506  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
+specs/capabilities/agents-evals/spec.md:507-507  R192 A Databricks reference SHALL be written with the canonical catalog ``
+specs/capabilities/agents-evals/spec.md:509-515  ### Dialect references
+specs/capabilities/agents-evals/spec.md:511-511  R204 Every case of the World Cup bank and the finance and marketing analyti
+specs/capabilities/agents-evals/spec.md:512-512  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
+specs/capabilities/agents-evals/spec.md:513-513  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
+specs/capabilities/agents-evals/spec.md:514-514  R207 A bank SHALL have one variant per datasource kind whose sample is in t
+specs/capabilities/agents-evals/spec.md:515-515  R208 Each SQLite reference SHALL be checked before it is committed by runni
+specs/capabilities/agents-evals/spec.md:517-578  ### Deterministic checks
+specs/capabilities/agents-evals/spec.md:519-523  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
+specs/capabilities/agents-evals/spec.md:524-524  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
+specs/capabilities/agents-evals/spec.md:525-525  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
+specs/capabilities/agents-evals/spec.md:526-544  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
+specs/capabilities/agents-evals/spec.md:545-551  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
+specs/capabilities/agents-evals/spec.md:552-552  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
+specs/capabilities/agents-evals/spec.md:553-558  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
+specs/capabilities/agents-evals/spec.md:559-559  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
+specs/capabilities/agents-evals/spec.md:560-560  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
+specs/capabilities/agents-evals/spec.md:561-561  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
+specs/capabilities/agents-evals/spec.md:562-562  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:563-563  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:564-567  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
+specs/capabilities/agents-evals/spec.md:568-568  R125 Every check in a question bank file MAY name the criterion it measures
+specs/capabilities/agents-evals/spec.md:569-578  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
+specs/capabilities/agents-evals/spec.md:580-598  ### Judge option, statuses and the run summary
+specs/capabilities/agents-evals/spec.md:584-584  R144 A run SHALL take a **judge option**: `off`, the default when none is g
+specs/capabilities/agents-evals/spec.md:585-585  R145 The LLM judge SHALL run on a question that has a rubric only when the
+specs/capabilities/agents-evals/spec.md:586-586  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
+specs/capabilities/agents-evals/spec.md:587-587  R147 Every question result SHALL carry its case's **category** when the cas
+specs/capabilities/agents-evals/spec.md:588-592  R148 Every run SHALL carry a **summary** of its finished results, updated a
+specs/capabilities/agents-evals/spec.md:593-593  R149 An open set's run controls SHALL include a select labelled **Judge** w
+specs/capabilities/agents-evals/spec.md:594-594  R150 The eval sets of R12 SHALL serve every case with a category and a spli
+specs/capabilities/agents-evals/spec.md:595-595  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
+specs/capabilities/agents-evals/spec.md:596-596  R152 An execution with at least one finished question SHALL show, when expa
+specs/capabilities/agents-evals/spec.md:597-597  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
+specs/capabilities/agents-evals/spec.md:598-598  R154 The command-line run (R42) SHALL read the judge option from the settin
+specs/capabilities/agents-evals/spec.md:600-657  ### Repeats, dev and held-out, tokens and cost
+specs/capabilities/agents-evals/spec.md:604-604  R209 A run SHALL take a **repeats** option, the number of attempts per ques
+specs/capabilities/agents-evals/spec.md:605-605  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
+specs/capabilities/agents-evals/spec.md:606-606  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
+specs/capabilities/agents-evals/spec.md:607-607  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
+specs/capabilities/agents-evals/spec.md:608-613  R213 The run summary (R148) SHALL also carry:
+specs/capabilities/agents-evals/spec.md:614-614  R214 An open set's run controls SHALL include a select labelled **Repeats**
+specs/capabilities/agents-evals/spec.md:615-615  R215 Every question result SHALL carry its case's **split**, `dev` or `held
+specs/capabilities/agents-evals/spec.md:616-621  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
+specs/capabilities/agents-evals/spec.md:622-628  R217 The Details panel (R37) SHALL show, for a question that has a result:
+specs/capabilities/agents-evals/spec.md:629-638  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
+specs/capabilities/agents-evals/spec.md:639-645  R219 Each attempt SHALL record the **usage** of every model call made for i
+specs/capabilities/agents-evals/spec.md:646-646  R220 Prices SHALL come from the **price table** bundled with the app ([data
+specs/capabilities/agents-evals/spec.md:647-649  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
+specs/capabilities/agents-evals/spec.md:650-655  R222 The command-line run (R42) SHALL also read:
+specs/capabilities/agents-evals/spec.md:656-656  R223 A command-line run SHALL be saved as a run started in the app is ([dat
+specs/capabilities/agents-evals/spec.md:657-657  R224 An **exported run file**, the input of the loop tools (R225 to R228),
+specs/capabilities/agents-evals/spec.md:659-694  ### Improvement loop tools
+specs/capabilities/agents-evals/spec.md:663-663  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
+specs/capabilities/agents-evals/spec.md:664-671  R226 `eval:diff` SHALL then print:
+specs/capabilities/agents-evals/spec.md:672-679  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
+specs/capabilities/agents-evals/spec.md:680-684  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
+specs/capabilities/agents-evals/spec.md:685-685  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
+specs/capabilities/agents-evals/spec.md:686-694  R230 The leak check SHALL reject an added line that holds:
+specs/capabilities/agents-evals/spec.md:696-726  ### Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:700-700  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
+specs/capabilities/agents-evals/spec.md:701-701  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
+specs/capabilities/agents-evals/spec.md:702-702  R233 The memory questions SHALL live in one question bank file, `memory.jso
+specs/capabilities/agents-evals/spec.md:703-708  R234 A **memory case** SHALL carry:
+specs/capabilities/agents-evals/spec.md:709-709  R235 The loader SHALL refuse to start, naming the file and the case as R248
+specs/capabilities/agents-evals/spec.md:710-716  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
+specs/capabilities/agents-evals/spec.md:717-717  R237 The validator (R250) SHALL take a memory set like any set, with no mod
+specs/capabilities/agents-evals/spec.md:718-718  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
+specs/capabilities/agents-evals/spec.md:719-719  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
+specs/capabilities/agents-evals/spec.md:720-720  R240 The attempt SHALL then **probe**: it asks the probe question as every
+specs/capabilities/agents-evals/spec.md:721-721  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
+specs/capabilities/agents-evals/spec.md:722-722  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
+specs/capabilities/agents-evals/spec.md:723-723  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
+specs/capabilities/agents-evals/spec.md:724-724  R244 The criteria SHALL include a memory bucket after cost and latency: **M
+specs/capabilities/agents-evals/spec.md:725-725  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
+specs/capabilities/agents-evals/spec.md:726-726  R246 The report and the command line SHALL write the arm's memory after the
+specs/capabilities/agents-evals/spec.md:729-777  ## Edge cases and errors
+specs/capabilities/agents-evals/spec.md:779-791  ## Contracts
+specs/capabilities/agents-evals/spec.md:793-795  ## UI
+specs/capabilities/agents-evals/spec.md:797-2162  ## Flows
+specs/capabilities/agents-evals/spec.md:1279-1375  ### Feature: Agent skills
+specs/capabilities/agents-evals/spec.md:1377-1635  ### Feature: Agent editor
+specs/capabilities/agents-evals/spec.md:1637-1723  ### Feature: Skill library
+specs/capabilities/agents-evals/spec.md:1725-1957  ### Feature: Built-in agent prompts
+specs/capabilities/agents-evals/spec.md:1959-2043  ### Feature: Improvement loop tools
+specs/capabilities/agents-evals/spec.md:2045-2125  ### Feature: Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:2127-2162  ### Feature: Databricks samples
+specs/capabilities/agents-evals/spec.md:2164-2177  ## Acceptance
+specs/capabilities/agents-evals/spec.md:2179-2201  ## Open questions
 
 specs/capabilities/app-shell/spec.md:5-14  ## Concepts
 specs/capabilities/app-shell/spec.md:16-104  ## Rules
@@ -1310,7 +1310,7 @@ specs/capabilities/metrics/spec.md:134-137  ## Acceptance
 specs/capabilities/metrics/spec.md:139-146  ## Open questions
 
 specs/capabilities/monitoring/spec.md:7-13  ## Concepts
-specs/capabilities/monitoring/spec.md:15-134  ## Rules
+specs/capabilities/monitoring/spec.md:15-136  ## Rules
 specs/capabilities/monitoring/spec.md:18-18  R1 The system SHALL list **LLM calls**: one row per model call of one age
 specs/capabilities/monitoring/spec.md:19-19  R2 Rows SHALL be ordered by start time, newest first.
 specs/capabilities/monitoring/spec.md:20-20  R3 Each row SHALL show: **Started** (local date and time), **Agent person
@@ -1370,20 +1370,20 @@ specs/capabilities/monitoring/spec.md:120-120  R56 **Most expensive runs** SHALL
 specs/capabilities/monitoring/spec.md:121-123  R57 **Where the cost goes** SHALL split the period's cost into **Input** (
 specs/capabilities/monitoring/spec.md:124-124  R58 The **Agent quality** tab SHALL list one row per built-in agent person
 specs/capabilities/monitoring/spec.md:125-125  R59 The eval figures SHALL come from the agent persona's eval runs ([../ag
-specs/capabilities/monitoring/spec.md:126-126  R60 The filters SHALL be **Agent persona** (`All agent personas`), **Eval
-specs/capabilities/monitoring/spec.md:127-127  R61 **Which runs count.** Only runs with status `completed`. An old run's
-specs/capabilities/monitoring/spec.md:128-128  R62 **Eval pass rate (last run)** SHALL be the newest run's passed questio
-specs/capabilities/monitoring/spec.md:129-129  R63 **pass^3** is the share of questions that passed in each of their last
-specs/capabilities/monitoring/spec.md:130-130  R64 **Tool calls per question** SHALL be the tool calls of the runs on M o
-specs/capabilities/monitoring/spec.md:131-131  R65 **p95 latency (live)** SHALL be the nearest-rank 95th percentile of th
-specs/capabilities/monitoring/spec.md:132-132  R66 A row with no completed run ever SHALL show `No eval run yet` in the p
-specs/capabilities/monitoring/spec.md:133-133  R67 Choosing a row (click or Enter) SHALL open that agent persona's page o
-specs/capabilities/monitoring/spec.md:134-134  R68 `GET /monitoring/agent-quality` SHALL reject a From or To that is not
-specs/capabilities/monitoring/spec.md:136-155  ## Edge cases and errors
-specs/capabilities/monitoring/spec.md:157-162  ## Contracts
-specs/capabilities/monitoring/spec.md:164-174  ## UI
-specs/capabilities/monitoring/spec.md:176-393  ## Flows
-specs/capabilities/monitoring/spec.md:395-408  ## Acceptance
+specs/capabilities/monitoring/spec.md:126-127  R60 The filters SHALL be **Agent persona** (`All agent personas`), **Eval
+specs/capabilities/monitoring/spec.md:128-128  R61 **Which runs count.** A run counts in the row of the agent persona tha
+specs/capabilities/monitoring/spec.md:129-129  R62 **Eval pass rate (last run)** SHALL be the newest run's passed questio
+specs/capabilities/monitoring/spec.md:130-130  R63 **pass^3** is the share of questions that passed in each of their last
+specs/capabilities/monitoring/spec.md:131-132  R64 **Tool calls per question** SHALL be the tool calls of the answers of
+specs/capabilities/monitoring/spec.md:133-133  R65 **p95 latency (live)** SHALL be the nearest-rank 95th percentile of th
+specs/capabilities/monitoring/spec.md:134-134  R66 A row with no completed run ever SHALL show `No eval run yet` in the p
+specs/capabilities/monitoring/spec.md:135-135  R67 Choosing a row (click or Enter) SHALL open that agent persona's page o
+specs/capabilities/monitoring/spec.md:136-136  R68 `GET /monitoring/agent-quality` SHALL reject a From or To that is not
+specs/capabilities/monitoring/spec.md:138-157  ## Edge cases and errors
+specs/capabilities/monitoring/spec.md:159-164  ## Contracts
+specs/capabilities/monitoring/spec.md:166-176  ## UI
+specs/capabilities/monitoring/spec.md:178-395  ## Flows
+specs/capabilities/monitoring/spec.md:397-410  ## Acceptance
 
 specs/capabilities/past-chats/spec.md:5-7  ## Concepts
 specs/capabilities/past-chats/spec.md:9-46  ## Rules
@@ -2118,7 +2118,7 @@ specs/system/api.md:71-76  ### 1.6 CORS
 specs/system/api.md:78-88  ### 1.7 Static web UI and SPA fallback
 specs/system/api.md:90-94  ### 1.8 Conventions used by the UI that clients should preserve
 specs/system/api.md:96-102  ### 1.9 Authentication
-specs/system/api.md:104-1720  ## 2. Endpoints
+specs/system/api.md:104-1723  ## 2. Endpoints
 specs/system/api.md:108-261  ### 2.1 Sessions
 specs/system/api.md:146-149  #### 1. `GET /sessions`
 specs/system/api.md:151-153  #### 2. `GET /sessions/:id`
@@ -2260,58 +2260,58 @@ specs/system/api.md:1352-1355  #### 51. `PATCH /ontology/:id`
 specs/system/api.md:1357-1359  #### 52. `DELETE /ontology/:id`
 specs/system/api.md:1361-1365  #### 53. `POST /datasets/:name/ontology/bootstrap`
 specs/system/api.md:1367-1370  #### 54. `POST /datasets/:name/ontology/bootstrap/stream`
-specs/system/api.md:1372-1469  ### 2.8c Monitoring
+specs/system/api.md:1372-1472  ### 2.8c Monitoring
 specs/system/api.md:1386-1391  #### 111. `GET /monitoring/llm-calls`
 specs/system/api.md:1393-1397  #### 112. `GET /monitoring/llm-calls/:id`
 specs/system/api.md:1399-1405  #### 113. `GET /monitoring/sessions`
 specs/system/api.md:1407-1411  #### 114. `GET /monitoring/sessions/:id`
 specs/system/api.md:1413-1418  #### 115. `GET /monitoring/traces/:traceId`
 specs/system/api.md:1420-1424  #### 144. `GET /monitoring/usage`
-specs/system/api.md:1426-1469  #### 163. `GET /monitoring/agent-quality`
-specs/system/api.md:1471-1510  ### 2.9 Testing data
-specs/system/api.md:1481-1498  #### 55. `GET /testing-data`
-specs/system/api.md:1500-1506  #### 56. `POST /testing-data/:fixtureId/load`
-specs/system/api.md:1508-1510  #### 57. `DELETE /testing-data/:fixtureId`
-specs/system/api.md:1512-1546  ### 2.10 Shared wire shapes
-specs/system/api.md:1548-1579  ### 2.11 Developer settings
-specs/system/api.md:1567-1568  #### 53. `GET /developer-settings`
-specs/system/api.md:1570-1574  #### 54. `PUT /developer-settings`
-specs/system/api.md:1576-1579  #### 55. `POST /developer-settings/test-endpoint`
-specs/system/api.md:1582-1602  ### 2.12 UI preferences
-specs/system/api.md:1596-1597  #### 56. `GET /ui-preferences`
-specs/system/api.md:1599-1602  #### 57. `PUT /ui-preferences`
-specs/system/api.md:1604-1606  ### 2.16 Intellify RFP API (removed)
-specs/system/api.md:1608-1639  ### 2.17 Data readiness
-specs/system/api.md:1618-1630  #### 108. `POST /data-readiness/assessments`
-specs/system/api.md:1632-1635  #### 109. `GET /data-readiness/assessments`
-specs/system/api.md:1637-1639  #### 110. `GET /data-readiness/assessments/:id`
-specs/system/api.md:1641-1708  ### 2.18 Synthetic data
-specs/system/api.md:1652-1670  #### 111. `POST /synthetic-data/profiles`
-specs/system/api.md:1672-1687  #### 112. `POST /synthetic-data/scripts`
-specs/system/api.md:1689-1697  #### 113. `POST /synthetic-data/profile-exports`
-specs/system/api.md:1699-1708  #### 114. `POST /synthetic-data/sample-exports`
-specs/system/api.md:1710-1720  ### 2.19 Health
-specs/system/api.md:1718-1720  #### 135. `GET /health`
-specs/system/api.md:1722-1946  ## 3. Streaming and long-running work
-specs/system/api.md:1726-1790  ### 3.1 Chat stream (removed in 1.23.27)
-specs/system/api.md:1792-1794  ### 3.2 Deep analysis (removed 2026-11-12)
-specs/system/api.md:1796-1805  ### 3.3 Eval runs
-specs/system/api.md:1807-1819  ### 3.4 Ontology bootstrap stream: `POST /datasets/:name/ontology/bootstrap/stream`
-specs/system/api.md:1821-1830  ### 3.5 Other long-running calls (no progress channel)
-specs/system/api.md:1832-1946  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
-specs/system/api.md:1948-2014  ## 4. Desktop bridge (IPC)
-specs/system/api.md:1952-1969  ### 4.1 Globals exposed on `window`
-specs/system/api.md:1971-1987  ### 4.2 IPC channels
-specs/system/api.md:1989-2006  ### 4.3 Backend supervisor and readiness signal
-specs/system/api.md:2008-2014  ### 4.4 Data directory and secret (desktop)
-specs/system/api.md:2016-2059  ## 5. CLI contract
-specs/system/api.md:2061-2115  ## 6. Environment variables
-specs/system/api.md:2063-2088  ### 6.1 Backend (server process)
-specs/system/api.md:2090-2094  ### 6.2 CLI-only
-specs/system/api.md:2096-2105  ### 6.3 Electron main process
-specs/system/api.md:2107-2109  ### 6.4 Developer scripts (not part of the shipped app)
-specs/system/api.md:2111-2115  ### 6.5 Frontend build/runtime
-specs/system/api.md:2117-2133  ## 7. Gaps and open questions
+specs/system/api.md:1426-1472  #### 163. `GET /monitoring/agent-quality`
+specs/system/api.md:1474-1513  ### 2.9 Testing data
+specs/system/api.md:1484-1501  #### 55. `GET /testing-data`
+specs/system/api.md:1503-1509  #### 56. `POST /testing-data/:fixtureId/load`
+specs/system/api.md:1511-1513  #### 57. `DELETE /testing-data/:fixtureId`
+specs/system/api.md:1515-1549  ### 2.10 Shared wire shapes
+specs/system/api.md:1551-1582  ### 2.11 Developer settings
+specs/system/api.md:1570-1571  #### 53. `GET /developer-settings`
+specs/system/api.md:1573-1577  #### 54. `PUT /developer-settings`
+specs/system/api.md:1579-1582  #### 55. `POST /developer-settings/test-endpoint`
+specs/system/api.md:1585-1605  ### 2.12 UI preferences
+specs/system/api.md:1599-1600  #### 56. `GET /ui-preferences`
+specs/system/api.md:1602-1605  #### 57. `PUT /ui-preferences`
+specs/system/api.md:1607-1609  ### 2.16 Intellify RFP API (removed)
+specs/system/api.md:1611-1642  ### 2.17 Data readiness
+specs/system/api.md:1621-1633  #### 108. `POST /data-readiness/assessments`
+specs/system/api.md:1635-1638  #### 109. `GET /data-readiness/assessments`
+specs/system/api.md:1640-1642  #### 110. `GET /data-readiness/assessments/:id`
+specs/system/api.md:1644-1711  ### 2.18 Synthetic data
+specs/system/api.md:1655-1673  #### 111. `POST /synthetic-data/profiles`
+specs/system/api.md:1675-1690  #### 112. `POST /synthetic-data/scripts`
+specs/system/api.md:1692-1700  #### 113. `POST /synthetic-data/profile-exports`
+specs/system/api.md:1702-1711  #### 114. `POST /synthetic-data/sample-exports`
+specs/system/api.md:1713-1723  ### 2.19 Health
+specs/system/api.md:1721-1723  #### 135. `GET /health`
+specs/system/api.md:1725-1949  ## 3. Streaming and long-running work
+specs/system/api.md:1729-1793  ### 3.1 Chat stream (removed in 1.23.27)
+specs/system/api.md:1795-1797  ### 3.2 Deep analysis (removed 2026-11-12)
+specs/system/api.md:1799-1808  ### 3.3 Eval runs
+specs/system/api.md:1810-1822  ### 3.4 Ontology bootstrap stream: `POST /datasets/:name/ontology/bootstrap/stream`
+specs/system/api.md:1824-1833  ### 3.5 Other long-running calls (no progress channel)
+specs/system/api.md:1835-1949  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
+specs/system/api.md:1951-2017  ## 4. Desktop bridge (IPC)
+specs/system/api.md:1955-1972  ### 4.1 Globals exposed on `window`
+specs/system/api.md:1974-1990  ### 4.2 IPC channels
+specs/system/api.md:1992-2009  ### 4.3 Backend supervisor and readiness signal
+specs/system/api.md:2011-2017  ### 4.4 Data directory and secret (desktop)
+specs/system/api.md:2019-2062  ## 5. CLI contract
+specs/system/api.md:2064-2118  ## 6. Environment variables
+specs/system/api.md:2066-2091  ### 6.1 Backend (server process)
+specs/system/api.md:2093-2097  ### 6.2 CLI-only
+specs/system/api.md:2099-2108  ### 6.3 Electron main process
+specs/system/api.md:2110-2112  ### 6.4 Developer scripts (not part of the shipped app)
+specs/system/api.md:2114-2118  ### 6.5 Frontend build/runtime
+specs/system/api.md:2120-2136  ## 7. Gaps and open questions
 
 specs/system/architecture.md:18-63  ## Level 1 — System Context
 specs/system/architecture.md:65-256  ## Level 2 — Containers

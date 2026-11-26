@@ -12,8 +12,18 @@
  * Pure module: no Nest, no Mastra, no model.
  */
 
-/** The targets `EVAL_TARGET` may name. */
-export const EVAL_TARGET_OVERRIDES = ['assistant', 'insights-analyst'] as const;
+/**
+ * The targets `EVAL_TARGET` may name: the two that answer a business
+ * question end to end, and the two specialists of the persona matrix
+ * (Hannah, `query-explainer`; Sarah, `data-readiness`), whose sets' checks
+ * read only the answer text, so any of the four can answer them.
+ */
+export const EVAL_TARGET_OVERRIDES = [
+  'assistant',
+  'insights-analyst',
+  'query-explainer',
+  'data-readiness',
+] as const;
 
 export type EvalTargetOverride = (typeof EVAL_TARGET_OVERRIDES)[number];
 

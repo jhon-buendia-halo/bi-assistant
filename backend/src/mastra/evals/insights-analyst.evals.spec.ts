@@ -127,11 +127,13 @@ describe('insights-analyst registration', () => {
     const ownCases = EVAL_SETS.filter(
       (set) => set.agentKey === 'insights-analyst',
     );
-    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets.
+    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets, and
+    // the persona matrix's data traps (BA-9).
     expect(ownCases.map((set) => set.id).sort()).toEqual([
       'insights-analyst',
       'insights-analyst-edge',
       'insights-analyst-retail',
+      'matrix-traps',
     ]);
   });
 
