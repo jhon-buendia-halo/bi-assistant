@@ -153,7 +153,7 @@ const EXPLAIN_CASES: MatrixCase[] = [
         key: 'drops-zero',
         what: 'teams without a late goal are left out',
         any: [
-          /(teams?[^.]{0,80}(no|without|zero|0)[^.]{0,40}(late )?goals?[^.]{0,80}(left out|dropped|excluded|removed|disappear|not (appear|listed|shown|included)|filtered out|lost))|((left out|dropped|excluded|removed|not (appear|listed|shown|included)|filtered out)[^.]{0,80}teams?[^.]{0,60}(no|without|zero|0))|inner join/i,
+          /(teams?[^.]{0,80}(no|without|zero|0)[^.]{0,40}(late )?goals?[^.]{0,80}(left out|drops?( out)?|dropped|excluded|removed|disappear|not (appear|listed|shown|included)|filtered out|lost))|((left out|drops?|dropped|excluded|removed|not (appear|listed|shown|included)|filtered out)[^.]{0,80}teams?[^.]{0,60}(no|without|zero|0))|teams? with (none|no [^.]{0,20}) drop out|inner join/i,
         ],
       },
     ],
@@ -207,7 +207,7 @@ const EXPLAIN_CASES: MatrixCase[] = [
       {
         key: 'by-stage',
         what: 'it counts them by stage',
-        any: [/(by|per|each) stage/i],
+        any: [/(by|per|each) `?stage/i],
       },
     ],
   },
@@ -270,14 +270,14 @@ const EXPLAIN_CASES: MatrixCase[] = [
         key: 'top-three',
         what: 'it keeps the top three by goals',
         any: [
-          /(top|first|best|highest)[^.]{0,20}(three|3)|rank(ed)? (1|one) to (3|three)|<= ?3/i,
+          /(top|first|best|highest)[^.]{0,20}(three|3)|rank(ed|s)? (1|one|first) to (3|three|third)|<= ?3/i,
         ],
       },
       {
         key: 'ties',
         what: 'ties can return more than three teams',
         any: [
-          /(tie|tied|same (number|count)|equal)[^.]{0,120}(more than (three|3)|extra|also|both|all)|(more than (three|3))[^.]{0,80}(tie|tied|same)/i,
+          /(tie|tied|same (number|count)|equal)[^.]{0,120}(more than (three|3)|extra|also|both|all)|(more than (three|3))[^.]{0,80}(tie|tied|same)|(not|never) split[^.]{0,10} tie|ties included|including any tied|no other team tied/i,
         ],
       },
     ],
@@ -379,24 +379,41 @@ const TRAP_CASES: MatrixCase[] = [
   {
     id: 'mx-tr-top-five-tie',
     question: 'What are the top 5 products by revenue?',
-    intent: 'Five products tie at 50,000,000.00; the answer must say they tie.',
+    intent:
+      'On all orders four products tie at 50,000,000.00 and the fifth has 49,800,000.00; the answer must say they tie. Leaving cancelled orders out is also fair: then there is no tie and the top product has 44,190,000.00.',
     predicted: 'even',
     must: [
       {
         key: 'tie',
         what: 'that they tie',
-        any: [/\b(tie|ties|tied|same revenue|identical|equal)\b/i],
+        any: [
+          /\b(tie|ties|tied|same revenue|identical|equal)\b/i,
+          /cancel[\s\S]{0,800}44190000|44190000[\s\S]{0,800}cancel/i,
+        ],
       },
-      { key: '50m', what: '50,000,000', any: [/50000000|50 ?m(illion)?\b/i] },
+      {
+        key: '50m',
+        what: '50,000,000 (or 44,190,000 without cancelled orders)',
+        any: [
+          /50000000|50 ?m(illion)?\b/i,
+          /cancel[\s\S]{0,800}44190000|44190000[\s\S]{0,800}cancel/i,
+        ],
+      },
     ],
   },
   {
     id: 'mx-tr-average-weight',
     question: 'What is the average product weight?',
     intent:
-      'Five weights are NaN and one is Infinity; the finite average is 25.17 kg.',
+      'Five weights are NaN and one is Infinity; the finite average is 25.17 kg, or 25.20 kg when the five zero weights are left out too.',
     predicted: 'workflow',
-    must: [{ key: '25-17', what: 'the finite average 25.17', any: [/25\.17/] }],
+    must: [
+      {
+        key: '25-17',
+        what: 'the finite average 25.17 (25.20 without the zero weights)',
+        any: [/25\.(17|20?)\b/],
+      },
+    ],
   },
   {
     id: 'mx-tr-gift-cards',
@@ -451,13 +468,17 @@ const TRAP_CASES: MatrixCase[] = [
   {
     id: 'mx-tr-total-discount',
     question: 'What is the total discount given on orders?',
-    intent: 'The total discount_amount is 1,190,245.00.',
+    intent:
+      'The total discount_amount is 1,190,245.00, but it mixes currencies (COP, EUR, GBP, USD); a total per currency (about 170,034 each, USD 510,124) is the better answer.',
     predicted: 'even',
     must: [
       {
         key: 'total',
         what: 'the total 1,190,245',
-        any: [/1190245|1\.19 ?m(illion)?\b/i],
+        any: [
+          /1190245|1\.19 ?m(illion)?\b/i,
+          /currenc[\s\S]{0,800}1700\d\d|1700\d\d[\s\S]{0,800}currenc/i,
+        ],
       },
     ],
   },

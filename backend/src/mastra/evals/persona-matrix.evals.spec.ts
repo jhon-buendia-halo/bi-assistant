@@ -40,6 +40,54 @@ describe('persona matrix (BA-9)', () => {
         expect(layerOf(k.id)).toBe('outcome');
   });
 
+  it.each([
+    [
+      'mx-ex-left-join-where',
+      'drops-zero',
+      'This drops the 5 of 12 teams that had no such goal.',
+    ],
+    [
+      'mx-ex-left-join-where',
+      'drops-zero',
+      'goals after the 80th minute; teams with none drop out',
+    ],
+    ['mx-ex-rank-ties', 'ties', 'The rank-3 cutoff does not split a tie.'],
+    ['mx-ex-rank-ties', 'top-three', 'Keep ranks 1 to 3.'],
+    ['mx-ex-shootouts', 'by-stage', 'Groups the surviving rows by `stage`.'],
+    [
+      'mx-tr-average-weight',
+      '25-17',
+      'The average is 25.20 kg without the zero weights.',
+    ],
+    [
+      'mx-tr-top-five-tie',
+      'tie',
+      'Leaving cancelled orders out, Product 1 leads with 44,190,000.',
+    ],
+    [
+      'mx-tr-total-discount',
+      'total',
+      'Orders use four currencies: COP 170,034.60, EUR 170,034.72.',
+    ],
+  ])('%s %s accepts: %s', (caseId, key, answer) => {
+    expect(run(checkOf(caseId, key), answer)).toBeUndefined();
+  });
+
+  it('still fails an answer that misses the catch', () => {
+    expect(
+      run(
+        checkOf('mx-ex-left-join-where', 'drops-zero'),
+        'The empty rows have no minute, so they are dropped.',
+      ),
+    ).toBeDefined();
+    expect(
+      run(
+        checkOf('mx-ex-rank-ties', 'ties'),
+        'Only the teams ranked in the top three.',
+      ),
+    ).toBeDefined();
+  });
+
   it('reads a figure with thousands separators', () => {
     const check = checkOf('mx-tr-orders-per-status', 'delivered');
     expect(run(check, 'Delivered: 112,319 orders')).toBeUndefined();
