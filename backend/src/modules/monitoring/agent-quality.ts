@@ -251,7 +251,7 @@ export function evalFigures(
       total: last.run.results.length,
     },
     pass3: passCubed(agent, onModel, model, filter.set, sets),
-    questions: results.length,
+    questions: new Set(results.map((r) => r.id)).size,
     answers: answers.length,
     toolCalls: calls.length,
     toolCallsPerQuestion:

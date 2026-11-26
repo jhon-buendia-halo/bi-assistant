@@ -295,7 +295,7 @@ describe('evalFigures', () => {
     });
     const r2 = run({ day: 2, results: [result('a1', true, [{}])] });
     const fig = evalFigures(AGENT, [r1, r2], FILTER);
-    expect(fig.questions).toBe(3);
+    expect(fig.questions).toBe(2); // a1 ran twice: one question
     expect(fig.toolCalls).toBe(4);
     expect(fig.toolCallsPerQuestion).toBeCloseTo(4 / 3);
     expect(fig.toolErrorRate).toBe(0.25);

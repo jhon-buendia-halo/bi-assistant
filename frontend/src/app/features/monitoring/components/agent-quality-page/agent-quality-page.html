@@ -149,9 +149,7 @@
             class="border-b border-border bg-surface-muted text-[12px] font-medium text-fg-muted"
           >
             <th scope="col" class="px-3 py-2 font-medium">Agent persona</th>
-            <th scope="col" class="px-3 py-2 font-medium">
-              Eval pass rate (last run)
-            </th>
+            <th scope="col" class="px-3 py-2 font-medium">Eval questions</th>
             <th scope="col" class="px-3 py-2 font-medium">pass^3</th>
             <th scope="col" class="px-3 py-2 text-right font-medium">
               Tool calls per question
@@ -201,21 +199,8 @@
                   <span class="text-fg-muted"
                     >No eval run matches these filters</span
                   >
-                } @else if (row.eval.lastRun !== null) {
-                  <span
-                    class="chip px-2 py-0.5 text-[11px]"
-                    [class]="
-                      toneChips[
-                        tone(row.eval.lastRun.passed / row.eval.lastRun.total)
-                      ]
-                    "
-                    >{{
-                      formatPassRate(
-                        row.eval.lastRun.passed,
-                        row.eval.lastRun.total
-                      )
-                    }}</span
-                  >
+                } @else if (row.eval.questions > 0) {
+                  {{ formatVolume(row.eval.questions, row.eval.answers) }}
                 } @else {
                   <span class="text-fg-muted">—</span>
                 }
@@ -233,12 +218,15 @@
                     [class]="toneChips[tone(row.eval.pass3.value)]"
                     >{{ formatPercent(row.eval.pass3.value) }}</span
                   >
-                  @if (row.eval.pass3.cases < row.eval.pass3.totalCases) {
-                    <span class="text-[11px] text-fg-muted"
-                      >&ngsp;({{ row.eval.pass3.cases }} of
-                      {{ row.eval.pass3.totalCases }})</span
-                    >
-                  }
+                  <span class="text-[11px] text-fg-muted"
+                    >&ngsp;{{
+                      formatPass3Count(
+                        row.eval.pass3.value,
+                        row.eval.pass3.cases,
+                        row.eval.pass3.totalCases
+                      )
+                    }}</span
+                  >
                 } @else if (row.eval.pass3.state === "needs-runs") {
                   <span class="text-fg-muted"
                     >needs 3 runs ({{ row.eval.pass3.runs }} of 3)</span

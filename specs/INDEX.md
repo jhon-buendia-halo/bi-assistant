@@ -1372,7 +1372,7 @@ specs/capabilities/monitoring/spec.md:124-124  R58 The **Agent quality** tab SHA
 specs/capabilities/monitoring/spec.md:125-125  R59 The eval figures SHALL come from the agent persona's eval runs ([../ag
 specs/capabilities/monitoring/spec.md:126-127  R60 The filters SHALL be **Agent persona** (`All agent personas`), **Eval
 specs/capabilities/monitoring/spec.md:128-128  R61 **Which runs count.** A run counts in the row of the agent persona tha
-specs/capabilities/monitoring/spec.md:129-129  R62 **Eval pass rate (last run)** SHALL be the newest run's passed questio
+specs/capabilities/monitoring/spec.md:129-129  R62 **Eval questions** SHALL read how much the eval figures rest on: the d
 specs/capabilities/monitoring/spec.md:130-130  R63 **pass^3** is the share of questions that passed in each of their last
 specs/capabilities/monitoring/spec.md:131-132  R64 **Tool calls per question** SHALL be the tool calls of the answers of
 specs/capabilities/monitoring/spec.md:133-133  R65 **p95 latency (live)** SHALL be the nearest-rank 95th percentile of th

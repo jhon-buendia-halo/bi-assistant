@@ -55,7 +55,7 @@ export interface AgentQualityRow {
       | { state: 'needs-runs'; runs: 0 | 1 | 2 }
       | { state: 'unknown-model' }
       | null;
-    /** Case results of the runs on M. */
+    /** Distinct questions of the runs on M (a question re-run counts once). */
     questions: number;
     /** Answers of those results: each attempt of a repeated question (R63). */
     answers: number;
