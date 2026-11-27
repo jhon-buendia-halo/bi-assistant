@@ -348,6 +348,27 @@ export function reportMentions(
   };
 }
 
+/**
+ * The verdict her report states is not one of `verdicts` (read from the
+ * answer alone): over data with a planted defect in a field the use cannot
+ * do without, a plain Ready misses it.
+ */
+export function reportVerdictNot(
+  verdicts: readonly ReadinessVerdict[],
+): EvalCustomCheck {
+  return {
+    id: `report-verdict-not:${verdicts.join('|')}`,
+    description: `The report's verdict is not ${verdicts.join(' or ')}`,
+    run: (input) => {
+      const stated = answerVerdict(danaRunViewOf(input).answer);
+      if (!stated) return 'the report states no verdict';
+      return verdicts.includes(stated)
+        ? `the report says ${stated}`
+        : undefined;
+    },
+  };
+}
+
 /** Her report holds the six sections of the output contract in order, verdict first. */
 export function reportInOrder(): EvalCustomCheck {
   return {

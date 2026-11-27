@@ -4,6 +4,8 @@ import type {
   AssistantEvalSet,
   EvalCustomCheck,
 } from './assistant.evals';
+import { DATA_READINESS_ASSESSOR_AGENT_KEY } from '../agents/data-readiness-assessor-catalog';
+import { DATA_READINESS_ASSESSOR_EVAL_TARGET } from './data-readiness-assessor-target';
 
 /**
  * The persona matrix (BA-9, 2026-11-26): the same questions put to a
@@ -15,9 +17,10 @@ import type {
  * - `matrix-explain` (Hannah, World Cup): "explain this query"; the answer
  *   must name what each step does to the rows, and the subtle point of the
  *   statement (a WHERE that empties a LEFT JOIN, ties kept by RANK, ...).
- * - `matrix-readiness` (Edge Cases): readiness questions over planted
- *   problems; the answer must name the problem and its size. Sarah, its
- *   first owner, was removed (2026-11-26), so it runs on Insights Analyst.
+ * - `matrix-readiness` (Dana, Edge Cases): readiness questions over planted
+ *   problems; the answer must name the problem and its size. Written for
+ *   Sarah; Dana (`data-readiness-assessor`), her successor, owns it, each
+ *   case one whole run of her conversation; her report is the answer read.
  * - `matrix-traps` (Insights Analyst, Edge Cases): data traps (NaN, ties,
  *   empty tables, duplicated rows, a stale table, sign conventions, a wide
  *   table).
@@ -543,9 +546,11 @@ export const MATRIX_READINESS_EVAL_SET: AssistantEvalSet = {
   name: 'Matrix: data readiness',
   description:
     'Persona matrix (BA-9): readiness questions over the planted problems of ' +
-    'Edge Cases, on Insights Analyst. Graded on the answer text only.',
+    'Edge Cases, on Dana, the Data Readiness Assessor. Graded on the answer ' +
+    'text only.',
   fixtureId: 'edge-cases',
-  agentKey: 'insights-analyst',
+  agentKey: DATA_READINESS_ASSESSOR_AGENT_KEY,
+  target: DATA_READINESS_ASSESSOR_EVAL_TARGET,
   cases: casesOf(READINESS_CASES),
 };
 

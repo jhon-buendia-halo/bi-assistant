@@ -156,3 +156,38 @@ export function countsVerified(): EvalCustomCheck {
     },
   };
 }
+
+/**
+ * One effect of a query that its explanation must name (a trap): the
+ * `signals` are patterns that must each match the text of Hannah's own steps,
+ * one for the mechanism and one for what it does to the result.
+ */
+export interface ExplainerCatch {
+  key: string;
+  what: string;
+  signals: readonly RegExp[];
+}
+
+/**
+ * The explanation names a catch. Only the model's steps are read: the Show
+ * step is written by code (`showStep`), so its words ("in no set order") are
+ * not Hannah's.
+ */
+export function namesTheCatch(found: ExplainerCatch): EvalCustomCheck {
+  return {
+    id: `names-${found.key}`,
+    description: `The steps name the catch: ${found.what}`,
+    run: ({ answer }) => {
+      const explanation = explanationIn(answer);
+      if (typeof explanation === 'string') return explanation;
+      const text = stepsOf(explanation)
+        .filter((step) => step.verb !== 'show')
+        .map((step) => (typeof step.text === 'string' ? step.text : ''))
+        .join('. ');
+      const missing = found.signals.filter((signal) => !signal.test(text));
+      return missing.length
+        ? `The steps do not name the catch (${found.what}); no step matches ${missing.map(String).join(' and ')}`
+        : undefined;
+    },
+  };
+}

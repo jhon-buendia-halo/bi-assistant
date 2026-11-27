@@ -22,6 +22,7 @@ import {
   type EvalRunRecord,
 } from './eval-details';
 import { answerResult } from './query-explainer-eval-answer';
+import { EVAL_OUTCOME_KEY, type TurnOutcome } from './checks/turn';
 
 /**
  * The `insights-lead` eval target (agents.md 8.1, plan Elena 5): every case
@@ -189,6 +190,66 @@ export function insightsLeadRecords(
   return run.answer?.data ?? [];
 }
 
+/** The tool that runs her SQL; its stored input is the statement. */
+const QUERY_TOOL = 'run_readonly_sql';
+
+/**
+ * The run's calls as the scored message's tool invocations, so the question
+ * bank's checks (`calledTool`, `noToolErrors`, `dialect`, `numbersGrounded`,
+ * …; agents.md 8.1) read her run as they read an agent's own turn: a query's
+ * stored input is its `sql` argument, and its result is the stored answer's
+ * record of the same statement (its rows), else its row count.
+ */
+export function insightsLeadInvocations(
+  view: InsightsLeadRunView,
+  records: EvalRunRecord[] = [],
+) {
+  const unused = [...records];
+  return view.calls.map((call, index) => {
+    const at = unused.findIndex(
+      (record) => record.tool === call.tool && record.input === call.input,
+    );
+    const record = at >= 0 ? unused.splice(at, 1)[0] : undefined;
+    const args =
+      call.input === undefined
+        ? {}
+        : call.tool === QUERY_TOOL
+          ? { sql: call.input }
+          : { input: call.input };
+    const result = call.error
+      ? { error: call.error }
+      : record?.rows
+        ? { rows: record.rows, rowCount: record.rowCount ?? record.rows.length }
+        : call.rowCount !== undefined
+          ? { rowCount: call.rowCount }
+          : {};
+    return {
+      type: 'tool-invocation' as const,
+      toolInvocation: {
+        state: 'result' as const,
+        toolCallId: `insights-lead-run-call-${index + 1}`,
+        toolName: call.tool,
+        args,
+        result,
+      },
+    };
+  });
+}
+
+/** What the run ended on besides its calls: the question it waits on. */
+function insightsLeadOutcome(
+  view: InsightsLeadRunView,
+): TurnOutcome | undefined {
+  return view.waitingFor
+    ? {
+        clarification: {
+          question: view.waitingFor.question,
+          options: [...view.waitingFor.options],
+        },
+      }
+    : undefined;
+}
+
 /** The view as an agent result: the shape `runAssistantEvalCase` reads. */
 export function insightsLeadTargetResult(
   input: unknown,
@@ -198,8 +259,27 @@ export function insightsLeadTargetResult(
 ) {
   const raw = insightsLeadRawToolCalls(view);
   const ids = raw.map((_call, index) => `insights-lead-run-call-${index + 1}`);
+  const scored = answerResult(input, insightsLeadScoredAnswer(view));
+  const outcome = insightsLeadOutcome(view);
   return {
-    ...answerResult(input, insightsLeadScoredAnswer(view)),
+    ...scored,
+    // The scored message carries her calls and her wait, which the
+    // deterministic checks read (`checks/turn.ts`); her own sets' custom
+    // checks read `evalDetails` and are unaffected.
+    scoringData: {
+      ...scored.scoringData,
+      output: scored.scoringData.output.map((message) => ({
+        ...message,
+        content: {
+          ...message.content,
+          parts: [
+            ...insightsLeadInvocations(view, records),
+            ...message.content.parts,
+          ],
+          ...(outcome ? { metadata: { [EVAL_OUTCOME_KEY]: outcome } } : {}),
+        },
+      })),
+    },
     steps: [
       {
         toolCalls: raw.map((call, index) => ({

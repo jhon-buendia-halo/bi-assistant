@@ -68,7 +68,14 @@ describe('buildAgentQualityCatalogue', () => {
       name: 'Dana',
       role: 'Data Readiness Assessor',
     });
-    expect(dana.sets.map((s) => s.id)).toEqual(['data-readiness-assessor']);
+    // Her own set, her readiness traps (one set per sample) and the persona
+    // matrix's readiness set, written for Sarah.
+    const ids = dana.sets.map((s) => s.id);
+    expect(ids[0]).toBe('data-readiness-assessor');
+    expect(
+      ids.filter((id) => id.startsWith('data-readiness-assessor-traps-')),
+    ).toHaveLength(8);
+    expect(ids[ids.length - 1]).toBe('matrix-readiness');
     expect(dana.sets[0].caseIds).toContain('dra-null-customer-id');
   });
 

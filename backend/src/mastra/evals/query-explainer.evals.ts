@@ -8,10 +8,12 @@ import type {
 } from './assistant.evals';
 import {
   countsVerified,
+  namesTheCatch,
   notFallback,
   startsFromATableItReads,
   textsInBusinessWords,
 } from './query-explainer-eval-checks';
+import { EXPLAINER_TRAPS, type ExplainerTrap } from './query-explainer-traps';
 import {
   explainerTurnAgent,
   type ExplainQuery,
@@ -191,9 +193,71 @@ export const QUERY_EXPLAINER_EVAL_SET: AssistantEvalSet = {
   cases: QUERY_EXPLAINER_EVAL_CASES,
 };
 
+/**
+ * The trap sets (BA-9): Hannah's 16 trap statements, two per sample, one set
+ * per sample (a set binds one fixture). Each case holds the four code checks
+ * above and a check that the steps name the effect of the query (a LEFT JOIN
+ * that acts as an inner join, a NOT IN that meets a NULL, a whole-number
+ * division, a tie ...); the rubric adds the same condition for the judge.
+ */
+function trapCaseOf(trap: ExplainerTrap): AssistantEvalCase {
+  return {
+    id: trap.id,
+    question: trap.sql,
+    intent: `The trap: ${trap.catch} Run to answer: ${trap.rationale}.`,
+    scorers: [checks.includes('"steps"')],
+    customChecks: [
+      notFallback(),
+      startsFromATableItReads(trap.reads),
+      textsInBusinessWords(),
+      countsVerified(),
+      namesTheCatch(trap.check),
+    ],
+    judgeRubric:
+      rubricOf({ ...trap, intent: trap.catch }) +
+      ` The explanation must also name this effect of the query, in the steps' own words: ${trap.catch} Score pass=false if no step names it.`,
+    tags: [`trap:${trap.trap}`],
+    notes: trap.notes,
+  };
+}
+
+/** The fixtures of the trap sets, with the name the set carries. */
+const TRAP_SAMPLES: { fixtureId: string; name: string }[] = [
+  { fixtureId: 'world-cup', name: 'World Cup' },
+  { fixtureId: 'finance', name: 'Finance' },
+  { fixtureId: 'edge-cases', name: 'Edge Cases' },
+  { fixtureId: 'genomics', name: 'Genomics' },
+  { fixtureId: 'health-insurance', name: 'Health Insurance' },
+  { fixtureId: 'supply-chain', name: 'Supply Chain' },
+  { fixtureId: 'marketing-analytics', name: 'Marketing Analytics' },
+  { fixtureId: 'formula-1', name: 'Formula 1' },
+];
+
+export const QUERY_EXPLAINER_TRAP_EVAL_SETS: AssistantEvalSet[] =
+  TRAP_SAMPLES.map(({ fixtureId, name }) => ({
+    id: `query-explainer-traps-${fixtureId}`,
+    name: `Query Explainer traps: ${name}`,
+    description:
+      `Trap statements for Hannah, Query Explainer, over the ${name} sample: ` +
+      'queries whose explanation must name a subtle effect (a LEFT JOIN that ' +
+      'acts as an inner join, a NOT IN that meets a NULL, a whole-number ' +
+      'division, a tie, a fan-out, a partial period ...). Each is explained ' +
+      'step by step, its step counts are run on the real data, and the steps ' +
+      'must name the effect. Select its PostgreSQL datasource with a saved ' +
+      `dataset containing the ${name} tables and views.`,
+    fixtureId,
+    agentKey: QUERY_EXPLAINER_EVAL_AGENT_KEY,
+    cases: EXPLAINER_TRAPS.filter((t) => t.fixtureId === fixtureId).map(
+      trapCaseOf,
+    ),
+  }));
+
 /** The reason a statement was run, by the statement (the case's question). */
 export function rationaleOfStatement(sql: string): string | undefined {
-  return STATEMENTS.find((statement) => statement.sql === sql)?.rationale;
+  return (
+    STATEMENTS.find((statement) => statement.sql === sql) ??
+    EXPLAINER_TRAPS.find((trap) => trap.sql === sql)
+  )?.rationale;
 }
 
 /**
@@ -234,7 +298,7 @@ export function queryExplainerEvalTarget(
       );
       return run;
     },
-    sets: [QUERY_EXPLAINER_EVAL_SET],
+    sets: [QUERY_EXPLAINER_EVAL_SET, ...QUERY_EXPLAINER_TRAP_EVAL_SETS],
     sendsKnowledge: false,
     orientation: () => '',
   };

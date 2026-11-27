@@ -51,6 +51,7 @@ import {
   type StoredAveryRun,
 } from './avery-workflow-target';
 import { evalDetailsOf } from './eval-details';
+import { turnFromScorerRun } from './checks/turn';
 import { EVAL_SETS, evalTargetFor, setsOfTarget } from './eval-sets';
 import { INSIGHTS_LEAD_DATA_EVAL_SETS } from './insights-lead-data.evals';
 import {
@@ -61,8 +62,10 @@ import {
   INSIGHTS_LEAD_EVAL_TARGET,
   insightsLeadEvalRuns,
   insightsLeadEvalTarget,
+  insightsLeadRecords,
   insightsLeadRunView,
   insightsLeadScoredAnswer,
+  insightsLeadTargetResult,
   insightsLeadTurnAgent,
   type InsightsLeadRunView,
   type StoredInsightsLeadRun,
@@ -216,6 +219,47 @@ describe('insightsLeadTurnAgent', () => {
     expect(typeof records[1].rows?.[0]?.['store_name']).toBe('string');
   });
 
+  it('lets the question bank checks read her run as a turn: her queries with their rows', () => {
+    const view = insightsLeadRunView(stored);
+    const records = insightsLeadRecords(stored);
+    const result = insightsLeadTargetResult('q', view, records);
+    const turn = turnFromScorerRun({
+      input: 'q',
+      output: result.scoringData.output,
+    });
+    expect(turn.answer).toBe(insightsLeadScoredAnswer(view));
+    expect(turn.toolCalls.map((call) => call.name)).toEqual(
+      view.calls.map((call) => call.tool),
+    );
+    const queries = turn.toolCalls.filter(
+      (call) => call.name === 'run_readonly_sql',
+    );
+    expect(queries.length).toBeGreaterThan(0);
+    expect(queries[0].args['sql']).toBe(records[0].input);
+    expect((queries[0].result as { rows: unknown[] }).rows).toEqual(
+      records[0].rows,
+    );
+    expect(turn.outcome).toBeUndefined();
+  });
+
+  it('records the question a waiting run ends on as the turn’s clarification', () => {
+    const view = insightsLeadRunView({
+      id: 'r',
+      status: 'suspended',
+      steps: [{ id: 'answer', toolCalls: [] }],
+      waitingFor: { question: 'Which reading?', options: ['Champion', 'Wins'] },
+    });
+    const result = insightsLeadTargetResult('q', view);
+    const turn = turnFromScorerRun({
+      input: 'q',
+      output: result.scoringData.output,
+    });
+    expect(turn.outcome?.clarification).toEqual({
+      question: 'Which reading?',
+      options: ['Champion', 'Wins'],
+    });
+  });
+
   it('refuses a case without a dataset', async () => {
     const turn = insightsLeadTurnAgent(agent, () => {
       throw new Error('not reached');
@@ -230,7 +274,18 @@ describe('the insights-lead set', () => {
   it('is registered on its own target, on her agent key, beside the ported data sets', () => {
     expect(EVAL_SETS).toContain(INSIGHTS_LEAD_EVAL_SET);
     expect(INSIGHTS_LEAD_EVAL_SET.target).toBe(INSIGHTS_LEAD_EVAL_TARGET);
-    const onTarget = [...INSIGHTS_LEAD_DATA_EVAL_SETS, INSIGHTS_LEAD_EVAL_SET];
+    // Her data sets (the ported four merged with the question banks, then
+    // the other banks) and her own set.
+    const onTarget = EVAL_SETS.filter(
+      (set) => set.agentKey === 'insights-lead',
+    );
+    expect(onTarget.map((set) => set.id)).toEqual(
+      expect.arrayContaining([
+        ...INSIGHTS_LEAD_DATA_EVAL_SETS.map((set) => set.id),
+        'finance',
+        INSIGHTS_LEAD_EVAL_SET.id,
+      ]),
+    );
     expect(setsOfTarget(INSIGHTS_LEAD_EVAL_TARGET)).toEqual(onTarget);
     const target = evalTargetFor('insights-lead', [
       INSIGHTS_LEAD_EVAL_SET.cases[0].id,

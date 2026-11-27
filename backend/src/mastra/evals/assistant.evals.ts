@@ -1140,7 +1140,12 @@ async function runCaseInScope(
       targetOptions: {
         maxSteps: ASSISTANT_MAX_STEPS,
         context: [
-          { role: 'system', content: orientation },
+          // An empty system message is refused before the model is called
+          // ("Invalid system message format"): a target with no orientation
+          // (Clara, Hannah, Nathan, Dana, Elena) sends none.
+          ...(orientation
+            ? [{ role: 'system' as const, content: orientation }]
+            : []),
           ...(target.sendsKnowledge ? knowledgeContext(knowledgeBlock) : []),
           // The learned block after the knowledge block, as a chat turn
           // sends it; none when nothing was recalled (R240).

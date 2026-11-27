@@ -40,6 +40,7 @@ import { selectCliEvalCases } from './eval-cli-selection';
 import { fixtureForCases } from './assistant.evals';
 import {
   QUERY_EXPLAINER_EVAL_SET,
+  QUERY_EXPLAINER_TRAP_EVAL_SETS,
   queryExplainerEvalTarget,
   rationaleOfStatement,
 } from './query-explainer.evals';
@@ -124,7 +125,11 @@ describe('query-explainer registration', () => {
       EVAL_SETS.filter((set) => set.agentKey === 'query-explainer').map(
         (set) => set.id,
       ),
-    ).toEqual([QUERY_EXPLAINER_EVAL_SET.id, 'matrix-explain']);
+    ).toEqual([
+      QUERY_EXPLAINER_EVAL_SET.id,
+      ...QUERY_EXPLAINER_TRAP_EVAL_SETS.map((set) => set.id),
+      'matrix-explain',
+    ]);
   });
 
   it('selects the set by EVAL_SET=query-explainer and names it in the errors', () => {
@@ -152,7 +157,10 @@ describe('query-explainer registration', () => {
   it('builds its target through evalTargetFor', () => {
     const target = evalTargetFor('query-explainer');
     expect(target.agentKey).toBe('query-explainer');
-    expect(target.sets).toEqual([QUERY_EXPLAINER_EVAL_SET]);
+    expect(target.sets).toEqual([
+      QUERY_EXPLAINER_EVAL_SET,
+      ...QUERY_EXPLAINER_TRAP_EVAL_SETS,
+    ]);
     expect((target.agent as unknown as { id: string }).id).toBe(
       'query-explainer',
     );

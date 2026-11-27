@@ -44,11 +44,18 @@ import {
   RESULT_EXPLORER_EVAL_SET,
   resultExplorerEvalTarget,
 } from './result-explorer.evals';
+import { explorerAnswerText } from './result-explorer-eval-checks';
 import { explorerTurnAgent } from './result-explorer-eval-target';
+import {
+  RESULT_EXPLORER_EDGE_TRAP_CASES,
+  RESULT_EXPLORER_TRAP_CASES,
+  SUPPLIER_ROWS,
+} from './result-explorer-trap-cases';
 
 describe('result-explorer eval set (agents.md 8.1, 2.17)', () => {
-  it('has 13 cases with unique ids, across every set too', () => {
-    expect(RESULT_EXPLORER_EVAL_SET.cases).toHaveLength(13);
+  it('has 27 cases (13 + 14 traps) with unique ids, across every set too', () => {
+    expect(RESULT_EXPLORER_EVAL_SET.cases).toHaveLength(27);
+    expect(RESULT_EXPLORER_EDGE_EVAL_SET.cases).toHaveLength(9);
     const ids = EVAL_SETS.flatMap((s) => s.cases.map((c) => c.id));
     expect(new Set(ids).size).toBe(ids.length);
     const words = RESULT_EXPLORER_CASES.map((c) => c.words);
@@ -97,6 +104,96 @@ describe('result-explorer eval set (agents.md 8.1, 2.17)', () => {
       (x) => x.name === 'country',
     );
     expect(country?.values).toContain('Brazil');
+  });
+
+  it('the 18 trap cases hold stored rows of real datasets, and the facts they rely on', () => {
+    const traps = [
+      ...RESULT_EXPLORER_TRAP_CASES,
+      ...RESULT_EXPLORER_EDGE_TRAP_CASES,
+    ];
+    expect(traps).toHaveLength(18);
+    const values = (id: string, column: string) =>
+      traps
+        .find((c) => c.id === id)
+        ?.candidates[0].columns.find((x) => x.name === column)?.values ?? [];
+    // One status typed three ways, one currency typed two ways.
+    expect(values('rxe-legacy-closed', 'status')).toEqual(
+      expect.arrayContaining(['closed', 'Closed ', 'CLOSED']),
+    );
+    expect(values('rxe-euro-orders', 'currency')).toEqual(
+      expect.arrayContaining(['EUR', 'eur ']),
+    );
+    // Three currencies in one column; refunds all negative.
+    expect(values('ret-transactions-in-pounds', 'currency')).toEqual([
+      'USD',
+      'EUR',
+      'GBP',
+    ]);
+    expect(
+      values('rxe-biggest-refunds', 'refund_amount').every(
+        (v) => Number(v) < 0,
+      ),
+    ).toBe(true);
+    // The truncated result says so, and its view hit the limit.
+    const truncated = traps.find((c) => c.id === 'ret-truncated-total');
+    expect(truncated?.candidates[0].rationale).toMatch(/limit was reached/);
+    expect(truncated?.view?.matchedRows).toBe(1000);
+    // A tie at the cut-off: the 6th to 8th suppliers share a lead time.
+    const lead = SUPPLIER_ROWS.map((r) => r.standard_lead_time_days);
+    expect(lead.slice(5, 8)).toEqual([12, 12, 12]);
+  });
+
+  it('a right answer passes every check of every case; an invented filter fails the filters check', async () => {
+    for (const c of [...RESULT_EXPLORER_CASES, ...RESULT_EXPLORER_EDGE_CASES]) {
+      const checksOfCase =
+        [
+          ...RESULT_EXPLORER_EVAL_SET.cases,
+          ...RESULT_EXPLORER_EDGE_EVAL_SET.cases,
+        ].find((x) => x.question === c.words)?.customChecks ?? [];
+      const right = explorerAnswerText({
+        action: c.expect.action ?? 'new-question',
+        query: c.expect.query,
+        interpretation: {
+          request: {
+            page: c.expect.page,
+            filters: c.expect.filters[0],
+            sort: c.expect.sort,
+          },
+          understood: 'ok',
+        },
+      });
+      for (const check of checksOfCase) {
+        const verdict = await check.run({
+          answer: right,
+          toolCalls: [],
+          datasets: [],
+          vars: {},
+        });
+        // `refuses` cases are answered by new-question: nothing to refuse.
+        expect([c.id, verdict]).toEqual([c.id, undefined]);
+      }
+      const invented = explorerAnswerText({
+        action: 'explore',
+        query: c.expect.query,
+        interpretation: {
+          request: {
+            page: c.expect.page,
+            filters: [{ column: 'invented', op: 'eq', value: 'x' }],
+            sort: c.expect.sort,
+          },
+          understood: 'made up',
+        },
+      });
+      const filtersCheck = checksOfCase.find((x) => x.id === 'filters');
+      expect(
+        await filtersCheck?.run({
+          answer: invented,
+          toolCalls: [],
+          datasets: [],
+          vars: {},
+        }),
+      ).toMatch(/Expected filters/);
+    }
   });
 
   it('every case has the checks its expectation needs', () => {

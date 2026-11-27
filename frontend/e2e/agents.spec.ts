@@ -481,8 +481,6 @@ function seedUnpricedRun(appDataDir: string): void {
   });
 }
 
-
-
 /** Job id of the seeded run saved before repeats, splits and usage. */
 const BEFORE_REPEATS_RUN = 'seeded-before-repeats';
 
@@ -497,7 +495,7 @@ const BEFORE_REPEATS_RUN = 'seeded-before-repeats';
 function seedBeforeRepeatsRun(appDataDir: string): void {
   storeRun(appDataDir, {
     jobId: BEFORE_REPEATS_RUN,
-    agentKey: 'insights-analyst',
+    agentKey: 'insights-lead',
     datasourceId: 'seeded-datasource',
     datasets: [WORLD_CUP_DATASET],
     caseIds: ['dbx-champion-2022', 'dbx-shot-conversion-2022'],
@@ -548,17 +546,6 @@ async function downloadReport(page: Page, jobId: string): Promise<string> {
   ]);
   expect(response.status()).toBe(200);
   return response.text();
-}
-
-/** Opens Insights Analyst's Evals tab on its Executions sub-tab. */
-async function openAnalystExecutions(page: Page): Promise<void> {
-  await page
-    .getByRole('complementary', { name: 'Navigation rail' })
-    .getByRole('button', { name: 'Agent personas' })
-    .click();
-  await page.getByTestId('agent-insights-analyst').click();
-  await page.getByTestId('agent-tab-evals').click();
-  await page.getByTestId('eval-subtab-runs').click();
 }
 
 /** Opens Elena's Evals tab on its Executions sub-tab (the runs seeded here are hers). */
@@ -946,52 +933,65 @@ test('downloads an execution as a Markdown report', async ({ page }) => {
 });
 
 /**
- * Insights Analyst's sets, in the order his tab lists them (agents-evals R11,
- * BA-9): his own three, the question bank sets Elena's ported sets do not
- * hold, then the persona matrix sets that run on him.
+ * The question bank sets are Elena's (agents-evals R11, BA-9): the World Cup,
+ * World Cup REST and Formula 1 banks merged into her ported sets, the rest
+ * as they are, and her own set.
  */
+const ELENA_EVAL_SETS: ReadonlyArray<
+  [id: string, name: string, questions: number]
+> = [
+  ['world-cup', 'World Cup', 60],
+  ['world-cup-excel', 'World Cup Excel', 8],
+  ['world-cup-rest', 'World Cup (REST API)', 60],
+  ['formula-1', 'Formula 1', 9],
+  ['world-cup-databricks', 'World Cup (Databricks)', 60],
+  ['world-cup-rest-connector', 'World Cup (REST connector)', 12],
+  ['world-cup-databricks-only', 'World Cup (Databricks only)', 10],
+  ['finance', 'Finance', 73],
+  ['finance-rest', 'Finance (REST API)', 73],
+  ['finance-databricks', 'Finance (Databricks)', 73],
+  ['health-insurance', 'Health Insurance', 42],
+  ['genomics', 'Genomics', 49],
+  ['supply-chain', 'Supply Chain', 20],
+  ['ecommerce', 'E-commerce (Edge Cases)', 97],
+  ['marketing-analytics', 'Marketing Analytics', 55],
+  ['marketing-analytics-rest', 'Marketing Analytics (REST API)', 55],
+  ['marketing-analytics-databricks', 'Marketing Analytics (Databricks)', 55],
+  ['insights-lead', 'Elena, the Insights Lead', 8],
+];
+
+/** Insights Analyst's own sets and the persona matrix's traps set. */
 const ANALYST_EVAL_SETS: ReadonlyArray<
   [id: string, name: string, questions: number]
 > = [
   ['insights-analyst', 'Insights Analyst', 10],
   ['insights-analyst-edge', 'Insights Analyst: Edge Cases', 8],
   ['insights-analyst-retail', 'Insights Analyst: Retail Ops', 36],
-  ['world-cup-databricks', 'World Cup (Databricks)', 63],
-  ['world-cup-rest-connector', 'World Cup (REST connector)', 12],
-  ['world-cup-databricks-only', 'World Cup (Databricks only)', 10],
-  ['finance', 'Finance', 74],
-  ['finance-rest', 'Finance (REST API)', 74],
-  ['finance-databricks', 'Finance (Databricks)', 74],
-  ['health-insurance', 'Health Insurance', 42],
-  ['genomics', 'Genomics', 49],
-  ['supply-chain', 'Supply Chain', 20],
-  ['ecommerce', 'E-commerce (Edge Cases)', 100],
-  ['marketing-analytics', 'Marketing Analytics', 56],
-  ['marketing-analytics-rest', 'Marketing Analytics (REST API)', 56],
-  ['marketing-analytics-databricks', 'Marketing Analytics (Databricks)', 56],
-  ['matrix-readiness', 'Matrix: data readiness', 8],
   ['matrix-traps', 'Matrix: data traps', 12],
 ];
 
-test('lists every question set of Insights Analyst, the question banks included', async ({
-  page,
-}) => {
-  await page
-    .getByRole('complementary', { name: 'Navigation rail' })
-    .getByRole('button', { name: 'Agent personas' })
-    .click();
-  await page.getByTestId('agent-insights-analyst').click();
-  await page.getByTestId('agent-tab-evals').click();
+for (const [agent, label, sets] of [
+  ['insights-lead', 'Elena, the question banks included', ELENA_EVAL_SETS],
+  ['insights-analyst', 'Insights Analyst', ANALYST_EVAL_SETS],
+] as const) {
+  test(`lists every question set of ${label}`, async ({ page }) => {
+    await page
+      .getByRole('complementary', { name: 'Navigation rail' })
+      .getByRole('button', { name: 'Agent personas' })
+      .click();
+    await page.getByTestId(`agent-${agent}`).click();
+    await page.getByTestId('agent-tab-evals').click();
 
-  await expect(page.locator('[data-testid^="eval-set-"]')).toHaveCount(
-    ANALYST_EVAL_SETS.length,
-  );
-  for (const [id, name, questions] of ANALYST_EVAL_SETS) {
-    const set = page.getByTestId(`eval-set-${id}`);
-    await expect(set).toContainText(name);
-    await expect(set).toContainText(`${questions} questions`);
-  }
-});
+    await expect(page.locator('[data-testid^="eval-set-"]')).toHaveCount(
+      sets.length,
+    );
+    for (const [id, name, questions] of sets) {
+      const set = page.getByTestId(`eval-set-${id}`);
+      await expect(set).toContainText(name);
+      await expect(set).toContainText(`${questions} questions`);
+    }
+  });
+}
 
 test('runs with the judge off by default', async ({ page, appDataDir }) => {
   await createWorldCupDatasource(page);
@@ -1246,9 +1246,7 @@ test('shows dev and held-out side by side, with repeats, flaky questions and cos
     `eval-run-result-${REPEATS_RUN}-top-scorer-2022`,
   );
   await expect(
-    row.getByTestId(
-      `eval-run-result-split-${REPEATS_RUN}-top-scorer-2022`,
-    ),
+    row.getByTestId(`eval-run-result-split-${REPEATS_RUN}-top-scorer-2022`),
   ).toHaveText('held-out');
   await expect(row).toContainText('2/3');
 
@@ -1425,7 +1423,9 @@ test('downloads the report of a command-line run with Repeats 3, compared with a
   );
 
   // The flaky question's section: its split, attempts, tokens and cost.
-  const flaky = report.slice(report.indexOf('### 2. Who scored the most goals'));
+  const flaky = report.slice(
+    report.indexOf('### 2. Who scored the most goals'),
+  );
   expect(flaky).toContain('- **Split:** held-out');
   expect(flaky).toContain('- **Attempts:** 2 of 3 passed, flaky');
   expect(flaky).toContain(
@@ -1446,7 +1446,7 @@ test('shows a run saved before repeats and costs with its splits and nothing it 
 }) => {
   seedBeforeRepeatsRun(appDataDir);
 
-  await openAnalystExecutions(page);
+  await openElenaExecutions(page);
 
   // No repeats, flaky count or cost: the run recorded none (R216).
   const card = page.getByTestId(`eval-run-${BEFORE_REPEATS_RUN}`);

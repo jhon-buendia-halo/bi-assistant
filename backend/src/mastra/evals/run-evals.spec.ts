@@ -262,7 +262,7 @@ describe('npm run evals run (R154, R222, R223)', () => {
     expect(code).toBe(1);
     expect(service.runFromCommandLine).toHaveBeenCalledWith(
       {
-        agentKey: 'insights-analyst',
+        agentKey: 'insights-lead',
         datasets: ['Supply Chain'],
         caseIds: ['freight-share-of-goods-value-by-mode'],
         judge: { mode: 'off' },
@@ -309,8 +309,9 @@ describe('npm run evals run (R154, R222, R223)', () => {
     const output = capture();
     await main({ ...SUPPLY_CHAIN, EVAL_TARGET: ' insights-analyst ' }, output);
     expect(service.runFromCommandLine).toHaveBeenCalledWith(
+      // Elena's question bank put to Michael (the Elena-vs-Michael comparison).
       expect.objectContaining({
-        agentKey: 'insights-analyst',
+        agentKey: 'insights-lead',
         target: 'insights-analyst',
       }),
       expect.any(Function),

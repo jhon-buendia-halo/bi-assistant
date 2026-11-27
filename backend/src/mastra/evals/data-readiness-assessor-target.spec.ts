@@ -278,12 +278,16 @@ describe('the data-readiness-assessor set', () => {
       target: DATA_READINESS_ASSESSOR_EVAL_TARGET,
       fixtureId: 'readiness-lab',
     });
-    expect(setsOfTarget(DATA_READINESS_ASSESSOR_EVAL_TARGET)).toEqual([
-      DATA_READINESS_ASSESSOR_EVAL_SET,
-    ]);
+    // Her target also runs her other sets (the trap sets, the readiness
+    // matrix), each on her agent key.
+    const own = setsOfTarget(DATA_READINESS_ASSESSOR_EVAL_TARGET);
+    expect(own).toContain(DATA_READINESS_ASSESSOR_EVAL_SET);
+    expect(new Set(own.map((set) => set.agentKey))).toEqual(
+      new Set(['data-readiness-assessor']),
+    );
     const target = evalTargetFor('data-readiness-assessor');
     expect(target.agentKey).toBe('data-readiness-assessor');
-    expect(target.sets).toEqual([DATA_READINESS_ASSESSOR_EVAL_SET]);
+    expect(target.sets).toEqual(own);
     expect(target.sendsKnowledge).toBe(false);
   });
 

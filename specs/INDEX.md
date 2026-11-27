@@ -529,7 +529,7 @@ specs/capabilities/agent-panel/spec.md:105-139  ### Feature: Agent panel
 specs/capabilities/agent-panel/spec.md:141-152  ## Acceptance
 
 specs/capabilities/agents-evals/spec.md:5-39  ## Concepts
-specs/capabilities/agents-evals/spec.md:41-749  ## Rules
+specs/capabilities/agents-evals/spec.md:41-772  ## Rules
 specs/capabilities/agents-evals/spec.md:44-44  R1 The **Agent personas** screen SHALL be the Agent Hub. It SHALL show th
 specs/capabilities/agents-evals/spec.md:45-45  R2 Search SHALL match the trimmed query, case-insensitively, as a substri
 specs/capabilities/agents-evals/spec.md:46-46  R3 Every section SHALL show all its cards; there is no `Show more` or `Sh
@@ -572,213 +572,213 @@ specs/capabilities/agents-evals/spec.md:113-115  R39 Downloading a run that does
 specs/capabilities/agents-evals/spec.md:116-116  R40 When a run completes, the system SHALL compare its per-question verdic
 specs/capabilities/agents-evals/spec.md:117-119  R41 The report SHALL show the comparison as `## Compared to previous run`
 specs/capabilities/agents-evals/spec.md:120-120  R42 The same suite SHALL also be runnable without the UI from the command
-specs/capabilities/agents-evals/spec.md:122-293  ### Eval suite content
-specs/capabilities/agents-evals/spec.md:283-283  R43 A user agent SHALL be a stored configuration that runs on Elena (ADR-0
-specs/capabilities/agents-evals/spec.md:284-284  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
-specs/capabilities/agents-evals/spec.md:285-285  R45 Publishing SHALL require a name and at least one dataset, else `Select
-specs/capabilities/agents-evals/spec.md:286-286  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
-specs/capabilities/agents-evals/spec.md:287-287  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
-specs/capabilities/agents-evals/spec.md:288-288  R48 The agent catalogue SHALL list built-in and user agents together. Each
-specs/capabilities/agents-evals/spec.md:289-289  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
-specs/capabilities/agents-evals/spec.md:290-290  R50 Deleting a user agent SHALL remove only its definition. Sessions that
-specs/capabilities/agents-evals/spec.md:291-291  R51 Saving a draft, publishing, deleting or pinning an agent that does not
-specs/capabilities/agents-evals/spec.md:292-292  R52 User agents SHALL persist across restarts of the backend.
-specs/capabilities/agents-evals/spec.md:293-293  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
-specs/capabilities/agents-evals/spec.md:295-321  ### Agent editor
-specs/capabilities/agents-evals/spec.md:297-297  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
-specs/capabilities/agents-evals/spec.md:298-308  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
-specs/capabilities/agents-evals/spec.md:309-309  R56 **Save** SHALL store the form as the draft, creating the agent on its
-specs/capabilities/agents-evals/spec.md:310-310  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
-specs/capabilities/agents-evals/spec.md:311-311  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
-specs/capabilities/agents-evals/spec.md:312-312  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
-specs/capabilities/agents-evals/spec.md:313-319  R60 **Try it** tests a user agent's **draft** by running it once, the way
-specs/capabilities/agents-evals/spec.md:320-320  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
-specs/capabilities/agents-evals/spec.md:321-321  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
-specs/capabilities/agents-evals/spec.md:323-333  ### Skills tab
-specs/capabilities/agents-evals/spec.md:325-329  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
-specs/capabilities/agents-evals/spec.md:330-330  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
-specs/capabilities/agents-evals/spec.md:331-331  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
-specs/capabilities/agents-evals/spec.md:332-332  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
-specs/capabilities/agents-evals/spec.md:333-333  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
-specs/capabilities/agents-evals/spec.md:335-345  ### Skill library
-specs/capabilities/agents-evals/spec.md:339-339  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
-specs/capabilities/agents-evals/spec.md:340-340  R69 The library's **Your skills** section (R75) SHALL list the user's skil
-specs/capabilities/agents-evals/spec.md:341-341  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
-specs/capabilities/agents-evals/spec.md:342-342  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
-specs/capabilities/agents-evals/spec.md:343-343  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
-specs/capabilities/agents-evals/spec.md:344-344  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
-specs/capabilities/agents-evals/spec.md:345-345  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
-specs/capabilities/agents-evals/spec.md:347-356  ### Built-in skills
-specs/capabilities/agents-evals/spec.md:351-351  R75 The skills library SHALL show two sections: **Your skills** (R69) and
-specs/capabilities/agents-evals/spec.md:352-352  R76 A built-in row SHALL open the **built-in skill editor**: Description,
-specs/capabilities/agents-evals/spec.md:353-353  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
-specs/capabilities/agents-evals/spec.md:354-354  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
-specs/capabilities/agents-evals/spec.md:355-355  R79 When a modified built-in's shipped version has changed since the overr
-specs/capabilities/agents-evals/spec.md:356-356  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
-specs/capabilities/agents-evals/spec.md:358-367  ### Links
-specs/capabilities/agents-evals/spec.md:362-362  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
-specs/capabilities/agents-evals/spec.md:363-363  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
-specs/capabilities/agents-evals/spec.md:364-364  R83 Before the model sees them, every link SHALL become a plain mention: `
-specs/capabilities/agents-evals/spec.md:365-365  R84 In the skill editor the menu SHALL list tools only and the only button
-specs/capabilities/agents-evals/spec.md:366-366  R85 An agent saved before links, whose draft has no `tools`, or has `tools
-specs/capabilities/agents-evals/spec.md:367-367  R86 Read-only views of text with links (the Job Description tab for a user
-specs/capabilities/agents-evals/spec.md:369-375  ### Tools and LLM Config tabs
-specs/capabilities/agents-evals/spec.md:373-373  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
-specs/capabilities/agents-evals/spec.md:374-374  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
-specs/capabilities/agents-evals/spec.md:375-375  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
-specs/capabilities/agents-evals/spec.md:377-398  ### Agent page tabs
-specs/capabilities/agents-evals/spec.md:381-382  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
-specs/capabilities/agents-evals/spec.md:383-383  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
-specs/capabilities/agents-evals/spec.md:384-384  R92 On a user agent, the **Job Description** tab SHALL show Elena's core p
-specs/capabilities/agents-evals/spec.md:385-391  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
-specs/capabilities/agents-evals/spec.md:392-392  R94 Leaving the agent page, or switching to another agent or tab, with an
-specs/capabilities/agents-evals/spec.md:393-397  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
-specs/capabilities/agents-evals/spec.md:398-398  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
-specs/capabilities/agents-evals/spec.md:400-412  ### Built-in agents' system prompts
-specs/capabilities/agents-evals/spec.md:404-404  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
-specs/capabilities/agents-evals/spec.md:405-405  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
-specs/capabilities/agents-evals/spec.md:406-406  R99 Insights Analyst's editor SHALL be the link editor of R81, limited to
-specs/capabilities/agents-evals/spec.md:407-407  R100 Insights Analyst's editor SHALL show the read-only note `The ## Tools
-specs/capabilities/agents-evals/spec.md:408-408  R101 **Save job description** SHALL store the override and show the backend
-specs/capabilities/agents-evals/spec.md:409-409  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
-specs/capabilities/agents-evals/spec.md:410-410  R103 A save or a reset SHALL apply to the next call of every session, user
-specs/capabilities/agents-evals/spec.md:411-411  R104 When a modified prompt's shipped text has changed since the override w
-specs/capabilities/agents-evals/spec.md:412-412  R105 The Job Description tab of an Official agent (Insights Analyst and Ele
-specs/capabilities/agents-evals/spec.md:414-431  ### Retired agents
-specs/capabilities/agents-evals/spec.md:416-416  R106 Retired (1.23.8): the four showcase agents were removed from the app.
-specs/capabilities/agents-evals/spec.md:417-421  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
-specs/capabilities/agents-evals/spec.md:422-422  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
-specs/capabilities/agents-evals/spec.md:423-426  R109 The agent detail's header SHALL carry the line **Used in** under the i
-specs/capabilities/agents-evals/spec.md:427-427  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
-specs/capabilities/agents-evals/spec.md:428-428  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
-specs/capabilities/agents-evals/spec.md:429-429  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
-specs/capabilities/agents-evals/spec.md:430-430  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
-specs/capabilities/agents-evals/spec.md:431-431  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
-specs/capabilities/agents-evals/spec.md:433-460  ### Question bank files and the validator
-specs/capabilities/agents-evals/spec.md:435-435  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
-specs/capabilities/agents-evals/spec.md:436-443  R248 The system SHALL refuse to start, with an error naming the file and th
-specs/capabilities/agents-evals/spec.md:444-444  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
-specs/capabilities/agents-evals/spec.md:445-445  R250 The system SHALL offer a **validator**, run from the command line with
-specs/capabilities/agents-evals/spec.md:446-446  R251 The command-line run of R42 SHALL take exactly one selection: a set id
-specs/capabilities/agents-evals/spec.md:447-448  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
-specs/capabilities/agents-evals/spec.md:449-449  R253 A whole-workflow target (the `insights-analyst` target until 2026-11-2
-specs/capabilities/agents-evals/spec.md:450-450  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
-specs/capabilities/agents-evals/spec.md:451-451  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
-specs/capabilities/agents-evals/spec.md:452-452  R256 A target MAY declare a case **not applicable**: one that takes away a
-specs/capabilities/agents-evals/spec.md:453-453  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
-specs/capabilities/agents-evals/spec.md:454-454  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
-specs/capabilities/agents-evals/spec.md:455-455  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
-specs/capabilities/agents-evals/spec.md:456-456  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
-specs/capabilities/agents-evals/spec.md:457-457  R261 A failed question **broke at** the first step, in run order (Plan, Ana
-specs/capabilities/agents-evals/spec.md:458-458  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
-specs/capabilities/agents-evals/spec.md:459-459  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
-specs/capabilities/agents-evals/spec.md:460-460  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
-specs/capabilities/agents-evals/spec.md:462-489  ### REST samples and the REST-only set
-specs/capabilities/agents-evals/spec.md:466-483  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
-specs/capabilities/agents-evals/spec.md:484-484  R165 A run SHALL select the API variant through its datasource. Each server
-specs/capabilities/agents-evals/spec.md:485-485  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
-specs/capabilities/agents-evals/spec.md:486-486  R167 `down-shirt-number` SHALL have no reference query, because it could ne
-specs/capabilities/agents-evals/spec.md:487-487  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
-specs/capabilities/agents-evals/spec.md:488-488  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
-specs/capabilities/agents-evals/spec.md:489-489  R170 The `next-url` variant serves a paging style the connector cannot foll
-specs/capabilities/agents-evals/spec.md:491-518  ### Databricks samples and the Databricks-only set
-specs/capabilities/agents-evals/spec.md:495-495  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
-specs/capabilities/agents-evals/spec.md:496-496  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
-specs/capabilities/agents-evals/spec.md:497-497  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
-specs/capabilities/agents-evals/spec.md:498-498  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
-specs/capabilities/agents-evals/spec.md:499-499  R188 A unit test SHALL hold every Databricks reference of every set, withou
-specs/capabilities/agents-evals/spec.md:500-515  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
-specs/capabilities/agents-evals/spec.md:516-516  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
-specs/capabilities/agents-evals/spec.md:517-517  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
-specs/capabilities/agents-evals/spec.md:518-518  R192 A Databricks reference SHALL be written with the canonical catalog ``
-specs/capabilities/agents-evals/spec.md:520-526  ### Dialect references
-specs/capabilities/agents-evals/spec.md:522-522  R204 Every case of the World Cup bank and the finance and marketing analyti
-specs/capabilities/agents-evals/spec.md:523-523  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
-specs/capabilities/agents-evals/spec.md:524-524  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
-specs/capabilities/agents-evals/spec.md:525-525  R207 A bank SHALL have one variant per datasource kind whose sample is in t
-specs/capabilities/agents-evals/spec.md:526-526  R208 Each SQLite reference SHALL be checked before it is committed by runni
-specs/capabilities/agents-evals/spec.md:528-589  ### Deterministic checks
-specs/capabilities/agents-evals/spec.md:530-534  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
-specs/capabilities/agents-evals/spec.md:535-535  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
-specs/capabilities/agents-evals/spec.md:536-536  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
-specs/capabilities/agents-evals/spec.md:537-555  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
-specs/capabilities/agents-evals/spec.md:556-562  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
-specs/capabilities/agents-evals/spec.md:563-563  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
-specs/capabilities/agents-evals/spec.md:564-569  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
-specs/capabilities/agents-evals/spec.md:570-570  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
-specs/capabilities/agents-evals/spec.md:571-571  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
-specs/capabilities/agents-evals/spec.md:572-572  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
-specs/capabilities/agents-evals/spec.md:573-573  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:574-574  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:575-578  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
-specs/capabilities/agents-evals/spec.md:579-579  R125 Every check in a question bank file MAY name the criterion it measures
-specs/capabilities/agents-evals/spec.md:580-589  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
-specs/capabilities/agents-evals/spec.md:591-609  ### Judge option, statuses and the run summary
-specs/capabilities/agents-evals/spec.md:595-595  R144 A run SHALL take a **judge option**: `off`, the default when none is g
-specs/capabilities/agents-evals/spec.md:596-596  R145 The LLM judge SHALL run on a question that has a rubric only when the
-specs/capabilities/agents-evals/spec.md:597-597  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
-specs/capabilities/agents-evals/spec.md:598-598  R147 Every question result SHALL carry its case's **category** when the cas
-specs/capabilities/agents-evals/spec.md:599-603  R148 Every run SHALL carry a **summary** of its finished results, updated a
-specs/capabilities/agents-evals/spec.md:604-604  R149 An open set's run controls SHALL include a select labelled **Judge** w
-specs/capabilities/agents-evals/spec.md:605-605  R150 The eval sets of R12 SHALL serve every case with a category and a spli
-specs/capabilities/agents-evals/spec.md:606-606  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
-specs/capabilities/agents-evals/spec.md:607-607  R152 An execution with at least one finished question SHALL show, when expa
-specs/capabilities/agents-evals/spec.md:608-608  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
-specs/capabilities/agents-evals/spec.md:609-609  R154 The command-line run (R42) SHALL read the judge option from the settin
-specs/capabilities/agents-evals/spec.md:611-668  ### Repeats, dev and held-out, tokens and cost
-specs/capabilities/agents-evals/spec.md:615-615  R209 A run SHALL take a **repeats** option, the number of attempts per ques
-specs/capabilities/agents-evals/spec.md:616-616  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
-specs/capabilities/agents-evals/spec.md:617-617  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
-specs/capabilities/agents-evals/spec.md:618-618  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
-specs/capabilities/agents-evals/spec.md:619-624  R213 The run summary (R148) SHALL also carry:
-specs/capabilities/agents-evals/spec.md:625-625  R214 An open set's run controls SHALL include a select labelled **Repeats**
-specs/capabilities/agents-evals/spec.md:626-626  R215 Every question result SHALL carry its case's **split**, `dev` or `held
-specs/capabilities/agents-evals/spec.md:627-632  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
-specs/capabilities/agents-evals/spec.md:633-639  R217 The Details panel (R37) SHALL show, for a question that has a result:
-specs/capabilities/agents-evals/spec.md:640-649  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
-specs/capabilities/agents-evals/spec.md:650-656  R219 Each attempt SHALL record the **usage** of every model call made for i
-specs/capabilities/agents-evals/spec.md:657-657  R220 Prices SHALL come from the **price table** bundled with the app ([data
-specs/capabilities/agents-evals/spec.md:658-660  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
-specs/capabilities/agents-evals/spec.md:661-666  R222 The command-line run (R42) SHALL also read:
-specs/capabilities/agents-evals/spec.md:667-667  R223 A command-line run SHALL be saved as a run started in the app is ([dat
-specs/capabilities/agents-evals/spec.md:668-668  R224 An **exported run file**, the input of the loop tools (R225 to R228),
-specs/capabilities/agents-evals/spec.md:670-705  ### Improvement loop tools
-specs/capabilities/agents-evals/spec.md:674-674  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
-specs/capabilities/agents-evals/spec.md:675-682  R226 `eval:diff` SHALL then print:
-specs/capabilities/agents-evals/spec.md:683-690  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
-specs/capabilities/agents-evals/spec.md:691-695  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
-specs/capabilities/agents-evals/spec.md:696-696  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
-specs/capabilities/agents-evals/spec.md:697-705  R230 The leak check SHALL reject an added line that holds:
-specs/capabilities/agents-evals/spec.md:707-749  ### Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:711-711  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
-specs/capabilities/agents-evals/spec.md:712-712  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
-specs/capabilities/agents-evals/spec.md:713-713  R233 The memory questions SHALL live in one question bank file, `memory.jso
-specs/capabilities/agents-evals/spec.md:714-719  R234 A **memory case** SHALL carry:
-specs/capabilities/agents-evals/spec.md:720-720  R235 The loader SHALL refuse to start, naming the file and the case as R248
-specs/capabilities/agents-evals/spec.md:721-727  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
-specs/capabilities/agents-evals/spec.md:728-728  R237 The validator (R250) SHALL take a memory set like any set, with no mod
-specs/capabilities/agents-evals/spec.md:729-729  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
-specs/capabilities/agents-evals/spec.md:730-730  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
-specs/capabilities/agents-evals/spec.md:731-731  R240 The attempt SHALL then **probe**: it asks the probe question as every
-specs/capabilities/agents-evals/spec.md:732-732  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
-specs/capabilities/agents-evals/spec.md:733-733  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
-specs/capabilities/agents-evals/spec.md:734-734  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
-specs/capabilities/agents-evals/spec.md:735-735  R244 The criteria SHALL include a memory bucket after cost and latency: **M
-specs/capabilities/agents-evals/spec.md:736-736  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
-specs/capabilities/agents-evals/spec.md:737-737  R246 The report and the command line SHALL write the arm's memory after the
-specs/capabilities/agents-evals/spec.md:739-744  R267 **Ask Elena** (2026-11-25; ADR-0058; [../../system/agents.md](../../sy
-specs/capabilities/agents-evals/spec.md:745-749  R268 **Ask Dana** (2026-11-26; ADR-0060; [../../system/agents.md](../../sys
-specs/capabilities/agents-evals/spec.md:751-799  ## Edge cases and errors
-specs/capabilities/agents-evals/spec.md:801-813  ## Contracts
-specs/capabilities/agents-evals/spec.md:815-817  ## UI
-specs/capabilities/agents-evals/spec.md:819-2243  ## Flows
-specs/capabilities/agents-evals/spec.md:1299-1394  ### Feature: Agent skills
-specs/capabilities/agents-evals/spec.md:1396-1664  ### Feature: Agent editor
-specs/capabilities/agents-evals/spec.md:1666-1752  ### Feature: Skill library
-specs/capabilities/agents-evals/spec.md:1754-1986  ### Feature: Built-in agent prompts
-specs/capabilities/agents-evals/spec.md:1988-2072  ### Feature: Improvement loop tools
-specs/capabilities/agents-evals/spec.md:2074-2154  ### Feature: Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:2156-2243  ### Feature: Databricks samples
+specs/capabilities/agents-evals/spec.md:122-315  ### Eval suite content
+specs/capabilities/agents-evals/spec.md:305-305  R43 A user agent SHALL be a stored configuration that runs on Elena (ADR-0
+specs/capabilities/agents-evals/spec.md:306-306  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
+specs/capabilities/agents-evals/spec.md:307-307  R45 Publishing SHALL require a name and at least one dataset, else `Select
+specs/capabilities/agents-evals/spec.md:308-308  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
+specs/capabilities/agents-evals/spec.md:309-309  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
+specs/capabilities/agents-evals/spec.md:310-310  R48 The agent catalogue SHALL list built-in and user agents together. Each
+specs/capabilities/agents-evals/spec.md:311-311  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
+specs/capabilities/agents-evals/spec.md:312-312  R50 Deleting a user agent SHALL remove only its definition. Sessions that
+specs/capabilities/agents-evals/spec.md:313-313  R51 Saving a draft, publishing, deleting or pinning an agent that does not
+specs/capabilities/agents-evals/spec.md:314-314  R52 User agents SHALL persist across restarts of the backend.
+specs/capabilities/agents-evals/spec.md:315-315  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
+specs/capabilities/agents-evals/spec.md:317-343  ### Agent editor
+specs/capabilities/agents-evals/spec.md:319-319  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
+specs/capabilities/agents-evals/spec.md:320-330  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
+specs/capabilities/agents-evals/spec.md:331-331  R56 **Save** SHALL store the form as the draft, creating the agent on its
+specs/capabilities/agents-evals/spec.md:332-332  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
+specs/capabilities/agents-evals/spec.md:333-333  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
+specs/capabilities/agents-evals/spec.md:334-334  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
+specs/capabilities/agents-evals/spec.md:335-341  R60 **Try it** tests a user agent's **draft** by running it once, the way
+specs/capabilities/agents-evals/spec.md:342-342  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
+specs/capabilities/agents-evals/spec.md:343-343  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
+specs/capabilities/agents-evals/spec.md:345-355  ### Skills tab
+specs/capabilities/agents-evals/spec.md:347-351  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
+specs/capabilities/agents-evals/spec.md:352-352  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
+specs/capabilities/agents-evals/spec.md:353-353  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
+specs/capabilities/agents-evals/spec.md:354-354  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
+specs/capabilities/agents-evals/spec.md:355-355  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
+specs/capabilities/agents-evals/spec.md:357-367  ### Skill library
+specs/capabilities/agents-evals/spec.md:361-361  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
+specs/capabilities/agents-evals/spec.md:362-362  R69 The library's **Your skills** section (R75) SHALL list the user's skil
+specs/capabilities/agents-evals/spec.md:363-363  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
+specs/capabilities/agents-evals/spec.md:364-364  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
+specs/capabilities/agents-evals/spec.md:365-365  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
+specs/capabilities/agents-evals/spec.md:366-366  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
+specs/capabilities/agents-evals/spec.md:367-367  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
+specs/capabilities/agents-evals/spec.md:369-378  ### Built-in skills
+specs/capabilities/agents-evals/spec.md:373-373  R75 The skills library SHALL show two sections: **Your skills** (R69) and
+specs/capabilities/agents-evals/spec.md:374-374  R76 A built-in row SHALL open the **built-in skill editor**: Description,
+specs/capabilities/agents-evals/spec.md:375-375  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
+specs/capabilities/agents-evals/spec.md:376-376  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
+specs/capabilities/agents-evals/spec.md:377-377  R79 When a modified built-in's shipped version has changed since the overr
+specs/capabilities/agents-evals/spec.md:378-378  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
+specs/capabilities/agents-evals/spec.md:380-389  ### Links
+specs/capabilities/agents-evals/spec.md:384-384  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
+specs/capabilities/agents-evals/spec.md:385-385  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
+specs/capabilities/agents-evals/spec.md:386-386  R83 Before the model sees them, every link SHALL become a plain mention: `
+specs/capabilities/agents-evals/spec.md:387-387  R84 In the skill editor the menu SHALL list tools only and the only button
+specs/capabilities/agents-evals/spec.md:388-388  R85 An agent saved before links, whose draft has no `tools`, or has `tools
+specs/capabilities/agents-evals/spec.md:389-389  R86 Read-only views of text with links (the Job Description tab for a user
+specs/capabilities/agents-evals/spec.md:391-397  ### Tools and LLM Config tabs
+specs/capabilities/agents-evals/spec.md:395-395  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
+specs/capabilities/agents-evals/spec.md:396-396  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
+specs/capabilities/agents-evals/spec.md:397-397  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
+specs/capabilities/agents-evals/spec.md:399-420  ### Agent page tabs
+specs/capabilities/agents-evals/spec.md:403-404  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
+specs/capabilities/agents-evals/spec.md:405-405  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
+specs/capabilities/agents-evals/spec.md:406-406  R92 On a user agent, the **Job Description** tab SHALL show Elena's core p
+specs/capabilities/agents-evals/spec.md:407-413  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
+specs/capabilities/agents-evals/spec.md:414-414  R94 Leaving the agent page, or switching to another agent or tab, with an
+specs/capabilities/agents-evals/spec.md:415-419  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
+specs/capabilities/agents-evals/spec.md:420-420  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
+specs/capabilities/agents-evals/spec.md:422-434  ### Built-in agents' system prompts
+specs/capabilities/agents-evals/spec.md:426-426  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
+specs/capabilities/agents-evals/spec.md:427-427  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
+specs/capabilities/agents-evals/spec.md:428-428  R99 Insights Analyst's editor SHALL be the link editor of R81, limited to
+specs/capabilities/agents-evals/spec.md:429-429  R100 Insights Analyst's editor SHALL show the read-only note `The ## Tools
+specs/capabilities/agents-evals/spec.md:430-430  R101 **Save job description** SHALL store the override and show the backend
+specs/capabilities/agents-evals/spec.md:431-431  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
+specs/capabilities/agents-evals/spec.md:432-432  R103 A save or a reset SHALL apply to the next call of every session, user
+specs/capabilities/agents-evals/spec.md:433-433  R104 When a modified prompt's shipped text has changed since the override w
+specs/capabilities/agents-evals/spec.md:434-434  R105 The Job Description tab of an Official agent (Insights Analyst and Ele
+specs/capabilities/agents-evals/spec.md:436-453  ### Retired agents
+specs/capabilities/agents-evals/spec.md:438-438  R106 Retired (1.23.8): the four showcase agents were removed from the app.
+specs/capabilities/agents-evals/spec.md:439-443  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:444-444  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
+specs/capabilities/agents-evals/spec.md:445-448  R109 The agent detail's header SHALL carry the line **Used in** under the i
+specs/capabilities/agents-evals/spec.md:449-449  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
+specs/capabilities/agents-evals/spec.md:450-450  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
+specs/capabilities/agents-evals/spec.md:451-451  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
+specs/capabilities/agents-evals/spec.md:452-452  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
+specs/capabilities/agents-evals/spec.md:453-453  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
+specs/capabilities/agents-evals/spec.md:455-483  ### Question bank files and the validator
+specs/capabilities/agents-evals/spec.md:457-457  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
+specs/capabilities/agents-evals/spec.md:458-465  R248 The system SHALL refuse to start, with an error naming the file and th
+specs/capabilities/agents-evals/spec.md:466-466  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
+specs/capabilities/agents-evals/spec.md:467-467  R250 The system SHALL offer a **validator**, run from the command line with
+specs/capabilities/agents-evals/spec.md:468-468  R251 The command-line run of R42 SHALL take exactly one selection: a set id
+specs/capabilities/agents-evals/spec.md:469-471  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
+specs/capabilities/agents-evals/spec.md:472-472  R253 A whole-workflow target (the `insights-analyst` target until 2026-11-2
+specs/capabilities/agents-evals/spec.md:473-473  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
+specs/capabilities/agents-evals/spec.md:474-474  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
+specs/capabilities/agents-evals/spec.md:475-475  R256 A target MAY declare a case **not applicable**: one that takes away a
+specs/capabilities/agents-evals/spec.md:476-476  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
+specs/capabilities/agents-evals/spec.md:477-477  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
+specs/capabilities/agents-evals/spec.md:478-478  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
+specs/capabilities/agents-evals/spec.md:479-479  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
+specs/capabilities/agents-evals/spec.md:480-480  R261 A failed question **broke at** the first step, in run order (Plan, Ana
+specs/capabilities/agents-evals/spec.md:481-481  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
+specs/capabilities/agents-evals/spec.md:482-482  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
+specs/capabilities/agents-evals/spec.md:483-483  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
+specs/capabilities/agents-evals/spec.md:485-512  ### REST samples and the REST-only set
+specs/capabilities/agents-evals/spec.md:489-506  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
+specs/capabilities/agents-evals/spec.md:507-507  R165 A run SHALL select the API variant through its datasource. Each server
+specs/capabilities/agents-evals/spec.md:508-508  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
+specs/capabilities/agents-evals/spec.md:509-509  R167 `down-shirt-number` SHALL have no reference query, because it could ne
+specs/capabilities/agents-evals/spec.md:510-510  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
+specs/capabilities/agents-evals/spec.md:511-511  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
+specs/capabilities/agents-evals/spec.md:512-512  R170 The `next-url` variant serves a paging style the connector cannot foll
+specs/capabilities/agents-evals/spec.md:514-541  ### Databricks samples and the Databricks-only set
+specs/capabilities/agents-evals/spec.md:518-518  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
+specs/capabilities/agents-evals/spec.md:519-519  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
+specs/capabilities/agents-evals/spec.md:520-520  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
+specs/capabilities/agents-evals/spec.md:521-521  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
+specs/capabilities/agents-evals/spec.md:522-522  R188 A unit test SHALL hold every Databricks reference of every set, withou
+specs/capabilities/agents-evals/spec.md:523-538  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
+specs/capabilities/agents-evals/spec.md:539-539  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
+specs/capabilities/agents-evals/spec.md:540-540  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
+specs/capabilities/agents-evals/spec.md:541-541  R192 A Databricks reference SHALL be written with the canonical catalog ``
+specs/capabilities/agents-evals/spec.md:543-549  ### Dialect references
+specs/capabilities/agents-evals/spec.md:545-545  R204 Every case of the World Cup bank and the finance and marketing analyti
+specs/capabilities/agents-evals/spec.md:546-546  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
+specs/capabilities/agents-evals/spec.md:547-547  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
+specs/capabilities/agents-evals/spec.md:548-548  R207 A bank SHALL have one variant per datasource kind whose sample is in t
+specs/capabilities/agents-evals/spec.md:549-549  R208 Each SQLite reference SHALL be checked before it is committed by runni
+specs/capabilities/agents-evals/spec.md:551-612  ### Deterministic checks
+specs/capabilities/agents-evals/spec.md:553-557  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
+specs/capabilities/agents-evals/spec.md:558-558  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
+specs/capabilities/agents-evals/spec.md:559-559  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
+specs/capabilities/agents-evals/spec.md:560-578  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
+specs/capabilities/agents-evals/spec.md:579-585  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
+specs/capabilities/agents-evals/spec.md:586-586  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
+specs/capabilities/agents-evals/spec.md:587-592  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
+specs/capabilities/agents-evals/spec.md:593-593  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
+specs/capabilities/agents-evals/spec.md:594-594  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
+specs/capabilities/agents-evals/spec.md:595-595  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
+specs/capabilities/agents-evals/spec.md:596-596  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:597-597  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:598-601  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
+specs/capabilities/agents-evals/spec.md:602-602  R125 Every check in a question bank file MAY name the criterion it measures
+specs/capabilities/agents-evals/spec.md:603-612  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
+specs/capabilities/agents-evals/spec.md:614-632  ### Judge option, statuses and the run summary
+specs/capabilities/agents-evals/spec.md:618-618  R144 A run SHALL take a **judge option**: `off`, the default when none is g
+specs/capabilities/agents-evals/spec.md:619-619  R145 The LLM judge SHALL run on a question that has a rubric only when the
+specs/capabilities/agents-evals/spec.md:620-620  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
+specs/capabilities/agents-evals/spec.md:621-621  R147 Every question result SHALL carry its case's **category** when the cas
+specs/capabilities/agents-evals/spec.md:622-626  R148 Every run SHALL carry a **summary** of its finished results, updated a
+specs/capabilities/agents-evals/spec.md:627-627  R149 An open set's run controls SHALL include a select labelled **Judge** w
+specs/capabilities/agents-evals/spec.md:628-628  R150 The eval sets of R12 SHALL serve every case with a category and a spli
+specs/capabilities/agents-evals/spec.md:629-629  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
+specs/capabilities/agents-evals/spec.md:630-630  R152 An execution with at least one finished question SHALL show, when expa
+specs/capabilities/agents-evals/spec.md:631-631  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
+specs/capabilities/agents-evals/spec.md:632-632  R154 The command-line run (R42) SHALL read the judge option from the settin
+specs/capabilities/agents-evals/spec.md:634-691  ### Repeats, dev and held-out, tokens and cost
+specs/capabilities/agents-evals/spec.md:638-638  R209 A run SHALL take a **repeats** option, the number of attempts per ques
+specs/capabilities/agents-evals/spec.md:639-639  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
+specs/capabilities/agents-evals/spec.md:640-640  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
+specs/capabilities/agents-evals/spec.md:641-641  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
+specs/capabilities/agents-evals/spec.md:642-647  R213 The run summary (R148) SHALL also carry:
+specs/capabilities/agents-evals/spec.md:648-648  R214 An open set's run controls SHALL include a select labelled **Repeats**
+specs/capabilities/agents-evals/spec.md:649-649  R215 Every question result SHALL carry its case's **split**, `dev` or `held
+specs/capabilities/agents-evals/spec.md:650-655  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
+specs/capabilities/agents-evals/spec.md:656-662  R217 The Details panel (R37) SHALL show, for a question that has a result:
+specs/capabilities/agents-evals/spec.md:663-672  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
+specs/capabilities/agents-evals/spec.md:673-679  R219 Each attempt SHALL record the **usage** of every model call made for i
+specs/capabilities/agents-evals/spec.md:680-680  R220 Prices SHALL come from the **price table** bundled with the app ([data
+specs/capabilities/agents-evals/spec.md:681-683  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
+specs/capabilities/agents-evals/spec.md:684-689  R222 The command-line run (R42) SHALL also read:
+specs/capabilities/agents-evals/spec.md:690-690  R223 A command-line run SHALL be saved as a run started in the app is ([dat
+specs/capabilities/agents-evals/spec.md:691-691  R224 An **exported run file**, the input of the loop tools (R225 to R228),
+specs/capabilities/agents-evals/spec.md:693-728  ### Improvement loop tools
+specs/capabilities/agents-evals/spec.md:697-697  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
+specs/capabilities/agents-evals/spec.md:698-705  R226 `eval:diff` SHALL then print:
+specs/capabilities/agents-evals/spec.md:706-713  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
+specs/capabilities/agents-evals/spec.md:714-718  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
+specs/capabilities/agents-evals/spec.md:719-719  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
+specs/capabilities/agents-evals/spec.md:720-728  R230 The leak check SHALL reject an added line that holds:
+specs/capabilities/agents-evals/spec.md:730-772  ### Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:734-734  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
+specs/capabilities/agents-evals/spec.md:735-735  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
+specs/capabilities/agents-evals/spec.md:736-736  R233 The memory questions SHALL live in one question bank file, `memory.jso
+specs/capabilities/agents-evals/spec.md:737-742  R234 A **memory case** SHALL carry:
+specs/capabilities/agents-evals/spec.md:743-743  R235 The loader SHALL refuse to start, naming the file and the case as R248
+specs/capabilities/agents-evals/spec.md:744-750  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
+specs/capabilities/agents-evals/spec.md:751-751  R237 The validator (R250) SHALL take a memory set like any set, with no mod
+specs/capabilities/agents-evals/spec.md:752-752  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
+specs/capabilities/agents-evals/spec.md:753-753  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
+specs/capabilities/agents-evals/spec.md:754-754  R240 The attempt SHALL then **probe**: it asks the probe question as every
+specs/capabilities/agents-evals/spec.md:755-755  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
+specs/capabilities/agents-evals/spec.md:756-756  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
+specs/capabilities/agents-evals/spec.md:757-757  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
+specs/capabilities/agents-evals/spec.md:758-758  R244 The criteria SHALL include a memory bucket after cost and latency: **M
+specs/capabilities/agents-evals/spec.md:759-759  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
+specs/capabilities/agents-evals/spec.md:760-760  R246 The report and the command line SHALL write the arm's memory after the
+specs/capabilities/agents-evals/spec.md:762-767  R267 **Ask Elena** (2026-11-25; ADR-0058; [../../system/agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:768-772  R268 **Ask Dana** (2026-11-26; ADR-0060; [../../system/agents.md](../../sys
+specs/capabilities/agents-evals/spec.md:774-822  ## Edge cases and errors
+specs/capabilities/agents-evals/spec.md:824-836  ## Contracts
+specs/capabilities/agents-evals/spec.md:838-840  ## UI
+specs/capabilities/agents-evals/spec.md:842-2266  ## Flows
+specs/capabilities/agents-evals/spec.md:1322-1417  ### Feature: Agent skills
+specs/capabilities/agents-evals/spec.md:1419-1687  ### Feature: Agent editor
+specs/capabilities/agents-evals/spec.md:1689-1775  ### Feature: Skill library
+specs/capabilities/agents-evals/spec.md:1777-2009  ### Feature: Built-in agent prompts
+specs/capabilities/agents-evals/spec.md:2011-2095  ### Feature: Improvement loop tools
+specs/capabilities/agents-evals/spec.md:2097-2177  ### Feature: Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:2179-2266  ### Feature: Databricks samples
 
 specs/capabilities/app-shell/spec.md:5-14  ## Concepts
 specs/capabilities/app-shell/spec.md:16-104  ## Rules
@@ -1954,112 +1954,112 @@ specs/product/vision.md:30-46  ## Product principles
 specs/product/vision.md:48-55  ## What the product deliberately is not
 specs/product/vision.md:57-63  ## Where it is going
 
-specs/system/agents.md:16-209  ## 1. Agent runtime model
-specs/system/agents.md:18-61  ### 1.1 What an agent is
-specs/system/agents.md:63-87  ### 1.2 Registry and lookup
-specs/system/agents.md:89-119  ### 1.3 Model resolution
-specs/system/agents.md:121-178  ### 1.4 Per-call tuning (reasoning effort, token caps)
-specs/system/agents.md:180-182  ### 1.5 Visual designer model override (removed 2026-11-26)
-specs/system/agents.md:184-198  ### 1.6 Retries and timeouts
-specs/system/agents.md:200-209  ### 1.7 Storage and observability
-specs/system/agents.md:211-530  ## 2. Agents
-specs/system/agents.md:213-220  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
-specs/system/agents.md:222-226  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
-specs/system/agents.md:228-275  ### 2.3 `sql-fixer` — SQL Fixer
-specs/system/agents.md:277-279  ### 2.4 `sql-verifier` (Rachel, SQL Reviewer; removed 2026-11-26)
-specs/system/agents.md:281-283  ### 2.5 `knowledge-bootstrap` (Kevin, Ontology Bootstrap; removed 2026-11-26)
-specs/system/agents.md:285-325  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
-specs/system/agents.md:327-329  ### 2.7 Deep analysis (removed 2026-11-12)
-specs/system/agents.md:331-333  ### 2.8 Retired (2026-11-12): the RFP Builder
-specs/system/agents.md:335-339  ### 2.9 Retired (1.23.8): the showcase agents
-specs/system/agents.md:341-343  ### 2.10 `data-readiness` (Data Readiness Agent, Sarah; removed 2026-11-26)
-specs/system/agents.md:345-390  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
-specs/system/agents.md:392-405  ### 2.12 `query-explainer` — Query Explainer
-specs/system/agents.md:407-411  ### 2.13 `dashboard-reader` (Dashboard Reader, Grace; removed 2026-11-26)
-specs/system/agents.md:413-417  ### 2.14 `data-mapper` (Data Mapper, Daniel; removed 2026-11-26)
-specs/system/agents.md:419-423  ### 2.15 `image-reader` (Image Reader, Zoe; removed 2026-11-26)
-specs/system/agents.md:425-429  ### 2.16 `site-reviewer` (Site Reviewer, Iris; removed 2026-11-26)
-specs/system/agents.md:431-444  ### 2.17 `result-explorer` — Result Explorer
-specs/system/agents.md:446-448  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
-specs/system/agents.md:450-452  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
-specs/system/agents.md:454-456  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
-specs/system/agents.md:458-475  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
-specs/system/agents.md:477-489  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
-specs/system/agents.md:491-513  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
-specs/system/agents.md:515-530  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
-specs/system/agents.md:532-682  ## 3. Tools
-specs/system/agents.md:544-549  ### 3.1 `list_entities`
-specs/system/agents.md:551-556  ### 3.2 `describe_entity`
-specs/system/agents.md:558-565  ### 3.3 `sample_rows`
-specs/system/agents.md:567-575  ### 3.4 `run_readonly_sql`
-specs/system/agents.md:577-583  ### 3.5 `ask_clarification`
-specs/system/agents.md:585-587  ### 3.6 `create_visual` (removed 2026-11-26)
-specs/system/agents.md:589-591  ### 3.7 `update_visual` (removed 2026-11-26)
-specs/system/agents.md:593-595  ### 3.8 Workspace tools
-specs/system/agents.md:597-601  ### 3.9 The framework's skill tools
-specs/system/agents.md:603-605  ### 3.10 Retired (2026-11-12): RFP tools
-specs/system/agents.md:607-609  ### 3.11 `show_in_panel` (removed 2026-11-26)
-specs/system/agents.md:611-613  ### 3.12 `update_workflow` (removed 2026-11-26)
-specs/system/agents.md:615-617  ### 3.13 Readiness tools (removed 2026-11-26)
-specs/system/agents.md:619-621  ### 3.14 Synthetic-data tools (removed 2026-11-26)
-specs/system/agents.md:623-637  ### 3.15 `explore_result`
-specs/system/agents.md:639-647  ### 3.16 `build_dashboard`
-specs/system/agents.md:649-657  ### 3.17 `submit_dashboard`
-specs/system/agents.md:659-670  ### 3.18 `export_conversation`
-specs/system/agents.md:672-682  ### 3.19 `assess_readiness`
-specs/system/agents.md:684-813  ## 4. Per-turn context
-specs/system/agents.md:686-781  ### 4.1 System context blocks
-specs/system/agents.md:783-802  ### 4.2 requestContext keys
-specs/system/agents.md:804-813  ### 4.3 What the chat turn sends as input (memory bootstrap)
-specs/system/agents.md:815-1155  ## 5. Turn orchestration and the SQL reliability loop
-specs/system/agents.md:817-844  ### 5.1 Streamed chat turn
-specs/system/agents.md:846-850  ### 5.2 Read-only enforcement
-specs/system/agents.md:852-866  ### 5.3 Execution-guided repair
-specs/system/agents.md:868-879  ### 5.4 Result guards
-specs/system/agents.md:881-895  ### 5.5 Tool-only turn synthesis
-specs/system/agents.md:897-899  ### 5.6 Grounding guard (removed 2026-11-26)
-specs/system/agents.md:901-914  ### 5.7 Persisting the turn (derived fields)
-specs/system/agents.md:916-918  ### 5.8 Careful mode (removed 2026-11-26)
-specs/system/agents.md:920-927  ### 5.9 Result-set comparison
-specs/system/agents.md:929-931  ### 5.10 Chart-form heuristic (removed 2026-11-26)
-specs/system/agents.md:933-959  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
-specs/system/agents.md:961-998  ### 5.12 Workflows: the catalogue and the ids
-specs/system/agents.md:1000-1002  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
-specs/system/agents.md:1004-1043  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
-specs/system/agents.md:1045-1047  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
-specs/system/agents.md:1049-1070  ### 5.16 Node chats: chatting with a run step's agent
-specs/system/agents.md:1072-1090  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
-specs/system/agents.md:1092-1096  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
-specs/system/agents.md:1098-1102  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
-specs/system/agents.md:1104-1108  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
-specs/system/agents.md:1110-1114  ### 5.21 Ask one agent (removed 2026-11-23)
-specs/system/agents.md:1116-1118  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
-specs/system/agents.md:1120-1155  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
-specs/system/agents.md:1157-1263  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
-specs/system/agents.md:1161-1218  ### 6.8 Visual spec v1 (the contract the viewer renders)
-specs/system/agents.md:1221-1263  ### 6.9 Chart runtime contract
-specs/system/agents.md:1265-1375  ## 7. Skills and workspaces
-specs/system/agents.md:1267-1276  ### 7.1 Session workspaces
-specs/system/agents.md:1278-1280  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
-specs/system/agents.md:1282-1308  ### 7.3 Skills: source, layout, loading and validation
-specs/system/agents.md:1310-1369  ### 7.4 Skills per agent
-specs/system/agents.md:1371-1375  ### 7.5 The skill catalog of an agent
-specs/system/agents.md:1377-1555  ## 8. Evals
-specs/system/agents.md:1381-1492  ### 8.1 Case and set format
-specs/system/agents.md:1494-1501  ### 8.2 Data preflight
-specs/system/agents.md:1503-1527  ### 8.3 Executing a case
-specs/system/agents.md:1529-1534  ### 8.4 Runs, regression and report
-specs/system/agents.md:1536-1555  ### 8.5 Other entry points
-specs/system/agents.md:1557-1561  ## 9. Agents catalogue (introspection contract)
-specs/system/agents.md:1563-1572  ## Open questions and gaps
-specs/system/agents.md:1574-1576  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
-specs/system/agents.md:1578-1614  ## Appendix B — `curated-knowledge` skill body (current wording)
-specs/system/agents.md:1616-1618  ## Appendix C — Retired (2026-11-12)
-specs/system/agents.md:1620-1624  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
-specs/system/agents.md:1626-1747  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
-specs/system/agents.md:1749-1751  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
-specs/system/agents.md:1753-1770  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
-specs/system/agents.md:1772-1791  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
+specs/system/agents.md:16-210  ## 1. Agent runtime model
+specs/system/agents.md:18-62  ### 1.1 What an agent is
+specs/system/agents.md:64-88  ### 1.2 Registry and lookup
+specs/system/agents.md:90-120  ### 1.3 Model resolution
+specs/system/agents.md:122-179  ### 1.4 Per-call tuning (reasoning effort, token caps)
+specs/system/agents.md:181-183  ### 1.5 Visual designer model override (removed 2026-11-26)
+specs/system/agents.md:185-199  ### 1.6 Retries and timeouts
+specs/system/agents.md:201-210  ### 1.7 Storage and observability
+specs/system/agents.md:212-531  ## 2. Agents
+specs/system/agents.md:214-221  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
+specs/system/agents.md:223-227  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
+specs/system/agents.md:229-276  ### 2.3 `sql-fixer` — SQL Fixer
+specs/system/agents.md:278-280  ### 2.4 `sql-verifier` (Rachel, SQL Reviewer; removed 2026-11-26)
+specs/system/agents.md:282-284  ### 2.5 `knowledge-bootstrap` (Kevin, Ontology Bootstrap; removed 2026-11-26)
+specs/system/agents.md:286-326  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
+specs/system/agents.md:328-330  ### 2.7 Deep analysis (removed 2026-11-12)
+specs/system/agents.md:332-334  ### 2.8 Retired (2026-11-12): the RFP Builder
+specs/system/agents.md:336-340  ### 2.9 Retired (1.23.8): the showcase agents
+specs/system/agents.md:342-344  ### 2.10 `data-readiness` (Data Readiness Agent, Sarah; removed 2026-11-26)
+specs/system/agents.md:346-391  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
+specs/system/agents.md:393-406  ### 2.12 `query-explainer` — Query Explainer
+specs/system/agents.md:408-412  ### 2.13 `dashboard-reader` (Dashboard Reader, Grace; removed 2026-11-26)
+specs/system/agents.md:414-418  ### 2.14 `data-mapper` (Data Mapper, Daniel; removed 2026-11-26)
+specs/system/agents.md:420-424  ### 2.15 `image-reader` (Image Reader, Zoe; removed 2026-11-26)
+specs/system/agents.md:426-430  ### 2.16 `site-reviewer` (Site Reviewer, Iris; removed 2026-11-26)
+specs/system/agents.md:432-445  ### 2.17 `result-explorer` — Result Explorer
+specs/system/agents.md:447-449  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
+specs/system/agents.md:451-453  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
+specs/system/agents.md:455-457  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
+specs/system/agents.md:459-476  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
+specs/system/agents.md:478-490  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
+specs/system/agents.md:492-514  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
+specs/system/agents.md:516-531  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
+specs/system/agents.md:533-683  ## 3. Tools
+specs/system/agents.md:545-550  ### 3.1 `list_entities`
+specs/system/agents.md:552-557  ### 3.2 `describe_entity`
+specs/system/agents.md:559-566  ### 3.3 `sample_rows`
+specs/system/agents.md:568-576  ### 3.4 `run_readonly_sql`
+specs/system/agents.md:578-584  ### 3.5 `ask_clarification`
+specs/system/agents.md:586-588  ### 3.6 `create_visual` (removed 2026-11-26)
+specs/system/agents.md:590-592  ### 3.7 `update_visual` (removed 2026-11-26)
+specs/system/agents.md:594-596  ### 3.8 Workspace tools
+specs/system/agents.md:598-602  ### 3.9 The framework's skill tools
+specs/system/agents.md:604-606  ### 3.10 Retired (2026-11-12): RFP tools
+specs/system/agents.md:608-610  ### 3.11 `show_in_panel` (removed 2026-11-26)
+specs/system/agents.md:612-614  ### 3.12 `update_workflow` (removed 2026-11-26)
+specs/system/agents.md:616-618  ### 3.13 Readiness tools (removed 2026-11-26)
+specs/system/agents.md:620-622  ### 3.14 Synthetic-data tools (removed 2026-11-26)
+specs/system/agents.md:624-638  ### 3.15 `explore_result`
+specs/system/agents.md:640-648  ### 3.16 `build_dashboard`
+specs/system/agents.md:650-658  ### 3.17 `submit_dashboard`
+specs/system/agents.md:660-671  ### 3.18 `export_conversation`
+specs/system/agents.md:673-683  ### 3.19 `assess_readiness`
+specs/system/agents.md:685-814  ## 4. Per-turn context
+specs/system/agents.md:687-782  ### 4.1 System context blocks
+specs/system/agents.md:784-803  ### 4.2 requestContext keys
+specs/system/agents.md:805-814  ### 4.3 What the chat turn sends as input (memory bootstrap)
+specs/system/agents.md:816-1156  ## 5. Turn orchestration and the SQL reliability loop
+specs/system/agents.md:818-845  ### 5.1 Streamed chat turn
+specs/system/agents.md:847-851  ### 5.2 Read-only enforcement
+specs/system/agents.md:853-867  ### 5.3 Execution-guided repair
+specs/system/agents.md:869-880  ### 5.4 Result guards
+specs/system/agents.md:882-896  ### 5.5 Tool-only turn synthesis
+specs/system/agents.md:898-900  ### 5.6 Grounding guard (removed 2026-11-26)
+specs/system/agents.md:902-915  ### 5.7 Persisting the turn (derived fields)
+specs/system/agents.md:917-919  ### 5.8 Careful mode (removed 2026-11-26)
+specs/system/agents.md:921-928  ### 5.9 Result-set comparison
+specs/system/agents.md:930-932  ### 5.10 Chart-form heuristic (removed 2026-11-26)
+specs/system/agents.md:934-960  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
+specs/system/agents.md:962-999  ### 5.12 Workflows: the catalogue and the ids
+specs/system/agents.md:1001-1003  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
+specs/system/agents.md:1005-1044  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
+specs/system/agents.md:1046-1048  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
+specs/system/agents.md:1050-1071  ### 5.16 Node chats: chatting with a run step's agent
+specs/system/agents.md:1073-1091  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
+specs/system/agents.md:1093-1097  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
+specs/system/agents.md:1099-1103  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
+specs/system/agents.md:1105-1109  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
+specs/system/agents.md:1111-1115  ### 5.21 Ask one agent (removed 2026-11-23)
+specs/system/agents.md:1117-1119  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
+specs/system/agents.md:1121-1156  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
+specs/system/agents.md:1158-1264  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
+specs/system/agents.md:1162-1219  ### 6.8 Visual spec v1 (the contract the viewer renders)
+specs/system/agents.md:1222-1264  ### 6.9 Chart runtime contract
+specs/system/agents.md:1266-1376  ## 7. Skills and workspaces
+specs/system/agents.md:1268-1277  ### 7.1 Session workspaces
+specs/system/agents.md:1279-1281  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
+specs/system/agents.md:1283-1309  ### 7.3 Skills: source, layout, loading and validation
+specs/system/agents.md:1311-1370  ### 7.4 Skills per agent
+specs/system/agents.md:1372-1376  ### 7.5 The skill catalog of an agent
+specs/system/agents.md:1378-1558  ## 8. Evals
+specs/system/agents.md:1382-1495  ### 8.1 Case and set format
+specs/system/agents.md:1497-1504  ### 8.2 Data preflight
+specs/system/agents.md:1506-1530  ### 8.3 Executing a case
+specs/system/agents.md:1532-1537  ### 8.4 Runs, regression and report
+specs/system/agents.md:1539-1558  ### 8.5 Other entry points
+specs/system/agents.md:1560-1564  ## 9. Agents catalogue (introspection contract)
+specs/system/agents.md:1566-1575  ## Open questions and gaps
+specs/system/agents.md:1577-1579  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
+specs/system/agents.md:1581-1617  ## Appendix B — `curated-knowledge` skill body (current wording)
+specs/system/agents.md:1619-1621  ## Appendix C — Retired (2026-11-12)
+specs/system/agents.md:1623-1627  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
+specs/system/agents.md:1629-1750  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
+specs/system/agents.md:1752-1754  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
+specs/system/agents.md:1756-1773  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
+specs/system/agents.md:1775-1794  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
 
 specs/system/api.md:11-102  ## 1. Conventions
 specs/system/api.md:13-21  ### 1.1 Base URL

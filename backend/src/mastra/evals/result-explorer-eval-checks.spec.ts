@@ -118,3 +118,132 @@ describe('result-explorer eval checks (agents.md 8.1, 2.17)', () => {
     );
   });
 });
+
+describe('result-explorer trap answers (BA-9)', () => {
+  const answer = (over: {
+    action?: 'explore' | 'new-question';
+    filters?: unknown[];
+    sort?: unknown[];
+    rejected?: string[];
+  }) =>
+    explorerAnswerText({
+      action: over.action ?? 'explore',
+      query: 0,
+      interpretation: {
+        request: {
+          page: 1,
+          filters: over.filters ?? [],
+          sort: over.sort ?? [],
+        },
+        understood: 'x',
+        rejected: over.rejected,
+      },
+    });
+
+  it('a tie at a cut-off is the sort: a goals filter is the trap', async () => {
+    const sort = sortIs([{ column: 'goals', direction: 'desc' }]);
+    const filters = filtersAre([[]]);
+    const right = answer({ sort: [{ column: 'goals', direction: 'desc' }] });
+    const trap = answer({
+      filters: [{ column: 'goals', op: 'gte', value: 3 }],
+    });
+    expect(await run(sort, right)).toBeUndefined();
+    expect(await run(filters, right)).toBeUndefined();
+    expect(await run(filters, trap)).toMatch(/Expected filters none/);
+    expect(await run(sort, trap)).toMatch(/Expected sort goals desc/);
+  });
+
+  it('NULLs: "went to penalties" is not_null, a comparison on the number is the trap', async () => {
+    const check = filtersAre([[{ column: 'home_penalties', op: 'not_null' }]]);
+    expect(
+      await run(
+        check,
+        answer({ filters: [{ column: 'home_penalties', op: 'not_null' }] }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await run(
+        check,
+        answer({ filters: [{ column: 'home_penalties', op: 'gt', value: 0 }] }),
+      ),
+    ).toMatch(/Expected filters/);
+  });
+
+  it('a total or an average over rows is a new question, not a view', async () => {
+    expect(
+      await run(actionIs('new-question'), answer({ action: 'new-question' })),
+    ).toBeUndefined();
+    expect(
+      await run(actionIs('new-question'), answer({ action: 'explore' })),
+    ).toMatch(/Expected action new-question, got explore/);
+  });
+
+  it('a spelled-three-ways status needs a contains or every spelling, not an exact value', async () => {
+    const check = filtersAre([
+      [{ column: 'status', op: 'contains', value: 'closed' }],
+      [{ column: 'status', op: 'in', values: ['closed', 'Closed ', 'CLOSED'] }],
+    ]);
+    const listed = answer({
+      filters: [
+        { column: 'status', op: 'in', values: ['CLOSED', 'closed', 'Closed'] },
+      ],
+    });
+    const contains = answer({
+      filters: [{ column: 'status', op: 'contains', value: 'Closed' }],
+    });
+    const exact = answer({
+      filters: [{ column: 'status', op: 'eq', value: 'closed' }],
+    });
+    expect(await run(check, listed)).toBeUndefined();
+    expect(await run(check, contains)).toBeUndefined();
+    expect(await run(check, exact)).toMatch(/Expected filters/);
+  });
+
+  it('negative refunds: "biggest first" is ascending; descending is the trap', async () => {
+    const check = sortIs([{ column: 'refund_amount', direction: 'asc' }]);
+    expect(
+      await run(
+        check,
+        answer({ sort: [{ column: 'refund_amount', direction: 'asc' }] }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await run(
+        check,
+        answer({ sort: [{ column: 'refund_amount', direction: 'desc' }] }),
+      ),
+    ).toMatch(/Expected sort refund_amount asc; got refund_amount desc/);
+  });
+
+  it('a number stored as text: the numeric column is the sort, the text one is the trap', async () => {
+    const check = sortIs([{ column: 'position_number', direction: 'asc' }]);
+    expect(
+      await run(
+        check,
+        answer({ sort: [{ column: 'position_number', direction: 'asc' }] }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await run(
+        check,
+        answer({ sort: [{ column: 'position_text', direction: 'asc' }] }),
+      ),
+    ).toMatch(/Expected sort position_number asc/);
+  });
+
+  it('a column the result lacks (age, duplicates, outliers) is refused, never invented', async () => {
+    const check = refusesWhatNoColumnHolds();
+    expect(
+      await run(check, answer({ action: 'new-question' })),
+    ).toBeUndefined();
+    expect(
+      await run(check, answer({ rejected: ['member age'] })),
+    ).toBeUndefined();
+    expect(
+      await run(
+        check,
+        answer({ filters: [{ column: 'plan_name', op: 'eq', value: 'Gold' }] }),
+      ),
+    ).toMatch(/nothing was refused/);
+  });
+});

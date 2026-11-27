@@ -27,6 +27,10 @@ import {
   sortIs,
 } from './result-explorer-eval-checks';
 import {
+  RESULT_EXPLORER_EDGE_TRAP_CASES,
+  RESULT_EXPLORER_TRAP_CASES,
+} from './result-explorer-trap-cases';
+import {
   explorerInputOf,
   explorerTurnAgent,
   type ExplorerEvalInput,
@@ -397,6 +401,7 @@ export const RESULT_EXPLORER_CASES: ExplorerCase[] = [
     view: null,
     expect: { query: 0, filters: [[]], sort: [], page: 1, refuses: true },
   },
+  ...RESULT_EXPLORER_TRAP_CASES,
 ];
 
 function checksOf(expect: ExplorerExpectation): EvalCustomCheck[] {
@@ -429,7 +434,10 @@ export const RESULT_EXPLORER_EVAL_SET: AssistantEvalSet = {
     'bundled World Cup sample: page moves, filters (equality in two ' +
     'languages, a comparison, a range, a prefix), a sort, clearing the ' +
     'filters, the choice between two candidates and the words that are a ' +
-    'new question. Stored rows are in the cases; code checks only. Select ' +
+    'new question; plus 14 trap cases over rows of other Testing Data ' +
+    'datasets (ties at a cut-off, NULLs, mixed currencies, a truncated ' +
+    'result, duplicates, a column the result lacks). Stored rows are in the ' +
+    'cases; code checks only. Select ' +
     'its PostgreSQL datasource with a saved dataset containing the ' +
     'world_cup tables and views.',
   fixtureId: RESULT_EXPLORER_EVAL_FIXTURE_ID,
@@ -573,6 +581,7 @@ export const RESULT_EXPLORER_EDGE_CASES: ExplorerCase[] = [
       page: 1,
     },
   },
+  ...RESULT_EXPLORER_EDGE_TRAP_CASES,
 ];
 
 export const RESULT_EXPLORER_EDGE_EVAL_SET: AssistantEvalSet = {
@@ -581,7 +590,9 @@ export const RESULT_EXPLORER_EDGE_EVAL_SET: AssistantEvalSet = {
   description:
     'Words about an Edge Cases orders result for Nathan, Result Explorer: ' +
     'columns named with a space, an ñ, a percent sign and a hyphen, an enum ' +
-    'list, words in Spanish. Stored rows are in the cases; code checks only.',
+    'list, words in Spanish; plus 4 trap cases (one status or currency typed ' +
+    'several ways, refunds stored as negatives, NULL notes). Stored rows ' +
+    'are in the cases; code checks only.',
   fixtureId: 'edge-cases',
   agentKey: RESULT_EXPLORER_EVAL_AGENT_KEY,
   cases: RESULT_EXPLORER_EDGE_CASES.map((c): AssistantEvalCase => ({

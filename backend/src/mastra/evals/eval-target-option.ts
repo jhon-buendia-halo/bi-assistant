@@ -4,10 +4,10 @@
  * be put to two agents and compared. Unset or blank: the set's own target.
  *
  * The targets are the agent turns whose answer and tool calls every
- * question bank check reads: Insights Analyst (`insights-analyst`, the data
- * questions) and the Query Explainer (`query-explainer`, Hannah, whose
- * matrix set reads only the answer text). Emily and Sarah, the other two
- * targets of 2026-11-26, were removed with their agents.
+ * question bank check reads: Insights Analyst (`insights-analyst`, Michael:
+ * Elena's question banks put to him, the Emily-vs-workflow comparison of
+ * 2026-11-26 now Elena vs Michael) and the Query Explainer
+ * (`query-explainer`, Hannah, whose matrix set reads only the answer text).
  *
  * Pure module: no Nest, no Mastra, no model.
  */
