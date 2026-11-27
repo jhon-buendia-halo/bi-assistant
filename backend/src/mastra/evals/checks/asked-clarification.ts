@@ -6,14 +6,29 @@ import type { CheckTurn } from './turn';
 export interface AskedClarificationArgs {
   /** False: the turn must NOT end on a clarifying question. Default true. */
   asked?: boolean;
+  /**
+   * Also count an answer that asks in its text: a question mark, then an
+   * option list on the next lines (`?` then `- …`). For records that did
+   * not keep the workflow's Plan outcome. Default false.
+   */
+  inText?: boolean;
 }
 
+/** A question followed by a bulleted option list. */
+const QUESTION_WITH_OPTIONS = /\?\s*\n\s*-\s/;
+
 /** Who asked a clarifying question this turn, or undefined. */
-function askedBy(turn: CheckTurn): string | undefined {
+function askedBy(
+  turn: CheckTurn,
+  args: AskedClarificationArgs,
+): string | undefined {
   if (turn.outcome?.clarification) return "the workflow's Plan";
   const calls = callsOf(turn, 'ask_clarification');
-  return calls.some((call) => call.error === undefined)
-    ? 'ask_clarification'
+  if (calls.some((call) => call.error === undefined)) {
+    return 'ask_clarification';
+  }
+  return args.inText && QUESTION_WITH_OPTIONS.test(turn.answer)
+    ? 'the answer text'
     : undefined;
 }
 
@@ -31,17 +46,23 @@ export const askedClarification: DeterministicCheck<AskedClarificationArgs> = {
   id: 'check-asked-clarification',
   name: 'Asked Clarification Check',
   criterion: 'D5',
-  args: { required: [], optional: ['asked'] },
+  args: { required: [], optional: ['asked', 'inText'] },
   validateArgs: (args) =>
-    args.asked === undefined || typeof args.asked === 'boolean'
-      ? undefined
-      : '"asked" must be true or false',
-  describe: (args) =>
-    args.asked === false
-      ? "Checks that the turn did not end on a clarifying question (ask_clarification or the workflow's Plan)"
-      : "Checks that the turn ended on a clarifying question (ask_clarification or the workflow's Plan)",
+    (['asked', 'inText'] as const)
+      .filter(
+        (key) => args[key] !== undefined && typeof args[key] !== 'boolean',
+      )
+      .map((key) => `"${key}" must be true or false`)[0],
+  describe: (args) => {
+    const how = args.inText
+      ? "ask_clarification, the workflow's Plan or a question with options in the answer"
+      : "ask_clarification or the workflow's Plan";
+    return args.asked === false
+      ? `Checks that the turn did not end on a clarifying question (${how})`
+      : `Checks that the turn ended on a clarifying question (${how})`;
+  },
   evaluate: (turn, args) => {
-    const by = askedBy(turn);
+    const by = askedBy(turn, args);
     if (args.asked === false) {
       return by ? fail(`a clarifying question was asked (${by})`) : PASS;
     }
@@ -49,7 +70,7 @@ export const askedClarification: DeterministicCheck<AskedClarificationArgs> = {
     return fail(
       callsOf(turn, 'ask_clarification').length > 0
         ? 'ask_clarification was called but failed'
-        : 'no clarifying question was asked: no ask_clarification call and no question from the workflow',
+        : `no clarifying question was asked: no ask_clarification call${args.inText ? ', no question with options in the answer' : ''} and no question from the workflow`,
     );
   },
 };

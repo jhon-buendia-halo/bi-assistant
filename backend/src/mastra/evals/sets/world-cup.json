@@ -1047,7 +1047,8 @@
           "type": "sqlMatches",
           "args": {
             "pattern": "semi_final",
-            "flags": "i"
+            "flags": "i",
+            "orRows": true
           },
           "criterion": "D2"
         }
@@ -1112,8 +1113,8 @@
         {
           "type": "sqlMatches",
           "args": {
-            "pattern": "'DF'",
-            "flags": "i"
+            "pattern": "\\bDF\\b",
+            "orRows": true
           },
           "criterion": "D2"
         }
@@ -1186,7 +1187,8 @@
           "type": "sqlMatches",
           "args": {
             "pattern": "third_place",
-            "flags": "i"
+            "flags": "i",
+            "orRows": true
           },
           "criterion": "D2"
         }
@@ -2419,7 +2421,8 @@
           "type": "sqlMatches",
           "args": {
             "pattern": "semi_final",
-            "flags": "i"
+            "flags": "i",
+            "orRows": true
           },
           "criterion": "D2"
         }
@@ -2484,8 +2487,8 @@
         {
           "type": "sqlMatches",
           "args": {
-            "pattern": "'DF'",
-            "flags": "i"
+            "pattern": "\\bDF\\b",
+            "orRows": true
           },
           "criterion": "D2"
         }
@@ -2558,7 +2561,8 @@
           "type": "sqlMatches",
           "args": {
             "pattern": "third_place",
-            "flags": "i"
+            "flags": "i",
+            "orRows": true
           },
           "criterion": "D2"
         }

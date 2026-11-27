@@ -97,4 +97,47 @@ describe('sqlMatches (R122)', () => {
     );
     expect(sqlMatches.validateArgs?.(penalties)).toBeUndefined();
   });
+
+  describe('orRows', () => {
+    const stage = { pattern: 'third_place', flags: 'i' };
+    const found = turn(
+      sql("SELECT stage FROM world_cup.matches WHERE stage ILIKE '%third%'", {
+        rows: [{ stage: 'third_place', winner: 'Croatia' }],
+      }),
+    );
+
+    it('passes when the rows a query returned match, only when asked to', () => {
+      expect(
+        sqlMatches.evaluate(found, { ...stage, orRows: true }, context),
+      ).toEqual({ passed: true });
+      expect(sqlMatches.evaluate(found, stage, context).passed).toBe(false);
+    });
+
+    it('fails when neither the SQL nor its rows match, and ignores a failed call', () => {
+      const verdict = sqlMatches.evaluate(
+        turn(
+          sql("SELECT 1 FROM world_cup.matches WHERE stage = 'third place'", {
+            rows: [],
+          }),
+          sql(
+            'SELECT third_place FROM x',
+            undefined,
+            'no such column third_place',
+          ),
+        ),
+        { ...stage, orRows: true },
+        context,
+      );
+      expect(verdict.passed).toBe(false);
+      expect(verdict.reason).toContain(
+        'no successful SQL or its rows matches /third_place/i',
+      );
+    });
+
+    it('rejects a non-boolean orRows', () => {
+      expect(sqlMatches.validateArgs!({ ...stage, orRows: 1 })).toBe(
+        'args."orRows" must be true or false',
+      );
+    });
+  });
 });

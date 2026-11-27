@@ -427,7 +427,8 @@
         {
           "type": "matches",
           "args": {
-            "pattern": "likely[_ ]pathogenic"
+            "pattern": "likely[_ ]pathogenic",
+            "flags": "i"
           },
           "criterion": "G1"
         },

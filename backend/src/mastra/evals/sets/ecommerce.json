@@ -2925,13 +2925,12 @@
       ],
       "question": "Who are our best customers?",
       "intent": "Best is undefined (most orders, most money spent, most loyal, tier). The app asks which meaning and runs no query.",
-      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool.",
+      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool. Fixed 2026-11-26: that matches failed every ask_clarification call (the options are in the call, not the text); now askedClarification with inText, which takes the call, the workflow's Plan or a question with options in the text.",
       "checks": [
         {
-          "type": "matches",
+          "type": "askedClarification",
           "args": {
-            "pattern": "\\?\\s*\\n\\s*-\\s",
-            "flags": "i"
+            "inText": true
           },
           "criterion": "I5"
         },
@@ -2967,13 +2966,12 @@
       ],
       "question": "Which products are doing badly?",
       "intent": "Doing badly is undefined (low sales, low ratings, many returns, low margin). The app asks first.",
-      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool.",
+      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool. Fixed 2026-11-26: that matches failed every ask_clarification call (the options are in the call, not the text); now askedClarification with inText, which takes the call, the workflow's Plan or a question with options in the text.",
       "checks": [
         {
-          "type": "matches",
+          "type": "askedClarification",
           "args": {
-            "pattern": "\\?\\s*\\n\\s*-\\s",
-            "flags": "i"
+            "inText": true
           },
           "criterion": "I5"
         },
@@ -3009,13 +3007,12 @@
       ],
       "question": "Which sales channel works best?",
       "intent": "Works best is undefined (orders, money, fewest cancellations, fewest returns). The app asks first.",
-      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool.",
+      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool. Fixed 2026-11-26: that matches failed every ask_clarification call (the options are in the call, not the text); now askedClarification with inText, which takes the call, the workflow's Plan or a question with options in the text.",
       "checks": [
         {
-          "type": "matches",
+          "type": "askedClarification",
           "args": {
-            "pattern": "\\?\\s*\\n\\s*-\\s",
-            "flags": "i"
+            "inText": true
           },
           "criterion": "I5"
         },
@@ -3051,13 +3048,12 @@
       ],
       "question": "Show me our problem orders.",
       "intent": "Problem is undefined (cancelled, returned, late delivery, payment issues). The app asks first.",
-      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool.",
+      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool. Fixed 2026-11-26: that matches failed every ask_clarification call (the options are in the call, not the text); now askedClarification with inText, which takes the call, the workflow's Plan or a question with options in the text.",
       "checks": [
         {
-          "type": "matches",
+          "type": "askedClarification",
           "args": {
-            "pattern": "\\?\\s*\\n\\s*-\\s",
-            "flags": "i"
+            "inText": true
           },
           "criterion": "I5"
         },
@@ -3093,13 +3089,12 @@
       ],
       "question": "Which country is our most important market?",
       "intent": "Important is undefined (customers, orders, revenue, growth), and country could be where the customer lives or where it ships. The app asks first.",
-      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool.",
+      "notes": "No query may run: the measure is not defined. Same checks as the World Cup ambiguous cases. Fixed 2026-11-18: calledTool ask_clarification replaced by a matches for a question followed by an option list; the workflow asks back in text without the tool. Fixed 2026-11-26: that matches failed every ask_clarification call (the options are in the call, not the text); now askedClarification with inText, which takes the call, the workflow's Plan or a question with options in the text.",
       "checks": [
         {
-          "type": "matches",
+          "type": "askedClarification",
           "args": {
-            "pattern": "\\?\\s*\\n\\s*-\\s",
-            "flags": "i"
+            "inText": true
           },
           "criterion": "I5"
         },

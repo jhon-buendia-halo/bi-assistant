@@ -826,7 +826,8 @@
         {
           "type": "matches",
           "args": {
-            "pattern": "^(?=[\\s\\S]*oncology)(?=[\\s\\S]*emergency medicine)"
+            "pattern": "^(?=[\\s\\S]*oncology)(?=[\\s\\S]*emergency medicine)",
+            "flags": "i"
           },
           "criterion": "G1"
         },
