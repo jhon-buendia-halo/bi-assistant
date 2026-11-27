@@ -15,13 +15,11 @@ import {
   Archive,
   Brain,
   ChevronDown,
-  CircleCheck,
   Database,
   Download,
   Image as ImageIcon,
   ImagePlus,
   LayoutDashboard,
-  Loader2,
   LucideAngularModule,
   MessageSquare,
   MessageSquareReply,
@@ -38,6 +36,7 @@ import {
 import { ExecutionId } from '../../../../shared/execution-id/execution-id';
 import { RunArtifactCard } from '../../../runs/components/run-artifact-card/run-artifact-card';
 import { RunDashboardCard } from '../../../runs/components/run-dashboard-card/run-dashboard-card';
+import { RunWorkSummary } from '../run-work-summary/run-work-summary';
 import { RunExportCard } from '../../../runs/components/run-export-card/run-export-card';
 import {
   ConversationTurn,
@@ -49,24 +48,12 @@ import {
 } from '../../../../shared/components/chat-history-nav/chat-history-nav';
 import { ArtifactSummary } from '../../../artifacts/models/artifact.model';
 import { ArtifactsApiService } from '../../../artifacts/services/artifacts-api.service';
-import { ArtifactsNavState } from '../../../artifacts/services/artifacts-nav-state';
-import { WorkflowsNavState } from '../../services/workflows-nav-state';
 import { Dataset } from '../../../datasets/services/datasets-api.service';
 import {
   DatasourceKind,
   kindLabel,
 } from '../../../datasources/models/datasource.model';
-import { ReadinessHistory } from '../../../data-readiness/components/readiness-history/readiness-history';
-import {
-  ReadinessPanelItem,
-  ReadinessReportRef,
-  VisualEvent,
-} from '../../../sessions/models/session.model';
-import { PanelReadinessView } from '../../../sessions/components/panel-readiness-view/panel-readiness-view';
-import {
-  readinessPanelItemId,
-  readinessPanelTitle,
-} from '../../../sessions/models/readiness.model';
+import { VisualEvent } from '../../../sessions/models/session.model';
 import { RunVisual } from '../../../runs/components/run-visual/run-visual';
 import { RunVisualsState } from '../../../runs/services/run-visuals-state';
 import { AnswerView } from '../../../sessions/components/answer-view/answer-view';
@@ -127,11 +114,12 @@ import {
   runStatusLine,
 } from '../../services/workflows.util';
 
-/** The workflow a saved dashboard is mapped in, and its artifact field. */
-const MAP_WORKFLOW_ID = 'map-dashboard-data';
-/** Avery, the Chief of Staff: a workflow she runs is a never-ending conversation. */
+/**
+ * Avery, the Chief of Staff: a workflow she runs is a never-ending
+ * conversation. TODO(ELENA-U1): drop this fallback once the workflow's
+ * `conversational: true` (api.md 116/117) is served for Avery's workflow.
+ */
 const AVERY_AGENT_KEY = 'chief-of-staff';
-const MAP_ARTIFACT_FIELD = 'artifact';
 
 /** One turn of the conversation before a run starts (the intake). */
 interface ChatEntry {
@@ -190,8 +178,6 @@ export function conversationIsSpanish(questions: readonly string[]): boolean {
     ExecutionId,
     LucideAngularModule,
     MarkdownPipe,
-    PanelReadinessView,
-    ReadinessHistory,
     RunVisual,
     WorkflowRunAttachments,
     WorkflowRunInputRequired,
@@ -201,6 +187,7 @@ export function conversationIsSpanish(questions: readonly string[]): boolean {
     ChatHistoryNav,
     RunArtifactCard,
     RunDashboardCard,
+    RunWorkSummary,
     RunExportCard,
   ],
   providers: [WorkflowConversation],
@@ -253,8 +240,6 @@ export class WorkflowRunChat {
   protected readonly Archive = Archive;
   protected readonly Download = Download;
   protected readonly Brain = Brain;
-  protected readonly CircleCheck = CircleCheck;
-  protected readonly Loader2 = Loader2;
   protected readonly MessageSquare = MessageSquare;
   protected readonly MessageSquareReply = MessageSquareReply;
   protected readonly RotateCcw = RotateCcw;
@@ -279,25 +264,35 @@ export class WorkflowRunChat {
    * with the agents' thread but no live tool calls or How it ran; a run's
    * details open in the Builder view.
    */
-  readonly variant = input<'panel' | 'business'>('panel');
-  protected readonly business = computed(() => this.variant() === 'business');
+  readonly variant = input<'panel' | 'business' | 'conversation'>('panel');
+  /**
+   * `conversation`: a chat with a conversational agent outside any workflow
+   * (Elena, agents-evals R267): the Business thread, a work summary instead
+   * of the team, no Run again, Open in Builder or view toggle.
+   */
+  protected readonly isConversationVariant = computed(
+    () => this.variant() === 'conversation',
+  );
+  protected readonly business = computed(() => this.variant() !== 'panel');
 
   /**
    * The chat reads the whole thread of earlier turns: always in the Business
-   * view, and for Answer a Business Question (orchestrated) in either view,
+   * view, and for Answer a Business Question (Avery + Michael) in either view,
    * since that conversation never ends.
    */
   protected readonly threaded = computed(
     () => this.business() || this.isAveryWorkflow(),
   );
-  // Answer a Business Question (orchestrated) and (Avery + Michael): any
-  // workflow whose step runs Avery (workflows R45).
-  private readonly isAveryWorkflow = computed(
-    () =>
-      this.designer
-        .workflow()
-        ?.steps.some((step) => step.agent?.key === AVERY_AGENT_KEY) ?? false,
-  );
+  // A conversational workflow (workflows R45, agents-evals R267): the
+  // workflow says so, else any workflow whose step runs Avery.
+  private readonly isAveryWorkflow = computed(() => {
+    const workflow = this.designer.workflow();
+    return (
+      workflow?.conversational === true ||
+      (workflow?.steps.some((step) => step.agent?.key === AVERY_AGENT_KEY) ??
+        false)
+    );
+  });
 
   /** The shown run is an ended, not archived run of Avery's conversation. */
   protected readonly averyOpen = computed(() => {
@@ -477,8 +472,6 @@ export class WorkflowRunChat {
   protected readonly visuals = inject(RunVisualsState);
   private readonly artifactsApi = inject(ArtifactsApiService);
   private readonly runsApi = inject(WorkflowRunsApiService);
-  private readonly artifactsNav = inject(ArtifactsNavState);
-  private readonly workflowsNav = inject(WorkflowsNavState);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   /** The chat follows the run's newest text while the user stays near its end. */
@@ -691,72 +684,6 @@ export class WorkflowRunChat {
     if (run !== null) this.visuals.view(run, event);
   }
 
-  /** A gate's Open visual: the visual Ryan built opens in the side panel, answer or not. */
-  protected openGateVisual(visualId: string): void {
-    const found = this.designer
-      .run()
-      ?.visualizations?.find((visual) => visual.id === visualId);
-    this.viewVisual({
-      visualId,
-      version: found?.currentVersion ?? 1,
-      title: found?.title ?? '',
-      action: 'created',
-    });
-  }
-
-  /** The shown answer made a visual: its card carries Saved to Artifacts and Map to data. */
-  protected readonly hasArtifactCard = computed(
-    () =>
-      this.designer.run() !== null &&
-      this.designer.runResult()?.answer?.visual !== undefined,
-  );
-
-  /**
-   * The scorecard opened from the run's readiness card (data-readiness R5),
-   * kept with the run it belongs to: a new run shows none.
-   */
-  private readonly scorecard = signal<{
-    runId: string | null;
-    item: ReadinessPanelItem;
-  } | null>(null);
-  protected readonly shownScorecard = computed(() => {
-    const open = this.scorecard();
-    return open !== null && open.runId === this.designer.runId()
-      ? open.item
-      : null;
-  });
-
-  /**
-   * Open scorecard: the run's saved panel item for the report, else the same
-   * item the orchestrator writes; always a fresh object, so a scorecard
-   * showing a past assessment comes back to this one.
-   */
-  protected openScorecard(ref: ReadinessReportRef): void {
-    const id = readinessPanelItemId(ref.reportId);
-    const saved = this.designer
-      .run()
-      ?.panelItems?.find(
-        (item): item is ReadinessPanelItem =>
-          item.kind === 'readiness' && item.id === id,
-      );
-    this.scorecard.set({
-      runId: this.designer.runId(),
-      item: saved
-        ? { ...saved }
-        : {
-            id,
-            kind: 'readiness',
-            title: readinessPanelTitle(ref.datasourceName),
-            shownAt: ref.generatedAt,
-            reportId: ref.reportId,
-          },
-    });
-  }
-
-  protected closeScorecard(): void {
-    this.scorecard.set(null);
-  }
-
   /** The agent step running now, while the run streams: its live block shows. */
   protected readonly liveAgentStep = computed(
     () =>
@@ -791,31 +718,6 @@ export class WorkflowRunChat {
       .find((s) => s.kind === 'agent' && s.status === 'running');
     if (step) this.openStep(step.id);
   }
-
-  /**
-   * A code step running with progress of its own (Review a Website's pages,
-   * agents.md 5.19): its title, its latest progress line and the five
-   * before it, newest first.
-   * Its progress arrives as the run's reasoning; an agent step shows it as
-   * Thinking instead. Null when no code step reports progress.
-   */
-  protected readonly liveCodeProgress = computed(() => {
-    if (!this.designer.running() || this.liveAgentStep()) return null;
-    const step = this.designer
-      .runPanelSteps()
-      .find((s) => s.kind === 'code' && s.status === 'running');
-    const lines = this.designer
-      .reasoning()
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-    if (!step || !lines.length) return null;
-    return {
-      title: step.title,
-      latest: lines[lines.length - 1],
-      recent: lines.slice(-6, -1).reverse(),
-    };
-  });
 
   /**
    * The run's input shows only while no run is shown (2026-11-20: runs have
@@ -885,31 +787,6 @@ export class WorkflowRunChat {
       `[id="${this.inputId(peer)}"]`,
     );
     if (control !== null && control.type === 'file') control.value = '';
-  }
-
-  /**
-   * The artifact the shown run saved (Dashboard Image to Artifact saves the
-   * dashboard it read); null for a run that saved none.
-   */
-  protected readonly savedArtifactId = computed(() => {
-    const result = this.designer.runResult();
-    const id = result?.output?.['artifactId'];
-    return result !== null &&
-      result.status === 'success' &&
-      typeof id === 'string' &&
-      id !== ''
-      ? id
-      : null;
-  });
-
-  protected openSavedArtifact(id: string): void {
-    this.artifactsNav.openArtifact(id);
-  }
-
-  /** Opens Map a Dashboard to Data with the saved dashboard picked. */
-  protected mapSavedArtifact(id: string): void {
-    this.designer.prefillOnLoad({ [MAP_ARTIFACT_FIELD]: id });
-    this.workflowsNav.openWorkflow(MAP_WORKFLOW_ID);
   }
 
   /** The line under the workflow's name before a run. */
@@ -1161,7 +1038,7 @@ export class WorkflowRunChat {
     return workflow === null ? null : leadVoice(workflow);
   });
 
-  /** The field the composer's message fills (the question, else Review a Website's URL). */
+  /** The field the composer's message fills (the question, else the workflow's single text field). */
   protected readonly prompt = computed(() => {
     const workflow = this.designer.workflow();
     return workflow === null
@@ -1537,7 +1414,6 @@ export class WorkflowRunChat {
   protected fieldIcon(field: WorkflowInputField) {
     switch (field.type) {
       case 'datasets':
-      case 'dataset':
         return Database;
       case 'artifact':
         return LayoutDashboard;
@@ -1560,7 +1436,6 @@ export class WorkflowRunChat {
         if (n > 0) return `${n} picked`;
         return field.type === 'images' ? `up to ${field.max ?? 4}` : '';
       }
-      case 'dataset':
       case 'artifact':
         return this.selectedFor(field).length > 0 ? '1 picked' : '';
       case 'image':
@@ -1632,7 +1507,7 @@ export class WorkflowRunChat {
           const label = this.imageName(field.name) || field.label;
           chips.push({ field, key: label, label, index: 0 });
         }
-      } else if (field.type === 'dataset' || field.type === 'artifact') {
+      } else if (field.type === 'artifact') {
         const id = this.designer.inputValue(field.name);
         if (id === '') continue;
         const name =
@@ -1652,7 +1527,7 @@ export class WorkflowRunChat {
         });
       }
     }
-    // A switch turned away from its default: `Visual review with Iris off`.
+    // A switch turned away from its default, as a chip (`<label> off`).
     for (const field of this.menuOptionFields()) {
       const on = this.designer.checked(field.name);
       if (on === (field.default === true)) continue;

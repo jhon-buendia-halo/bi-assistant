@@ -266,7 +266,7 @@ function snapshotOf(sets: ReturnType<typeof toAssistantEvalSets>) {
 }
 
 describe('eval set files', () => {
-  const sets = toAssistantEvalSets(loadEvalSets());
+  const sets = toAssistantEvalSets(loadEvalSets(), 'insights-analyst');
 
   it('keep every question, reference and check the TypeScript defined (a superset since BA-183)', () => {
     type SnapshotSet = ReturnType<typeof snapshotOf>[number];
@@ -599,12 +599,14 @@ describe('the deterministic checks on the moved sets (agents-evals R126)', () =>
   });
 
   it('binds the dialect checks to each set, so the REST sets are held to SQLite and the Databricks sets to Databricks SQL', () => {
-    const scorers = toAssistantEvalSets(moved).map((set) => ({
-      id: set.id,
-      dialect: set.cases[0].scorers.find(
-        (scorer) => scorer.id === 'check-dialect',
-      )?.description,
-    }));
+    const scorers = toAssistantEvalSets(moved, 'insights-analyst').map(
+      (set) => ({
+        id: set.id,
+        dialect: set.cases[0].scorers.find(
+          (scorer) => scorer.id === 'check-dialect',
+        )?.description,
+      }),
+    );
     expect(scorers).toEqual([
       {
         id: 'world-cup',
@@ -624,9 +626,10 @@ describe('the deterministic checks on the moved sets (agents-evals R126)', () =>
         dialect: 'Checks that the SQL fits the PostgreSQL dialect',
       },
     ]);
-    const finalScore = toAssistantEvalSets(moved)[0].cases.find(
-      (evalCase) => evalCase.id === 'final-score-2018',
-    );
+    const finalScore = toAssistantEvalSets(
+      moved,
+      'insights-analyst',
+    )[0].cases.find((evalCase) => evalCase.id === 'final-score-2018');
     expect(
       finalScore?.scorers.find((scorer) => scorer.id === 'check-uses-entities')
         ?.description,
@@ -796,14 +799,15 @@ describe('the set loader refuses an incomplete or inconsistent file', () => {
   it('a tool selection that is not a list of distinct optional tools', () => {
     const withTools = (agentTools: unknown) => () =>
       parseEvalSetFile(file({ cases: [evalCase({ agentTools })] }));
-    expect(withTools('visuals')).toThrow(
-      'Eval set file test-set.json, case "c1": "agentTools" must be an array of tool ids (sample_rows, ask_clarification, visuals); leave it out for every tool',
+    expect(withTools('sample_rows')).toThrow(
+      'Eval set file test-set.json, case "c1": "agentTools" must be an array of tool ids (sample_rows, ask_clarification); leave it out for every tool',
     );
-    expect(withTools(['visuals', 'run_readonly_sql'])).toThrow(
-      'Eval set file test-set.json, case "c1": agentTools has an unknown tool "run_readonly_sql"; known: sample_rows, ask_clarification, visuals',
+    // `visuals` went with the visual designer (2026-11-26).
+    expect(withTools(['sample_rows', 'visuals'])).toThrow(
+      'Eval set file test-set.json, case "c1": agentTools has an unknown tool "visuals"; known: sample_rows, ask_clarification',
     );
-    expect(withTools(['visuals', 'visuals'])).toThrow(
-      'Eval set file test-set.json, case "c1": agentTools lists "visuals" twice',
+    expect(withTools(['sample_rows', 'sample_rows'])).toThrow(
+      'Eval set file test-set.json, case "c1": agentTools lists "sample_rows" twice',
     );
   });
 
@@ -876,7 +880,7 @@ describe('a case tool selection (agents.md 4.2, 8.1)', () => {
           }),
         ],
         cases: [
-          evalCase({ agentTools: ['visuals', 'sample_rows'] }),
+          evalCase({ agentTools: ['ask_clarification', 'sample_rows'] }),
           evalCase({ id: 'c2', agentTools: [] }),
           evalCase({ id: 'c3' }),
         ],
@@ -884,7 +888,7 @@ describe('a case tool selection (agents.md 4.2, 8.1)', () => {
     );
     for (const set of [postgres, rest]) {
       expect(set.cases.map((c) => c.agentTools)).toEqual([
-        ['visuals', 'sample_rows'],
+        ['ask_clarification', 'sample_rows'],
         [],
         undefined,
       ]);
@@ -898,7 +902,7 @@ describe('a case tool selection (agents.md 4.2, 8.1)', () => {
       'world-cup-rest': 'rest-',
       'world-cup-databricks': 'dbx-',
     };
-    const sets = toAssistantEvalSets(loadEvalSets());
+    const sets = toAssistantEvalSets(loadEvalSets(), 'insights-analyst');
     for (const [setId, prefix] of Object.entries(prefixes)) {
       const cases = sets.find((set) => set.id === setId)?.cases ?? [];
       expect(
@@ -906,7 +910,7 @@ describe('a case tool selection (agents.md 4.2, 8.1)', () => {
           .filter((evalCase) => evalCase.agentTools)
           .map(({ id, agentTools }) => [id, agentTools]),
       ).toEqual([
-        [`${prefix}no-clarification-best-team`, ['sample_rows', 'visuals']],
+        [`${prefix}no-clarification-best-team`, ['sample_rows']],
         [
           `${prefix}no-visuals-chart-request`,
           ['sample_rows', 'ask_clarification'],
@@ -1221,7 +1225,7 @@ describe('the memory bank (agents-evals R233 to R236, BA-190)', () => {
   });
 
   it('reaches the suite with no scorer for a memory check, and with its teach, trap and memory checks', () => {
-    const [worldCup] = toAssistantEvalSets(memorySets);
+    const [worldCup] = toAssistantEvalSets(memorySets, 'insights-analyst');
     const evalCase = worldCup.cases.find(
       (c) => c.id === 'extra-time-goals-rejected-matches-filter',
     )!;

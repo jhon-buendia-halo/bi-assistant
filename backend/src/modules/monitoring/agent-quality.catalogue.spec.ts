@@ -22,12 +22,6 @@ jest.mock('@mastra/core/evals', () => ({
     return scorer;
   },
 }));
-jest.mock('../../mastra/agents/assistant.agent', () => ({
-  assistantAgent: {},
-}));
-jest.mock('../../mastra/agents/data-readiness.agent', () => ({
-  dataReadinessAgent: { id: 'data-readiness' },
-}));
 jest.mock('../../mastra/agents/insights-analyst.agent', () => ({
   insightsAnalystAgent: { id: 'insights-analyst' },
 }));
@@ -56,12 +50,26 @@ import { buildAgentQualityCatalogue } from './agent-quality.catalogue';
 describe('buildAgentQualityCatalogue', () => {
   const catalogue = buildAgentQualityCatalogue();
 
-  it('maps data-readiness to its Mastra agent id', () => {
-    const readiness = catalogue.find((a) => a.key === 'data-readiness')!;
-    expect(readiness.agentId).toBe('data-readiness-agent');
-    expect(catalogue.find((a) => a.key === 'assistant')!.agentId).toBe(
-      'assistant',
+  it('names every agent by its registry key, its Mastra agent id too', () => {
+    expect(catalogue.find((a) => a.key === 'insights-lead')!.agentId).toBe(
+      'insights-lead',
     );
+    // The removed assistant's data sets run on Elena now.
+    expect(catalogue.map((a) => a.key)).not.toContain('assistant');
+    for (const agent of catalogue) expect(agent.agentId).toBe(agent.key);
+    // The removed Data Readiness Agent has no evals left.
+    expect(catalogue.map((a) => a.key)).not.toContain('data-readiness');
+  });
+
+  it('lists Dana with her set, so agent quality shows her eval runs', () => {
+    const dana = catalogue.find((a) => a.key === 'data-readiness-assessor')!;
+    expect(dana).toMatchObject({
+      agentId: 'data-readiness-assessor',
+      name: 'Dana',
+      role: 'Data Readiness Assessor',
+    });
+    expect(dana.sets.map((s) => s.id)).toEqual(['data-readiness-assessor']);
+    expect(dana.sets[0].caseIds).toContain('dra-null-customer-id');
   });
 
   it('has a persona and at least one set with cases for every agent', () => {

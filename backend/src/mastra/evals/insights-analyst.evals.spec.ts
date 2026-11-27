@@ -12,12 +12,6 @@ jest.mock('@mastra/core/evals', () => ({
 jest.mock('@mastra/evals/checks', () => ({
   checks: new Proxy({}, { get: () => () => ({ id: 'stub-check' }) }),
 }));
-jest.mock('../agents/assistant.agent', () => ({
-  assistantAgent: { id: 'assistant' },
-}));
-jest.mock('../agents/data-readiness.agent', () => ({
-  dataReadinessAgent: { id: 'data-readiness' },
-}));
 jest.mock('../agents/insights-analyst.agent', () => ({
   insightsAnalystAgent: { id: 'insights-analyst' },
 }));
@@ -127,13 +121,28 @@ describe('insights-analyst registration', () => {
     const ownCases = EVAL_SETS.filter(
       (set) => set.agentKey === 'insights-analyst',
     );
-    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets, and
-    // the persona matrix's data traps (BA-9).
+    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets, the
+    // question banks Elena's ported sets do not hold, and the persona
+    // matrix's data sets (BA-9).
     expect(ownCases.map((set) => set.id).sort()).toEqual([
+      'ecommerce',
+      'finance',
+      'finance-databricks',
+      'finance-rest',
+      'genomics',
+      'health-insurance',
       'insights-analyst',
       'insights-analyst-edge',
       'insights-analyst-retail',
+      'marketing-analytics',
+      'marketing-analytics-databricks',
+      'marketing-analytics-rest',
+      'matrix-readiness',
       'matrix-traps',
+      'supply-chain',
+      'world-cup-databricks',
+      'world-cup-databricks-only',
+      'world-cup-rest-connector',
     ]);
   });
 
@@ -160,11 +169,15 @@ describe('insights-analyst registration', () => {
     expect(target.agentKey).toBe('insights-analyst');
     // The Edge Cases (story 1.29.6) and Retail Ops sets run on the same target.
     expect(target.sets[0]).toBe(INSIGHTS_ANALYST_EVAL_SET);
-    expect(target.sets.map((set) => set.id)).toEqual([
+    // Its own three first, then the question banks and the matrix sets.
+    expect(target.sets.map((set) => set.id).slice(0, 3)).toEqual([
       'insights-analyst',
       'insights-analyst-edge',
       'insights-analyst-retail',
     ]);
+    expect(target.sets.map((set) => set.id)).toEqual(
+      expect.arrayContaining(['ecommerce', 'matrix-traps']),
+    );
     expect((target.agent as unknown as { id: string }).id).toBe(
       'insights-analyst',
     );
@@ -188,7 +201,7 @@ describe('insights-analyst eval target', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
-  it('runs each case as the whole answer-business-question workflow on the agent (agents.md 8.1)', () => {
+  it("runs each case as Avery's answer_from_data runs Michael (agents.md 8.1, 5.23)", () => {
     const agent = { id: 'insights-analyst' } as unknown as Agent;
     const wholeTurn = jest.fn(() => ({ id: 'whole-turn' }) as unknown as Agent);
     const target = insightsAnalystEvalTarget(() => agent, undefined, wholeTurn);

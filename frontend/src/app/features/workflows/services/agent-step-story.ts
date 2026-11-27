@@ -165,7 +165,7 @@ export function stepAgent(step: WorkflowDetailStep): StepAgent | null {
 }
 
 /**
- * Who works now, for a task row: `Michael is querying the data`, `Olivia is
+ * Who works now, for a task row: `Michael is querying the data`, `Avery is
  * waiting for your answer`; null when no agent step is under way.
  */
 export function teamActivity(stories: Iterable<AgentStepStory>): string | null {
@@ -182,7 +182,7 @@ export function teamActivity(stories: Iterable<AgentStepStory>): string | null {
 
 /**
  * The line between two agents of the Run panel's team, once the second one
- * started: `Olivia passed question, plan and catalog to Michael`.
+ * started: `Avery passed the question to Michael`.
  */
 export function handoffLine(
   from: AgentStepStory,
@@ -302,11 +302,6 @@ function doneSentence(
     const failNote = failed > 0 ? ` (${failed} failed)` : '';
     return `I ran ${queries.length} ${noun}${failNote} and got ${rows} ${rows === 1 ? 'row' : 'rows'} back.`;
   }
-  // Read images: how many images it described (its `imageCount`).
-  const described = output?.['imageCount'];
-  if (typeof described === 'number' && described > 0) {
-    return `I described ${described} reference ${described === 1 ? 'image' : 'images'} for the team.`;
-  }
   // Its own words: a headline or an answer.
   const words = firstText(output, [
     'headline',
@@ -355,7 +350,6 @@ function activityOfLive(call: LiveToolCall): ActivityCall {
     ...(call.rationale ? { rationale: call.rationale } : {}),
     ...(call.rowCount !== undefined ? { rowCount: call.rowCount } : {}),
     ...(call.error !== undefined ? { error: call.error } : {}),
-    ...(call.progress ? { progress: call.progress } : {}),
     ...(call.agent ? { agent: call.agent } : {}),
     ...(call.teammate ? { teammate: call.teammate } : {}),
     finished: call.finished,

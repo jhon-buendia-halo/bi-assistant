@@ -15,11 +15,12 @@ import type {
  * - `matrix-explain` (Hannah, World Cup): "explain this query"; the answer
  *   must name what each step does to the rows, and the subtle point of the
  *   statement (a WHERE that empties a LEFT JOIN, ties kept by RANK, ...).
- * - `matrix-readiness` (Sarah, Edge Cases): readiness questions over planted
- *   problems; the answer must name the problem and its size.
- * - `matrix-traps` (the workflow, Edge Cases): data traps (NaN, ties, empty
- *   tables, duplicated rows, a stale table, sign conventions, a wide table);
- *   Olivia and Jessica answer them only inside the workflow.
+ * - `matrix-readiness` (Edge Cases): readiness questions over planted
+ *   problems; the answer must name the problem and its size. Sarah, its
+ *   first owner, was removed (2026-11-26), so it runs on Insights Analyst.
+ * - `matrix-traps` (Insights Analyst, Edge Cases): data traps (NaN, ties,
+ *   empty tables, duplicated rows, a stale table, sign conventions, a wide
+ *   table).
  *
  * Every check reads the final answer the user sees, as text; a persona that
  * answers in JSON (Hannah) is read from its string values. No check reads a
@@ -542,9 +543,9 @@ export const MATRIX_READINESS_EVAL_SET: AssistantEvalSet = {
   name: 'Matrix: data readiness',
   description:
     'Persona matrix (BA-9): readiness questions over the planted problems of ' +
-    'Edge Cases, for Sarah, the workflow and Emily. Graded on the answer text only.',
+    'Edge Cases, on Insights Analyst. Graded on the answer text only.',
   fixtureId: 'edge-cases',
-  agentKey: 'data-readiness',
+  agentKey: 'insights-analyst',
   cases: casesOf(READINESS_CASES),
 };
 

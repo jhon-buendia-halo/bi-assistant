@@ -30,7 +30,7 @@ import type { CheckTurn } from './checks';
 
 describe('toAssistantEvalSets criteria (agents-evals R146)', () => {
   const definitions = loadEvalSets();
-  const sets = toAssistantEvalSets(definitions);
+  const sets = toAssistantEvalSets(definitions, 'insights-analyst');
 
   it('gives every scorer the criterion of the check it was built from, in order', () => {
     sets.forEach((set, setIndex) => {

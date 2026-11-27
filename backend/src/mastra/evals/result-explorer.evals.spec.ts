@@ -13,12 +13,6 @@ jest.mock('@mastra/core/evals', () => ({
     return scorer;
   },
 }));
-jest.mock('../agents/assistant.agent', () => ({
-  assistantAgent: { id: 'assistant' },
-}));
-jest.mock('../agents/data-readiness.agent', () => ({
-  dataReadinessAgent: { id: 'data-readiness' },
-}));
 jest.mock('../agents/insights-analyst.agent', () => ({
   insightsAnalystAgent: { id: 'insights-analyst' },
 }));

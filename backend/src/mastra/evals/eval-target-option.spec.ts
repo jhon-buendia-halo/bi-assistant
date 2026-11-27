@@ -8,21 +8,21 @@ describe('targetOverrideFromEnv (agents-evals R252)', () => {
     },
   );
 
-  it.each([
-    'assistant',
-    'insights-analyst',
-    'query-explainer',
-    'data-readiness',
-  ] as const)('takes %s, trimmed', (target) => {
-    expect(targetOverrideFromEnv({ EVAL_TARGET: ` ${target} ` })).toEqual({
-      target,
-    });
-  });
+  it.each(['insights-analyst', 'query-explainer'] as const)(
+    'takes %s, trimmed',
+    (target) => {
+      expect(targetOverrideFromEnv({ EVAL_TARGET: ` ${target} ` })).toEqual({
+        target,
+      });
+    },
+  );
 
-  it('refuses any other target, naming the ones it takes', () => {
-    expect(targetOverrideFromEnv({ EVAL_TARGET: 'site-reviewer' })).toEqual({
-      error:
-        'Unknown EVAL_TARGET "site-reviewer"; use assistant or insights-analyst or query-explainer or data-readiness',
-    });
-  });
+  it.each(['site-reviewer', 'assistant', 'data-readiness'])(
+    'refuses %s, naming the ones it takes (Emily and Sarah were removed)',
+    (value) => {
+      expect(targetOverrideFromEnv({ EVAL_TARGET: value })).toEqual({
+        error: `Unknown EVAL_TARGET "${value}"; use insights-analyst or query-explainer`,
+      });
+    },
+  );
 });

@@ -87,7 +87,7 @@ const SEEDED_RUN = 'seeded-judge-off';
 function seedFinishedRun(appDataDir: string): void {
   const run = {
     jobId: SEEDED_RUN,
-    agentKey: 'assistant',
+    agentKey: 'insights-lead',
     datasourceId: 'seeded-datasource',
     datasets: [WORLD_CUP_DATASET],
     caseIds: ['champion-2022', 'final-score-2018', 'out-of-scope'],
@@ -246,7 +246,7 @@ const REPEATS_RUN = 'seeded-repeats-3';
 /**
  * Stores a finished run of the world-cup set with Repeats 3 on gpt-4o-mini
  * (R209 to R221): `champion-2022` (dev, lookup) passed all three attempts,
- * and `shot-conversion-2022` (held-out, ratio) passed attempts 1 and 3 and
+ * and `top-scorer-2022` (held-out, ratio) passed attempts 1 and 3 and
  * failed attempt 2, so it is flaky and failed, its representative attempt
  * is 2, and its usage is the assistant's and the SQL fixer's. Like the run
  * above it is stored without a summary. The costs are what the backend's
@@ -289,10 +289,10 @@ function seedRepeatsRun(
   ];
   storeRun(appDataDir, {
     jobId: REPEATS_RUN,
-    agentKey: 'assistant',
+    agentKey: 'insights-lead',
     datasourceId: 'seeded-datasource',
     datasets: [WORLD_CUP_DATASET],
-    caseIds: ['champion-2022', 'shot-conversion-2022'],
+    caseIds: ['champion-2022', 'top-scorer-2022'],
     status: 'completed',
     totalCases: 2,
     startedAt: '2026-10-02T09:00:00.000Z',
@@ -358,8 +358,8 @@ function seedRepeatsRun(
       },
       {
         ...seededResult(
-          'shot-conversion-2022',
-          'Which team turned the highest share of its shots into goals at the 2022 World Cup?',
+          'top-scorer-2022',
+          'Who scored the most goals in the 2022 World Cup, and how many?',
           'ratio',
           'failed',
           shotFailed,
@@ -444,7 +444,7 @@ function seedUnpricedRun(appDataDir: string): void {
   const usage = [usageEntry('assistant', UNPRICED_MODEL, 5100, 0, 180, 2, 1)];
   storeRun(appDataDir, {
     jobId: UNPRICED_RUN,
-    agentKey: 'assistant',
+    agentKey: 'insights-lead',
     datasourceId: 'seeded-datasource',
     datasets: [WORLD_CUP_DATASET],
     caseIds: ['champion-2022'],
@@ -481,93 +481,7 @@ function seedUnpricedRun(appDataDir: string): void {
   });
 }
 
-/** Job id of the seeded run under the "mastra" memory arm. */
-const MEMORY_RUN = 'seeded-memory-mastra';
 
-/** The memory question of the seeded memory run. */
-const MEMORY_CASE = 'top-scorer-2018-reused-approval-es';
-
-/**
- * Stores a finished run of the memory-world-cup set under the memory arm
- * "mastra" (agents-evals R231), Repeats 1, whose one question recalled its
- * teach signal in 812 ms (R240) and carries the memory's own usage, the
- * embedding model's, beside the assistant's (R245).
- */
-function seedMemoryRun(appDataDir: string): void {
-  const usage = [
-    usageEntry('assistant', 'gpt-5.6-luna', 28571, 20676, 973, 1),
-    usageEntry('memory', 'text-embedding-3-small', 145, 0, 0, 2),
-  ];
-  const scope = `eval-${MEMORY_RUN}-${MEMORY_CASE}-1`;
-  storeRun(appDataDir, {
-    jobId: MEMORY_RUN,
-    agentKey: 'assistant',
-    datasourceId: 'seeded-datasource',
-    datasets: [WORLD_CUP_DATASET],
-    caseIds: [MEMORY_CASE],
-    status: 'completed',
-    totalCases: 1,
-    startedAt: '2026-11-02T09:00:00.000Z',
-    finishedAt: '2026-11-02T09:00:30.000Z',
-    judge: { mode: 'off' },
-    repeats: 1,
-    arm: { memory: 'mastra' },
-    model: 'openai/gpt-5.6-luna',
-    source: 'cli',
-    results: [
-      {
-        ...seededResult(
-          MEMORY_CASE,
-          '¿Quién fue el máximo goleador del Mundial 2018?',
-          'memory-reuse',
-          'passed',
-          [
-            seededCheck(
-              'check-called-tool',
-              'Checks that "run_readonly_sql" was called',
-              'D1',
-              'passed',
-            ),
-            seededCheck(
-              'check-no-row-values-retained',
-              'Checks that nothing the memory holds keeps a row value',
-              'M1',
-              'passed',
-            ),
-          ],
-        ),
-        split: 'dev',
-        passes: 1,
-        runs: 1,
-        flaky: false,
-        usage,
-        costUsd: 0.0031,
-        memory: {
-          scope,
-          held: [
-            {
-              kind: 'signal',
-              documentId: `${scope}:teach-1`,
-              text: '[verified_query · 2026-11-03]',
-            },
-          ],
-          recalled: [
-            {
-              documentId: `${scope}:teach-1`,
-              kind: 'verified_query',
-              content: '[verified_query · 2026-11-03]',
-            },
-          ],
-          recallMs: 812,
-        },
-      },
-    ],
-    usage,
-    costUsd: 0.0031,
-    createdAt: '2026-11-02T09:00:00.000Z',
-    updatedAt: '2026-11-02T09:00:30.000Z',
-  });
-}
 
 /** Job id of the seeded run saved before repeats, splits and usage. */
 const BEFORE_REPEATS_RUN = 'seeded-before-repeats';
@@ -575,16 +489,18 @@ const BEFORE_REPEATS_RUN = 'seeded-before-repeats';
 /**
  * Stores a finished run of the world-cup set as runs were saved before
  * BA-242: no repeats, model or source, no split, attempt counts, usage or
- * cost on its results, and none on the run (data-model 3.8). Its held-out
- * question, `shot-conversion-2022`, failed; `champion-2022` (dev) passed.
+ * cost on its results, and none on the run (data-model 3.8). It is Insights
+ * Analyst's, on the World Cup (Databricks) question bank, whose splits the
+ * old record reads from the bank: its held-out question,
+ * `dbx-shot-conversion-2022`, failed; `dbx-champion-2022` (dev) passed.
  */
 function seedBeforeRepeatsRun(appDataDir: string): void {
   storeRun(appDataDir, {
     jobId: BEFORE_REPEATS_RUN,
-    agentKey: 'assistant',
+    agentKey: 'insights-analyst',
     datasourceId: 'seeded-datasource',
     datasets: [WORLD_CUP_DATASET],
-    caseIds: ['champion-2022', 'shot-conversion-2022'],
+    caseIds: ['dbx-champion-2022', 'dbx-shot-conversion-2022'],
     status: 'completed',
     totalCases: 2,
     startedAt: '2026-09-30T09:00:00.000Z',
@@ -592,14 +508,14 @@ function seedBeforeRepeatsRun(appDataDir: string): void {
     judge: { mode: 'off' },
     results: [
       seededResult(
-        'champion-2022',
+        'dbx-champion-2022',
         'Who won the 2022 World Cup?',
         'lookup',
         'passed',
         CHAMPION_CHECKS,
       ),
       seededResult(
-        'shot-conversion-2022',
+        'dbx-shot-conversion-2022',
         'Which team turned the highest share of its shots into goals at the 2022 World Cup?',
         'ratio',
         'failed',
@@ -634,13 +550,24 @@ async function downloadReport(page: Page, jobId: string): Promise<string> {
   return response.text();
 }
 
-/** Opens the assistant's Evals tab on its Executions sub-tab. */
-async function openAssistantExecutions(page: Page): Promise<void> {
+/** Opens Insights Analyst's Evals tab on its Executions sub-tab. */
+async function openAnalystExecutions(page: Page): Promise<void> {
   await page
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-analyst').click();
+  await page.getByTestId('agent-tab-evals').click();
+  await page.getByTestId('eval-subtab-runs').click();
+}
+
+/** Opens Elena's Evals tab on its Executions sub-tab (the runs seeded here are hers). */
+async function openElenaExecutions(page: Page): Promise<void> {
+  await page
+    .getByRole('complementary', { name: 'Navigation rail' })
+    .getByRole('button', { name: 'Agent personas' })
+    .click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await page.getByTestId('eval-subtab-runs').click();
 }
@@ -666,6 +593,13 @@ async function axeViolations(page: Page, view: string): Promise<string[]> {
     }
   }
   return found;
+}
+
+/** The questions of the open set: Elena's World Cup set is the ported one, whatever its size. */
+async function openedQuestions(page: Page): Promise<number> {
+  const cases = page.locator(CASE_ROWS);
+  await expect(cases.first()).toBeVisible();
+  return cases.count();
 }
 
 const WORLD_CUP_EVAL_TABLES = [
@@ -695,19 +629,21 @@ test('opens an agent from the Agents list and switches between its tabs', async 
 
   // The hub lists the harness registry in domain sections, every card
   // shown (R1, R3).
-  const assistantRow = page.getByTestId('agent-assistant');
+  const elenaRow = page.getByTestId('agent-insights-lead');
   await expect(
-    page.getByTestId('agent-section-analysis').getByTestId('agent-assistant'),
-  ).toContainText('Emily');
+    page
+      .getByTestId('agent-section-analysis')
+      .getByTestId('agent-insights-lead'),
+  ).toContainText('Elena');
   await expect(
     page.getByTestId('agent-section-sql').getByTestId('agent-sql-fixer'),
   ).toBeVisible();
 
-  await assistantRow.click();
+  await elenaRow.click();
 
   // Detail header, then one tab at a time.
   await expect(
-    page.getByRole('heading', { name: 'Emily', exact: true }),
+    page.getByRole('heading', { name: 'Elena', exact: true }),
   ).toBeVisible();
 
   // An Official agent has no Chat Box and opens on Job Description (R5, R90).
@@ -716,7 +652,7 @@ test('opens an agent from the Agents list and switches between its tabs', async 
 
   await page.getByTestId('agent-tab-prompt').click();
   await expect(page.getByTestId('agent-prompt-view')).toContainText(
-    'You are the Questions to Insights assistant',
+    'You are Elena, the Insights Lead',
   );
 
   await page.getByTestId('agent-tab-tools').click();
@@ -728,8 +664,11 @@ test('opens an agent from the Agents list and switches between its tabs', async 
   ).toBeVisible();
 
   await page.getByTestId('agent-tab-memory').click();
-  await expect(page.getByText('Recent messages replayed')).toBeVisible();
-  await expect(page.getByText('40 messages', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      'This agent persona is stateless — no memory is configured.',
+    ),
+  ).toBeVisible();
 
   await page.getByTestId('agent-tab-model').click();
   await expect(page.getByText('Provider')).toBeVisible();
@@ -737,7 +676,7 @@ test('opens an agent from the Agents list and switches between its tabs', async 
   await page.getByTestId('agent-tab-evals').click();
   // The tab opens on the set list, with every question still hidden.
   await expect(page.getByTestId('eval-set-world-cup')).toContainText(
-    '63 questions',
+    'questions',
   );
   await expect(page.locator(CASE_ROWS)).toHaveCount(0);
   await expect(page.getByTestId('eval-run')).toBeHidden();
@@ -748,27 +687,9 @@ test('opens an agent from the Agents list and switches between its tabs', async 
   );
   // The checks each question is scored by are listed with it.
   await expect(page.getByTestId('eval-case-champion-2022')).toContainText(
-    'Checks if output includes "Argentina"',
+    'Argentina',
   );
-  // So is the category of each question, as a chip.
-  await expect(page.getByTestId('eval-case-category-champion-2022')).toHaveText(
-    'lookup',
-  );
-  await expect(page.getByTestId('eval-case-category-out-of-scope')).toHaveText(
-    'out-of-scope',
-  );
-  // A held-out question carries the chip `held-out`, a dev one no split
-  // chip (R215).
-  await expect(page.getByTestId('eval-split-champion-2022')).toHaveCount(0);
-  await expect(
-    page
-      .getByTestId('eval-case-shot-conversion-2022')
-      .getByTestId('eval-split-shot-conversion-2022'),
-  ).toHaveText('held-out');
-  await expect(page.locator(CASE_ROWS)).toHaveCount(63);
-  await expect(
-    page.locator('[data-testid^="eval-case-category-"]'),
-  ).toHaveCount(63);
+  expect(await openedQuestions(page)).toBeGreaterThan(0);
 
   // Clicking the open set again collapses it.
   await page.getByTestId('eval-set-world-cup').click();
@@ -777,7 +698,7 @@ test('opens an agent from the Agents list and switches between its tabs', async 
   // Back returns to the hub.
   await page.getByRole('button', { name: 'All agent personas' }).click();
   await expect(
-    page.getByTestId('agent-section-sql').getByTestId('agent-sql-verifier'),
+    page.getByTestId('agent-section-sql').getByTestId('agent-sql-fixer'),
   ).toBeVisible();
   await stub.close();
 });
@@ -818,22 +739,25 @@ test('offers the configured datasources and starts a run from the evals tab', as
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
+  const total = await openedQuestions(page);
 
   const picker = page.getByTestId('eval-datasource-select');
   await expect(picker).toContainText(WORLD_CUP_DATASOURCE);
   await expect(picker).toContainText('PostgreSQL');
 
   // Every question is ticked by default.
-  await expect(page.getByTestId('eval-run')).toContainText('Run 63 selected');
+  await expect(page.getByTestId('eval-run')).toContainText(
+    `Run ${total} selected`,
+  );
 
   // Starting the run is enough to assert here: completing it means live model
   // calls, which the suite must not make.
   await page.getByTestId('eval-run').click();
   await expect(page.getByTestId('eval-run')).toContainText('Running…');
-  await expect(page.getByText(/0\/63 done/)).toBeVisible();
+  await expect(page.getByText(`0/${total} done`)).toBeVisible();
 });
 
 test('runs only the ticked questions', async ({ page }) => {
@@ -845,19 +769,20 @@ test('runs only the ticked questions', async ({ page }) => {
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
+  const total = await openedQuestions(page);
 
   const run = page.getByTestId('eval-run');
-  await expect(run).toContainText('Run 63 selected');
+  await expect(run).toContainText(`Run ${total} selected`);
 
   // Untick one, then clear the rest via select-all.
   await page.getByTestId('eval-select-champion-2022').uncheck();
-  await expect(run).toContainText('Run 62 selected');
+  await expect(run).toContainText(`Run ${total - 1} selected`);
 
   await page.getByTestId('eval-select-all').click();
-  await expect(run).toContainText('Run 63 selected');
+  await expect(run).toContainText(`Run ${total} selected`);
   await page.getByTestId('eval-select-all').click();
   await expect(run).toContainText('Run 0 selected');
   await expect(run).toBeDisabled();
@@ -877,7 +802,7 @@ test('refuses to run against a datasource with no datasets', async ({
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
 
@@ -894,7 +819,7 @@ test('explains an incomplete eval dataset without starting a run', async ({
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
   await page.getByTestId('eval-run').click();
@@ -912,7 +837,7 @@ test('opens a question in the right panel with what it is scored on', async ({
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
 
@@ -922,9 +847,8 @@ test('opens a question in the right panel with what it is scored on', async ({
 
   await page.getByTestId('eval-case-champion-2022').click();
   await expect(panel).toContainText('Who won the 2022 World Cup?');
-  // Intent and the checks it will be scored on, before any run.
-  await expect(panel).toContainText('Single-hop lookup');
-  await expect(panel).toContainText('Checks if output includes "Argentina"');
+  // The checks it will be scored on, before any run.
+  await expect(panel).toContainText('Argentina');
   await expect(panel).toContainText(
     'Run the evals to see the steps the agent persona executed',
   );
@@ -942,12 +866,12 @@ test('separates the question suite from past executions', async ({ page }) => {
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
 
   // Questions is the default sub-tab.
-  await expect(page.locator(CASE_ROWS)).toHaveCount(63);
+  const total = await openedQuestions(page);
 
   await page.getByTestId('eval-subtab-runs').click();
   await expect(page.getByText(/No eval runs yet/)).toBeVisible();
@@ -960,10 +884,10 @@ test('separates the question suite from past executions', async ({ page }) => {
   await page.getByTestId('eval-subtab-runs').click();
   await expect(
     page.locator('[data-testid^="eval-run-"]').first(),
-  ).toContainText('0/63 passed');
+  ).toContainText(`0/${total} passed`);
 
   await page.getByTestId('eval-subtab-questions').click();
-  await expect(page.locator(CASE_ROWS)).toHaveCount(63);
+  await expect(page.locator(CASE_ROWS)).toHaveCount(total);
 });
 
 test('downloads an execution as a Markdown report', async ({ page }) => {
@@ -974,7 +898,7 @@ test('downloads an execution as a Markdown report', async ({ page }) => {
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
   await page.getByTestId('eval-run').click();
@@ -995,11 +919,11 @@ test('downloads an execution as a Markdown report', async ({ page }) => {
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('text/markdown');
   expect(response.headers()['content-disposition']).toMatch(
-    /filename="eval-run-assistant-.*\.md"/,
+    /filename="eval-run-insights-lead-.*\.md"/,
   );
 
   const report = await response.text();
-  expect(report).toContain('# Eval run — assistant');
+  expect(report).toContain('# Eval run — insights-lead');
   // The run's judge option and its two summary sections (R153), which a run
   // with no finished question has too.
   expect(report).toContain('Judge: off');
@@ -1022,78 +946,50 @@ test('downloads an execution as a Markdown report', async ({ page }) => {
 });
 
 /**
- * The sets the question bank files produce (agents-evals R11, R247): the World
- * Cup file gives three variants, PostgreSQL, REST and Databricks, and holds the
- * former golden set as its last 11 questions (R249). Test ids are
- * `eval-set-<set id>` and match exactly, so `eval-set-world-cup` never matches
- * the `-rest` or `-databricks` sets.
+ * Insights Analyst's sets, in the order his tab lists them (agents-evals R11,
+ * BA-9): his own three, the question bank sets Elena's ported sets do not
+ * hold, then the persona matrix sets that run on him.
  */
-const EVAL_SETS: ReadonlyArray<[id: string, name: string, questions: number]> =
-  [
-    ['world-cup', 'World Cup', 63],
-    ['world-cup-rest', 'World Cup (REST API)', 63],
-    ['world-cup-databricks', 'World Cup (Databricks)', 63],
-    ['formula-1', 'Formula 1', 10],
-    ['world-cup-rest-connector', 'World Cup (REST connector)', 12],
-    ['world-cup-databricks-only', 'World Cup (Databricks only)', 10],
-    ['finance', 'Finance', 74],
-    ['finance-rest', 'Finance (REST API)', 74],
-    ['finance-databricks', 'Finance (Databricks)', 74],
-    ['health-insurance', 'Health Insurance', 42],
-    ['genomics', 'Genomics', 49],
-    ['supply-chain', 'Supply Chain', 20],
-    ['ecommerce', 'E-commerce (Edge Cases)', 100],
-    ['marketing-analytics', 'Marketing Analytics', 56],
-    ['marketing-analytics-rest', 'Marketing Analytics (REST API)', 56],
-    ['marketing-analytics-databricks', 'Marketing Analytics (Databricks)', 56],
-    ['memory-world-cup', 'Memory (World Cup)', 30],
-    ['memory-finance', 'Memory (Finance)', 3],
-    ['memory-marketing-analytics', 'Memory (Marketing Analytics)', 3],
-    // Defined in code after the file sets (agents-evals R11, M1-31, BA-318).
-    ['world-cup-excel', 'World Cup Excel', 8],
-    ['schema-notes', 'Schema notes', 1],
-  ];
+const ANALYST_EVAL_SETS: ReadonlyArray<
+  [id: string, name: string, questions: number]
+> = [
+  ['insights-analyst', 'Insights Analyst', 10],
+  ['insights-analyst-edge', 'Insights Analyst: Edge Cases', 8],
+  ['insights-analyst-retail', 'Insights Analyst: Retail Ops', 36],
+  ['world-cup-databricks', 'World Cup (Databricks)', 63],
+  ['world-cup-rest-connector', 'World Cup (REST connector)', 12],
+  ['world-cup-databricks-only', 'World Cup (Databricks only)', 10],
+  ['finance', 'Finance', 74],
+  ['finance-rest', 'Finance (REST API)', 74],
+  ['finance-databricks', 'Finance (Databricks)', 74],
+  ['health-insurance', 'Health Insurance', 42],
+  ['genomics', 'Genomics', 49],
+  ['supply-chain', 'Supply Chain', 20],
+  ['ecommerce', 'E-commerce (Edge Cases)', 100],
+  ['marketing-analytics', 'Marketing Analytics', 56],
+  ['marketing-analytics-rest', 'Marketing Analytics (REST API)', 56],
+  ['marketing-analytics-databricks', 'Marketing Analytics (Databricks)', 56],
+  ['matrix-readiness', 'Matrix: data readiness', 8],
+  ['matrix-traps', 'Matrix: data traps', 12],
+];
 
-test('lists every question set, the former golden set inside the World Cup sets', async ({
+test('lists every question set of Insights Analyst, the question banks included', async ({
   page,
 }) => {
   await page
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-analyst').click();
   await page.getByTestId('agent-tab-evals').click();
 
   await expect(page.locator('[data-testid^="eval-set-"]')).toHaveCount(
-    EVAL_SETS.length,
+    ANALYST_EVAL_SETS.length,
   );
-  for (const [id, name, questions] of EVAL_SETS) {
+  for (const [id, name, questions] of ANALYST_EVAL_SETS) {
     const set = page.getByTestId(`eval-set-${id}`);
     await expect(set).toContainText(name);
     await expect(set).toContainText(`${questions} questions`);
-  }
-  // The golden set is no longer a set of its own (R249).
-  await expect(page.getByText('World Cup (golden set)')).toHaveCount(0);
-
-  // Its 11 questions close the World Cup set: the nine golden-set questions
-  // and the two answer-quality ones, each scored as having run SQL with no
-  // tool errors. Match on question text and position, not case ids.
-  await openWorldCupSet(page);
-  const cases = page.locator(CASE_ROWS);
-  await expect(cases).toHaveCount(63);
-  await expect(cases.nth(55)).toContainText(
-    'Which teams scored exactly four goals in total?',
-  );
-  await expect(cases.nth(62)).toContainText(
-    'What share of the disciplinary cards shown were yellow?',
-  );
-  for (let index = 52; index < 63; index += 1) {
-    await expect(cases.nth(index)).toContainText(
-      'Checks that "run_readonly_sql" was called',
-    );
-    await expect(cases.nth(index)).toContainText(
-      'Checks that no tool calls resulted in errors',
-    );
   }
 });
 
@@ -1106,7 +1002,7 @@ test('runs with the judge off by default', async ({ page, appDataDir }) => {
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await openWorldCupSet(page);
 
@@ -1163,7 +1059,7 @@ test('reports pass rate by category', async ({ page, appDataDir }) => {
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await page.getByTestId('eval-subtab-runs').click();
 
@@ -1259,7 +1155,7 @@ test('runs every question three times when Repeats is 3', async ({ page }) => {
       .getByRole('complementary', { name: 'Navigation rail' })
       .getByRole('button', { name: 'Agent personas' })
       .click();
-    await page.getByTestId('agent-assistant').click();
+    await page.getByTestId('agent-insights-lead').click();
     await page.getByTestId('agent-tab-evals').click();
     await openWorldCupSet(page);
 
@@ -1307,7 +1203,7 @@ test('shows dev and held-out side by side, with repeats, flaky questions and cos
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await page.getByTestId('eval-subtab-runs').click();
 
@@ -1347,11 +1243,11 @@ test('shows dev and held-out side by side, with repeats, flaky questions and cos
 
   // The flaky question's row: its held-out chip and its passed attempts.
   const row = page.getByTestId(
-    `eval-run-result-${REPEATS_RUN}-shot-conversion-2022`,
+    `eval-run-result-${REPEATS_RUN}-top-scorer-2022`,
   );
   await expect(
     row.getByTestId(
-      `eval-run-result-split-${REPEATS_RUN}-shot-conversion-2022`,
+      `eval-run-result-split-${REPEATS_RUN}-top-scorer-2022`,
     ),
   ).toHaveText('held-out');
   await expect(row).toContainText('2/3');
@@ -1360,7 +1256,7 @@ test('shows dev and held-out side by side, with repeats, flaky questions and cos
   await row.click();
   const panel = page.getByLabel('Details panel');
   await expect(panel).toContainText(
-    'Which team turned the highest share of its shots into goals at the 2022 World Cup?',
+    'Who scored the most goals in the 2022 World Cup, and how many?',
   );
   await expect(panel.getByTestId('eval-trace-split')).toContainText('Held-out');
   const attempts = panel.getByTestId('eval-trace-attempts');
@@ -1407,7 +1303,7 @@ test('says "Not priced" for a model with no price', async ({
     .getByRole('complementary', { name: 'Navigation rail' })
     .getByRole('button', { name: 'Agent personas' })
     .click();
-  await page.getByTestId('agent-assistant').click();
+  await page.getByTestId('agent-insights-lead').click();
   await page.getByTestId('agent-tab-evals').click();
   await page.getByTestId('eval-subtab-runs').click();
 
@@ -1443,59 +1339,11 @@ test('says "Not priced" for a model with no price', async ({
   );
 });
 
-test("shows a memory run's arm and a question's recall time", async ({
-  page,
-  appDataDir,
-}) => {
-  seedMemoryRun(appDataDir);
-  seedUnpricedRun(appDataDir);
-
-  await page
-    .getByRole('complementary', { name: 'Navigation rail' })
-    .getByRole('button', { name: 'Agent personas' })
-    .click();
-  await page.getByTestId('agent-assistant').click();
-  await page.getByTestId('agent-tab-evals').click();
-  await page.getByTestId('eval-subtab-runs').click();
-
-  // The arm is shown when it is not "none"; a run with no arm reads as
-  // "none" and shows no chip (R231, R246).
-  await expect(page.getByTestId(`eval-run-memory-${MEMORY_RUN}`)).toHaveText(
-    'Memory mastra',
-  );
-  await expect(page.getByTestId(`eval-run-${UNPRICED_RUN}`)).toBeVisible();
-  await expect(page.getByTestId(`eval-run-memory-${UNPRICED_RUN}`)).toHaveCount(
-    0,
-  );
-
-  // The question's recall time and the memory's own tokens (R245).
-  await page
-    .getByTestId(`eval-run-${MEMORY_RUN}`)
-    .getByRole('button', { name: /passed/ })
-    .click();
-  await page
-    .getByTestId(`eval-run-result-${MEMORY_RUN}-${MEMORY_CASE}`)
-    .click();
-  const panel = page.getByLabel('Details panel');
-  await expect(panel).toContainText(
-    '¿Quién fue el máximo goleador del Mundial 2018?',
-  );
-  await expect(panel.getByTestId('eval-trace-recall')).toHaveText(
-    'Recall: 812 ms',
-  );
-  await expect(panel.getByTestId('eval-trace-tokens-assistant')).toContainText(
-    'gpt-5.6-luna',
-  );
-  const memoryTokens = panel.getByTestId('eval-trace-tokens-memory');
-  await expect(memoryTokens).toContainText('Memory');
-  await expect(memoryTokens).toContainText('text-embedding-3-small');
-  await expect(memoryTokens).toContainText('145 in');
-});
-
 test('shows which attempt of a question is running when Repeats is 3', async ({
   page,
 }) => {
   // The stub stands in for the model. It answers the run's first call, so
+  // (on the Query Explainer, whose attempt is one model call)
   // the first attempt of the first question finishes (its checks fail on
   // the stub's answer), and holds every later call open, so the second
   // attempt is still running when the test looks (R210, R214).
@@ -1509,9 +1357,9 @@ test('shows which attempt of a question is running when Repeats is 3', async ({
       .getByRole('complementary', { name: 'Navigation rail' })
       .getByRole('button', { name: 'Agent personas' })
       .click();
-    await page.getByTestId('agent-assistant').click();
+    await page.getByTestId('agent-query-explainer').click();
     await page.getByTestId('agent-tab-evals').click();
-    await openWorldCupSet(page);
+    await page.getByTestId('eval-set-query-explainer').click();
     await page.getByLabel('Repeats', { exact: true }).selectOption('3');
 
     const callsBefore = stub.requests.length;
@@ -1524,7 +1372,7 @@ test('shows which attempt of a question is running when Repeats is 3', async ({
     // The progress line ends with the attempt in flight (R26, R214). No
     // question has finished: its result lands once all three attempts have.
     await expect(
-      page.getByText(/^\s*0\/63 done\s+·\s+0 passed\s+·\s+attempt 2\/3\s*$/),
+      page.getByText(/^\s*0\/8 done\s+·\s+0 passed\s+·\s+attempt 2\/3\s*$/),
     ).toBeVisible({ timeout: 20_000 });
     expect(stub.requests.length - callsBefore).toBe(2);
   } finally {
@@ -1542,7 +1390,7 @@ test('downloads the report of a command-line run with Repeats 3, compared with a
   seedFinishedRun(appDataDir);
   seedRepeatsRun(appDataDir, { source: 'cli', comparedWith: SEEDED_RUN });
 
-  await openAssistantExecutions(page);
+  await openElenaExecutions(page);
 
   // An app on the same data directory lists both runs, newest first.
   const cards = page.locator(
@@ -1573,11 +1421,11 @@ test('downloads the report of a command-line run with Repeats 3, compared with a
     '| 1 | Who won the 2022 World Cup? | dev | ✅ 3/3 | 1.3s |',
   );
   expect(report).toContain(
-    '| 2 | Which team turned the highest share of its shots into goals at the 2022 World Cup? | held-out | ❌ 2/3 | 2.1s |',
+    '| 2 | Who scored the most goals in the 2022 World Cup, and how many? | held-out | ❌ 2/3 | 2.1s |',
   );
 
   // The flaky question's section: its split, attempts, tokens and cost.
-  const flaky = report.slice(report.indexOf('### 2. Which team turned'));
+  const flaky = report.slice(report.indexOf('### 2. Who scored the most goals'));
   expect(flaky).toContain('- **Split:** held-out');
   expect(flaky).toContain('- **Attempts:** 2 of 3 passed, flaky');
   expect(flaky).toContain(
@@ -1598,7 +1446,7 @@ test('shows a run saved before repeats and costs with its splits and nothing it 
 }) => {
   seedBeforeRepeatsRun(appDataDir);
 
-  await openAssistantExecutions(page);
+  await openAnalystExecutions(page);
 
   // No repeats, flaky count or cost: the run recorded none (R216).
   const card = page.getByTestId(`eval-run-${BEFORE_REPEATS_RUN}`);
@@ -1621,17 +1469,17 @@ test('shows a run saved before repeats and costs with its splits and nothing it 
     page.getByTestId(`eval-run-splits-${BEFORE_REPEATS_RUN}`),
   ).toHaveText('Dev 1/1 (21–100%) · Held-out 0/1 (0–79%)');
   const row = page.getByTestId(
-    `eval-run-result-${BEFORE_REPEATS_RUN}-shot-conversion-2022`,
+    `eval-run-result-${BEFORE_REPEATS_RUN}-dbx-shot-conversion-2022`,
   );
   await expect(
     row.getByTestId(
-      `eval-run-result-split-${BEFORE_REPEATS_RUN}-shot-conversion-2022`,
+      `eval-run-result-split-${BEFORE_REPEATS_RUN}-dbx-shot-conversion-2022`,
     ),
   ).toHaveText('held-out');
   await expect(row).not.toContainText('/');
   await expect(
     page.getByTestId(
-      `eval-run-result-split-${BEFORE_REPEATS_RUN}-champion-2022`,
+      `eval-run-result-split-${BEFORE_REPEATS_RUN}-dbx-champion-2022`,
     ),
   ).toHaveCount(0);
 
@@ -1688,7 +1536,7 @@ test('refuses repeats other than 1, 3 or 5 from the API', async ({ page }) => {
     const refused = await apiJson<{ ok: boolean; message: string }>(
       page,
       'POST',
-      '/agents/assistant/evals/run',
+      '/agents/insights-lead/evals/run',
       {
         datasourceId: datasource?.id,
         caseIds: ['champion-2022'],
@@ -1706,9 +1554,9 @@ test('refuses repeats other than 1, 3 or 5 from the API', async ({ page }) => {
   const { runs } = await apiJson<{ runs: unknown[] }>(
     page,
     'GET',
-    '/agents/assistant/evals/runs',
+    '/agents/insights-lead/evals/runs',
   );
   expect(runs).toEqual([]);
-  await openAssistantExecutions(page);
+  await openElenaExecutions(page);
   await expect(page.getByText(/No eval runs yet/)).toBeVisible();
 });

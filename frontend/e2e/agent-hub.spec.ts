@@ -13,14 +13,14 @@ import {
 
 /** Mirrors the Feature "Agent Hub" in specs/capabilities/agents-evals/spec.md. */
 
-/** The built-in agents' personas: a human name and a job title (R1). */
-const ASSISTANT = 'Emily';
-const ASSISTANT_ROLE = 'Data Analyst';
 /** Insights Analyst's persona (agents-evals R107, BA-320). */
 const V2_AGENT = 'Michael';
 /** The workflow it runs (workflows R1). */
-const V2 = 'Answer a Business Question';
-const READINESS = 'Sarah';
+const V2 = 'Answer a Business Question (Avery + Michael)';
+const V2_ID = 'orchestrated-answer-michael';
+/** Elena, the Insights Lead: Official, and the engine user agents run on (agents-evals R1, R115). */
+const ELENA = 'Elena';
+const ELENA_KEY = 'insights-lead';
 const V2_KEY = 'insights-analyst';
 const V2_DESCRIPTION =
   'A business data analyst: answers questions over the datasets you pick with read-only SQL, checks its results and explains how it got them.';
@@ -35,10 +35,10 @@ const V2_TOOLS = [
 /** Its built-in skills, on demand (agents.md 7.4), sorted by name. */
 const V2_SKILLS = ['curated-knowledge', 'result-validation', 'sql-analysis'];
 /**
- * The Official cards in hub order under the Official owner: Data Foundations
- * ("Sarah") before Analysis ("Emily", "Michael"; agents-evals R1, R107).
+ * The Official cards in hub order under the Official owner, all in Analysis
+ * ("Dana", "Elena", "Michael"; agents-evals R1, R107, R267, R268).
  */
-const OFFICIAL_KEYS = ['data-readiness', 'assistant', V2_KEY];
+const OFFICIAL_KEYS = ['data-readiness-assessor', 'insights-lead', V2_KEY];
 /** The hub's sections under All, in domain order (agents-evals R1). */
 const DOMAIN_SECTIONS = [
   'data-foundations',
@@ -50,13 +50,13 @@ const DOMAIN_SECTIONS = [
 ];
 /** The Analysis section: Official by name, then System by name (R1). */
 const ANALYSIS_KEYS = [
-  'assistant',
+  'insights-lead',
   V2_KEY,
+  'chief-of-staff',
   'result-explorer',
-  'analysis-planner',
 ];
-/** Every card under All: 16 built-in agents and the Background's 2. */
-const ALL_CARDS = 18;
+/** Every card under All: 9 built-in agents and the Background's 2. */
+const ALL_CARDS = 11;
 const HEALTH = 'Health plan analyst';
 const HEALTH_DESCRIPTION = 'Answers questions about the 2026 health plan';
 const CLAIMS = 'Claims triage';
@@ -155,37 +155,24 @@ test('shows the built-in agents and mine in sections by domain', async ({
     analysis.getByRole('heading', { name: 'Analysis', exact: true }),
   ).toBeVisible();
   expect(await cardKeys(analysis)).toEqual(ANALYSIS_KEYS);
-  await expect(analysis.getByTestId('agent-card-assistant')).toContainText(
-    ASSISTANT,
+  await expect(analysis.getByTestId('agent-card-insights-lead')).toContainText(
+    ELENA,
   );
-  await expect(analysis.getByTestId('agent-role-assistant')).toHaveText(
-    ASSISTANT_ROLE,
-  );
-  await expect(analysis.getByTestId('agent-card-assistant')).toContainText(
+  await expect(analysis.getByTestId('agent-card-insights-lead')).toContainText(
     'Owner: Official',
   );
-  await expect(analysis.getByTestId('agent-domain-assistant')).toHaveAttribute(
-    'data-domain',
-    'analysis',
-  );
+  await expect(
+    analysis.getByTestId('agent-domain-insights-lead'),
+  ).toHaveAttribute('data-domain', 'analysis');
+  // Emily, Ryan and Rachel are removed (2026-11-26): no card, no key.
+  for (const removed of ['assistant', 'visualization', 'sql-verifier']) {
+    await expect(page.getByTestId(`agent-card-${removed}`)).toHaveCount(0);
+  }
 
   for (const [id, heading, keys] of [
-    [
-      'data-foundations',
-      'Data Foundations',
-      ['data-readiness', 'data-mapper', 'knowledge-bootstrap'],
-    ],
-    [
-      'sql',
-      'SQL Engineering',
-      ['sql-fixer', 'query-explainer', 'sql-verifier'],
-    ],
-    [
-      'storytelling',
-      'Storytelling',
-      ['dashboard-reader', 'answer-writer', 'visualization', 'image-reader'],
-    ],
-    ['quality', 'Quality & Evals', ['site-reviewer', 'assistant-eval-judge']],
+    ['sql', 'SQL Engineering', ['sql-fixer', 'query-explainer']],
+    ['storytelling', 'Storytelling', ['bi-analyst']],
+    ['quality', 'Quality & Evals', ['assistant-eval-judge']],
   ] as const) {
     await expect(
       section(page, id).getByRole('heading', { name: heading, exact: true }),
@@ -193,23 +180,8 @@ test('shows the built-in agents and mine in sections by domain', async ({
     expect(await cardKeys(section(page, id))).toEqual([...keys]);
   }
   await expect(
-    section(page, 'sql').getByTestId('agent-card-sql-verifier'),
-  ).toContainText('Rachel');
-  await expect(
-    section(page, 'sql').getByTestId('agent-role-sql-verifier'),
-  ).toHaveText('SQL Reviewer');
-  await expect(
-    section(page, 'sql').getByTestId('agent-card-sql-verifier'),
+    section(page, 'sql').getByTestId('agent-card-sql-fixer'),
   ).toContainText('Owner: System');
-  // The agents of the Plan and Write answer steps (agents.md 5.11).
-  for (const [key, name, role] of [
-    ['analysis-planner', 'Olivia', 'Analysis Lead'],
-    ['answer-writer', 'Jessica', 'Insights Writer'],
-  ]) {
-    await expect(page.getByTestId(`agent-card-${key}`)).toContainText(name);
-    await expect(page.getByTestId(`agent-role-${key}`)).toHaveText(role);
-  }
-
   // User agents with no domain chosen are General.
   const general = section(page, 'general');
   expect(await cardKeys(general)).toEqual([claimsId, healthId]);
@@ -253,7 +225,6 @@ test('a user agent moves to the section of the domain chosen in the editor', asy
     claimsId,
     'sql-fixer',
     'query-explainer',
-    'sql-verifier',
   ]);
   expect(await cardKeys(section(page, 'general'))).toEqual([healthId]);
 });
@@ -298,8 +269,8 @@ test('pills and the owner menu limit the hub', async ({ page }) => {
   expect(await sectionIds(page)).toEqual(['general']);
 
   await owner.selectOption({ label: 'Official' });
-  // The assistant, Insights Analyst and the Data Readiness Agent
-  // are Official, each in its domain (R1, R107).
+  // Dana is Official in Data Foundations, Elena and Insights Analyst in
+  // Analysis (R1, R107, R267, R268).
   await expect(cards(page)).toHaveCount(OFFICIAL_KEYS.length);
   expect(await cardKeys(page)).toEqual(OFFICIAL_KEYS);
   expect(await sectionIds(page)).toEqual(['data-foundations', 'analysis']);
@@ -310,7 +281,7 @@ test('pills and the owner menu limit the hub', async ({ page }) => {
     'true',
   );
   expect(await sectionIds(page)).toEqual(['analysis']);
-  expect(await cardKeys(page)).toEqual(['assistant', V2_KEY]);
+  expect(await cardKeys(page)).toEqual(['insights-lead', V2_KEY]);
 
   await filter(page, 'SQL Engineering').click();
   await expect(page.getByText('No agent personas match these filters.')).toBeVisible();
@@ -335,12 +306,12 @@ test('pinned agents come first in their own section and survive a restart', asyn
   await openHub(page);
 
   await button(page, `Pin ${HEALTH}`).click();
-  await button(page, `Pin ${ASSISTANT}`).click();
+  await button(page, `Pin ${ELENA}`).click();
 
-  const assistantToggle = button(page, `Unpin ${ASSISTANT}`);
-  await expect(assistantToggle).toHaveText('Pinned');
-  await expect(assistantToggle).toHaveAttribute('aria-pressed', 'true');
-  expect((await cardKeys(section(page, 'analysis')))[0]).toBe('assistant');
+  const elenaToggle = button(page, `Unpin ${ELENA}`);
+  await expect(elenaToggle).toHaveText('Pinned');
+  await expect(elenaToggle).toHaveAttribute('aria-pressed', 'true');
+  expect((await cardKeys(section(page, 'analysis')))[0]).toBe(ELENA_KEY);
 
   const healthToggle = button(page, `Unpin ${HEALTH}`);
   await expect(healthToggle).toHaveText('Pinned');
@@ -353,7 +324,7 @@ test('pinned agents come first in their own section and survive a restart', asyn
   await filter(page, 'Pinned').click();
   await expect(cards(section(page, 'pinned'))).toHaveCount(2);
   expect(await cardKeys(section(page, 'pinned'))).toEqual([
-    'assistant',
+    ELENA_KEY,
     healthId,
   ]);
 
@@ -369,13 +340,13 @@ test('pinned agents come first in their own section and survive a restart', asyn
   await filter(page, 'Pinned').click();
   await expect(cards(section(page, 'pinned'))).toHaveCount(2);
   expect(await cardKeys(section(page, 'pinned'))).toEqual([
-    'assistant',
+    ELENA_KEY,
     healthId,
   ]);
 
   await button(page, `Unpin ${HEALTH}`).click();
   await expect(cards(section(page, 'pinned'))).toHaveCount(1);
-  expect(await cardKeys(section(page, 'pinned'))).toEqual(['assistant']);
+  expect(await cardKeys(section(page, 'pinned'))).toEqual([ELENA_KEY]);
 
   await filter(page, 'All').click();
   await expect(
@@ -423,7 +394,7 @@ test("a card opens the agent's detail view with its actions", async ({
   await expect(button(page, 'Start chat')).toHaveCount(0);
 
   await button(page, 'All agent personas').click();
-  await openAgent(page, 'assistant', ASSISTANT);
+  await openAgent(page, ELENA_KEY, ELENA);
   await expect(page.getByTestId('agent-used-in')).toBeVisible();
   await expect(button(page, 'Start chat')).toHaveCount(0);
   await expect(page.getByTestId('agent-edit')).toHaveCount(0);
@@ -469,7 +440,7 @@ test('deleting an agent asks first', async ({ page }) => {
   await button(page, 'Delete').click();
   await expect.poll(() => asked.length).toBe(1);
   expect(asked[0]).toBe(
-    `Delete "${CLAIMS}"?\n\nIts sessions keep their transcripts and continue with the assistant.`,
+    `Delete "${CLAIMS}"?\n\nIts past chats keep their transcripts.`,
   );
   await expect(
     page.getByRole('heading', { name: CLAIMS, exact: true }),
@@ -552,14 +523,13 @@ test(
     );
     await scenarioStep(
       page,
-      'Then I see "Emily", "Michael" and "Sarah", and no other agent persona',
+      'Then I see "Dana", "Elena" and "Michael", and no other agent persona',
       async () => {
-        await expect(page.getByTestId('agent-card-assistant')).toBeVisible();
+        await expect(page.getByTestId('agent-card-insights-lead')).toBeVisible();
         expect(await cardKeys(page)).toEqual(OFFICIAL_KEYS);
         for (const [key, name] of [
-          ['assistant', ASSISTANT],
+          ['insights-lead', ELENA],
           [V2_KEY, V2_AGENT],
-          ['data-readiness', READINESS],
         ]) {
           const card = page.getByTestId(`agent-card-${key}`);
           await expect(card).toContainText(name);
@@ -593,9 +563,9 @@ test('Insights Analyst is an Official card', async ({ page }) => {
   const card = analysis.getByTestId(`agent-card-${V2_KEY}`);
   await expect(card).toContainText(V2_AGENT);
   await expect(card).toContainText('Owner: Official');
-  // Right after "Emily" (R1, R107).
+  // Right after "Elena" (R1, R107).
   const keys = await cardKeys(analysis);
-  expect(keys.indexOf(V2_KEY)).toBe(keys.indexOf('assistant') + 1);
+  expect(keys.indexOf(V2_KEY)).toBe(keys.indexOf(ELENA_KEY) + 1);
 });
 
 test("Insights Analyst's page shows its prompt, six tools and three skills", async ({
@@ -681,9 +651,9 @@ function railItem(page: Page, name: string): Locator {
 }
 
 /** The Used in text of a user agent, or an Official agent no workflow uses. */
-const NOT_USED = 'Not used in any user journey.';
+const NOT_USED = 'Not used in any workflow.';
 const SYSTEM_EMPTY =
-  'Not used in any user journey. The app calls this agent persona itself.';
+  'Not used in any workflow. The app calls this agent persona itself.';
 
 test(
   'An agent shows the workflows that use it',
@@ -693,7 +663,7 @@ test(
       await openHub(page);
     });
     await scenarioStep(page, 'Then no card has "Start chat"', async () => {
-      await expect(page.getByTestId('agent-card-assistant')).toBeVisible();
+      await expect(page.getByTestId('agent-card-insights-lead')).toBeVisible();
       await expect(cards(page).first()).toBeVisible();
       await expect(
         page.getByRole('button', { name: /Start chat/ }),
@@ -706,22 +676,22 @@ test(
       const usedIn = page.getByTestId('agent-used-in');
       await expect(usedIn).toContainText('Used in');
       await expect(
-        usedIn.getByTestId('agent-used-in-answer-business-question'),
+        usedIn.getByTestId(`agent-used-in-${V2_ID}`),
       ).toHaveText(V2);
       await expect(button(page, 'Start chat')).toHaveCount(0);
     });
     await scenarioStep(page, `When I click the "${V2}" chip`, async () => {
-      await page.getByTestId('agent-used-in-answer-business-question').click();
+      await page.getByTestId(`agent-used-in-${V2_ID}`).click();
     });
     await scenarioStep(
       page,
-      `Then I see the "${V2}" user journey page and "User journeys" is the current rail item`,
+      `Then I see the "${V2}" workflow page and "Workflows" is the current rail item`,
       async () => {
         await expect(page.getByTestId('workflow-detail-name')).toHaveText(V2);
         await expect(page.getByTestId('workflow-detail-id')).toHaveText(
-          'answer-business-question',
+          V2_ID,
         );
-        await expect(railItem(page, 'User journeys')).toHaveAttribute(
+        await expect(railItem(page, 'Workflows')).toHaveAttribute(
           'aria-current',
           'page',
         );
@@ -732,38 +702,19 @@ test(
     );
     await scenarioStep(
       page,
-      `When I open the "${READINESS}" agent persona`,
+      `When I open the "${V2_AGENT}" agent`,
       async () => {
         await openHub(page);
-        await openAgent(page, 'data-readiness', READINESS);
+        await openAgent(page, V2_KEY, V2_AGENT);
       },
     );
     await scenarioStep(
       page,
-      'Then I see no "Chat Box" tab, "Job Description" is open, and it is used in Assess Data Readiness only',
+      'Then I see no "Try it" tab, and "Job Description" is open',
       async () => {
         await expect(page.getByTestId('agent-tab-prompt')).toBeVisible();
+        // The Try it tab is a user agent's only (agents-evals R61).
         await expect(page.getByTestId('agent-tab-chat')).toHaveCount(0);
-        await expect(page.getByText('Chat Box', { exact: true })).toHaveCount(
-          0,
-        );
-        await expect(page.getByTestId('agent-prompt-view')).toContainText(
-          'You are the Data Readiness Agent',
-        );
-        // Her step: Explain report in Assess Data Readiness only (Answer a
-        // Business Question no longer runs her).
-        const usedIn = page.getByTestId('agent-used-in');
-        await expect(usedIn).toContainText('Used in');
-        await expect(usedIn).not.toContainText(NOT_USED);
-        await expect(
-          usedIn.getByTestId('agent-used-in-answer-business-question'),
-        ).toHaveCount(0);
-        await expect(
-          usedIn.getByTestId('agent-used-in-data-readiness-assessment'),
-        ).toHaveText('Assess Data Readiness');
-        await expect(
-          page.getByTestId('agent-used-in-agent:data-readiness'),
-        ).toHaveCount(0);
       },
     );
   },
@@ -831,7 +782,7 @@ test('the agent detail has no detectable accessibility violations in either them
   await openHub(page);
   await openAgent(page, V2_KEY, V2_AGENT);
   await expect(
-    page.getByTestId('agent-used-in-answer-business-question'),
+    page.getByTestId(`agent-used-in-${V2_ID}`),
   ).toBeVisible();
   await expect(page.getByTestId('agent-prompt-view')).toBeVisible();
   await scan('Official agent');

@@ -5,10 +5,6 @@
 // dataset the loader saved), and pull in ESM-only deps.
 jest.mock('pg', () => ({ Client: jest.fn() }));
 jest.mock('../../mastra/mastra.service', () => ({ MastraService: class {} }));
-jest.mock('../../mastra/agents/knowledge-bootstrap.agent', () => ({
-  knowledgeBootstrapOutputSchema: {},
-  MAX_BOOTSTRAP_DRAFTS: 15,
-}));
 jest.mock('../datasources/datasources.service', () => ({
   DatasourcesService: class {},
 }));

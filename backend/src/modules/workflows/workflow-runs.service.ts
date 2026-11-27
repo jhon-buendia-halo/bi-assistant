@@ -11,26 +11,29 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { INSIGHTS_LEAD_MAX_STEPS } from '../../mastra/agents/insights-lead-catalog';
+import {
+  INSIGHTS_LEAD_EDGES,
+  INSIGHTS_LEAD_STEPS,
+} from '../../mastra/workflows/conversation-turn.steps';
 import { MastraService } from '../../mastra/mastra.service';
 import {
   agentRunTurn,
   agentWorkflowId,
   draftRunInput,
-  oneStepWorkflowSteps,
-  wrappedAgentMaxSteps,
+  workflowCategory,
   type AgentRunTurn,
   type WorkflowInputValues,
+  REMOVED_WORKFLOW_IDS,
 } from '../../mastra/workflows/workflow-catalog';
 import {
   inputFieldsWithUsage,
-  revisionImagesOf,
   validateWorkflowInput,
   withStoredImages,
   type InputImageFile,
   type WorkflowInputError,
 } from '../../mastra/workflows/workflow-input';
-import { REVIEW_WEBSITE_WORKFLOW_ID } from '../../mastra/workflows/review-website.steps';
-import { isOrchestratedWorkflow } from '../../mastra/workflows/orchestrated-answer.steps';
+import { isConversationalWorkflow } from '../../mastra/conversational-agents';
 
 /** The most turns of a conversation Avery reads (workflows R45). */
 export const CONVERSATION_TURNS = 20;
@@ -43,7 +46,6 @@ import type {
   ChatMessage,
   FilePanelItem,
   InteractiveVisualization,
-  SessionVisualization,
   VisualEvent,
 } from '../sessions/entities/session.entity';
 import type {
@@ -77,14 +79,7 @@ import {
 } from '../sessions/sessions.service';
 import { WorkflowNodeChatsRepository } from './repositories/workflow-node-chats.repository';
 import { nodeChatHostRunId } from './node-chat-context';
-import {
-  askHostOf,
-  askRefusal,
-  chartedRunOf,
-  type AskHost,
-} from './ask-agent-context';
-import type { AskableStepId } from '../../mastra/workflows/ask-agent.steps';
-import { HeldDraftRuns } from './held-draft-runs';
+import { DRAFT_RUNS_HELD, HeldDraftRuns } from './held-draft-runs';
 import {
   IdleWatchdog,
   LiveRuns,
@@ -114,7 +109,6 @@ import {
   type StepTeller,
   type WorkflowRun,
   type WorkflowRunDoc,
-  type WorkflowRunStep,
   type WorkflowRunSummary,
   type WorkflowRunWaitingFor,
 } from './workflow-run-steps';
@@ -133,7 +127,7 @@ function runStepTeller(
     tellRunStep(workflowId, step, { runInput, steps, runStatus });
 }
 
-/** What a visual action on a run answers (api.md 130-134). */
+/** What a visual action on a run answers (api.md 132, 133). */
 export interface RunVisualResult {
   run: WorkflowRun;
   visualization: InteractiveVisualization;
@@ -153,29 +147,6 @@ function visualEventMessage(event: VisualEvent): ChatMessage {
     at: new Date().toISOString(),
     visual: event,
   };
-}
-
-/**
- * The event of the visual Build visual stored (agents.md 5.11, workflows
- * R41), logged beside the answer as a visual action is, so the answer keeps
- * its query evidence; none when the step did not run or built nothing.
- */
-function builtVisualEvent(
-  steps: readonly WorkflowRunStep[],
-  visualizations: readonly SessionVisualization[],
-): ChatMessage | undefined {
-  const built = steps.find((step) => step.id === 'build-visual')?.output?.[
-    'visual'
-  ] as { visualId?: unknown } | undefined;
-  const metadata = visualizations.find((v) => v.id === built?.visualId);
-  return metadata
-    ? visualEventMessage({
-        visualId: metadata.id,
-        version: 1,
-        title: metadata.title,
-        action: 'created',
-      })
-    : undefined;
 }
 
 /**
@@ -256,11 +227,6 @@ interface HeldRun {
 export interface PreparedResume {
   held: HeldRun;
   answer: string;
-  /**
-   * Reference images sent with a change on Build visual's approval gate
-   * (workflows R44): written to the run's workspace before it resumes.
-   */
-  images: { path: string; data: Buffer }[];
 }
 
 /** A run whose request passed every check, ready to start (api.md 119). */
@@ -269,11 +235,6 @@ export interface PreparedRun {
   values: WorkflowInputValues;
   /** The agent turn the input asks for. */
   turn: AgentRunTurn;
-  /**
-   * The input's image (agents.md 5.17), taken out of `values`: the run's
-   * host stores it in its workspace at `path`, the field's value.
-   */
-  image?: { path: string; data: Buffer };
   /**
    * Every image file the input carried, in field then list order (the
    * `image` field's and each `images` entry's): the host writes them all.
@@ -289,11 +250,6 @@ export interface PreparedRun {
      * plan m1-27 2); absent when it ran none.
      */
     queries?: ExplorableQuery[];
-    /**
-     * A follow-up that asks one agent alone (workflows R40; agents.md
-     * 5.21): the asked step and how its host is set up.
-     */
-    ask?: AskHost;
     /**
      * A conversation with Avery (workflows R45): the conversation the new
      * run joins, and its earlier turns in order (at most
@@ -339,8 +295,8 @@ export interface RunAttachment {
 
 /**
  * Runs a workflow once on its typed input and keeps the run (ADR-0041;
- * api.md 118-127; agents.md 5.14; data-model 3.16). A run (of
- * `answer-business-question`, the one catalogue workflow, or a user agent's draft) runs
+ * api.md 118-127; agents.md 5.14; data-model 3.16). A run (of a
+ * catalogue workflow, or a user agent's draft) runs
  * one agent turn on a run host, an in-memory session `SessionsService`
  * holds, through today's turn path unchanged, and the host is projected
  * into the run. Every run but a draft's is stored in `workflow_runs` when it
@@ -394,6 +350,21 @@ export class WorkflowRunsService
   readonly drafts = new HeldDraftRuns();
 
   /**
+   * The draft runs (Try it) that wait for the user's answer (api.md 129,
+   * 169; ADR-0059), in memory only, never stored: 30 minutes each, at most
+   * `DRAFT_RUNS_HELD` (the oldest expires first).
+   */
+  private readonly waitingDrafts = new SuspendedRuns<HeldRun>((id, held) =>
+    this.expireDraft(id, held),
+  );
+
+  /**
+   * The waiting draft runs that expired, by run id, with their agent: a
+   * resume of one answers 410 rather than 404. At most `DRAFT_RUNS_HELD`.
+   */
+  private readonly expiredDrafts = new Map<string, string>();
+
+  /**
    * The runs started (119) or resumed (138) detached from their request
    * (ADR-0048): their stop signal and the log of their events, which the
    * request and any later client (149) follow; Stop is 150.
@@ -422,6 +393,7 @@ export class WorkflowRunsService
    * memory threads.
    */
   async onModuleInit(): Promise<void> {
+    await this.deleteRemovedWorkflowRuns();
     const now = new Date().toISOString();
     for (const run of await this.repository.listRunning()) {
       if (!run.queuedAt || (run.attempts ?? 0) >= RUN_MAX_ATTEMPTS) {
@@ -455,6 +427,38 @@ export class WorkflowRunsService
       await this.quietly(`delete the orphan workspace ${hostId}`, () =>
         this.sessions.deleteRunHostResources(hostId),
       );
+    }
+  }
+
+  /**
+   * M18 (data-model 6): the stored runs of the removed workflows
+   * (`REMOVED_WORKFLOW_IDS`) are deleted at startup, whatever their status:
+   * each node chat's memory
+   * thread, the node chats, the run's workspace and memory thread, then the
+   * run itself, last, so a start that stops mid-way finds it again next
+   * time. Idempotent: a second start finds none. Its past chats, verified
+   * queries, artifacts and conversation exports stay.
+   */
+  private async deleteRemovedWorkflowRuns(): Promise<void> {
+    for (const run of await this.repository.listByWorkflowIds(
+      REMOVED_WORKFLOW_IDS,
+    )) {
+      for (const chat of await this.nodeChats.listByRun(run.id)) {
+        const hostId = `${RUN_HOST_ID_PREFIX}${nodeChatHostRunId(run.id, chat.stepId)}`;
+        await this.quietly(`delete the memory thread of ${hostId}`, () =>
+          this.mastra.deleteMemoryResource(hostId),
+        );
+      }
+      await this.quietly(
+        `delete the node chats of removed run ${run.id}`,
+        async () => {
+          await this.nodeChats.deleteByRun(run.id);
+        },
+      );
+      await this.quietly(`delete the host of removed run ${run.id}`, () =>
+        this.sessions.deleteRunHostResources(`${RUN_HOST_ID_PREFIX}${run.id}`),
+      );
+      await this.repository.delete(run.id);
     }
   }
 
@@ -496,7 +500,7 @@ export class WorkflowRunsService
         ? (body as { input?: unknown; context?: unknown })
         : {};
     const needsDatasets = workflow.input.some(
-      (field) => field.type === 'dataset' || field.type === 'datasets',
+      (field) => field.type === 'datasets',
     );
     const checked = validateWorkflowInput(
       workflow,
@@ -530,14 +534,11 @@ export class WorkflowRunsService
     }
     // An image never stays in the input: the run stores it as a file.
     const stored = withStoredImages(workflow, checked.input);
-    // Recreate dashboard's single image is its `image` field's file.
-    const image = stored.images.find((file) => file.field === 'image');
     return {
       workflow,
       values: stored.input,
       turn,
       images: stored.images,
-      ...(image ? { image: { path: image.path, data: image.data } } : {}),
       ...(context ? { context } : {}),
     };
   }
@@ -546,8 +547,9 @@ export class WorkflowRunsService
    * Check a draft run request before anything runs (api.md R12): 404 for an
    * unknown agent, 400 `Select at least one dataset to preview` when none of
    * the draft's datasets exists, and `Question is required` for a blank
-   * question. It runs the agent's draft on the agent-turn engine
-   * (`agent:<id>`, never a catalogue workflow), with the draft's name.
+   * question. It runs the agent's draft on Elena's conversation engine
+   * (ADR-0059): her one Answer step, the user agent as its agent, under
+   * `agent:<id>` (never a catalogue workflow), with the draft's name.
    */
   async prepareDraft(agentId: string, body: unknown): Promise<PreparedRun> {
     const target = await this.sessions.draftRunTarget(agentId);
@@ -561,12 +563,24 @@ export class WorkflowRunsService
         : undefined;
     const question = typeof raw === 'string' ? raw.trim() : '';
     if (!question) throw new BadRequestException('Question is required');
-    const steps = oneStepWorkflowSteps({
-      key: agentId,
-      name: target.name,
-      tools: [],
-      maxSteps: wrappedAgentMaxSteps(agentId),
-    });
+    const steps = INSIGHTS_LEAD_STEPS.map((step) => ({
+      id: step.id,
+      title: step.title,
+      kind: step.kind,
+      summary: step.summary,
+      input: [...step.input],
+      output: [...step.output],
+      // Its tools are the draft's selection on Elena, read at the call; a
+      // draft's step lists none, as before.
+      agent: {
+        key: agentId,
+        name: target.name,
+        role: target.role,
+        tools: [],
+        maxSteps: INSIGHTS_LEAD_MAX_STEPS,
+      },
+      exits: step.exits.map((exit) => ({ ...exit })),
+    }));
     return {
       workflow: {
         id: agentWorkflowId(agentId),
@@ -574,18 +588,21 @@ export class WorkflowRunsService
         description: '',
         kind: 'agent',
         owner: 'You',
+        // A draft agent answers a question on data; it is never listed.
+        category: workflowCategory('data-analytics'),
         agents: [{ key: agentId, name: target.name, role: target.role }],
-        stepCount: 1,
-        bar: 'agent',
+        stepCount: steps.length,
+        bar: 'steps',
         trigger: 'run',
         input: inputFieldsWithUsage({ input: draftRunInput(), steps }),
         datasets: target.datasets,
         missingDatasets: [],
         starterQuestions: [],
         steps,
+        edges: INSIGHTS_LEAD_EDGES.map((edge) => ({ ...edge })),
       },
       values: { question },
-      turn: { question, careful: false },
+      turn: { question },
       images: [],
       draft: { agentId },
     };
@@ -935,35 +952,20 @@ export class WorkflowRunsService
     const { prepared, base } = held;
     const { workflow } = prepared;
     const live = liveEmit(emit, abortSignal);
-    // A follow-up that asks one agent alone (agents.md 5.21).
-    const ask = prepared.context?.ask;
     return this.drive(held, live, abortSignal, async (io) => {
       const host = await this.sessions.createRunHost({
         runId: base.id,
-        ...(ask?.agentKey
-          ? { agentKey: ask.agentKey }
-          : { workflowId: workflow.id }),
+        workflowId: workflow.id,
         name: workflow.name,
-        ...(ask ? { ask: ask.ask } : {}),
-        ...(ask?.contextBlock ? { contextBlock: ask.contextBlock } : {}),
         ...(prepared.draft ? { draftAgentId: prepared.draft.agentId } : {}),
         ...(prepared.turn.datasets ? { datasets: prepared.turn.datasets } : {}),
-        ...(prepared.turn.buildVisual ? { buildVisual: true } : {}),
-        ...(prepared.turn.approveSteps ? { approveSteps: true } : {}),
-        ...(prepared.image ? { image: prepared.image } : {}),
         ...(prepared.images.length
           ? {
               inputFiles: prepared.images.map(({ path, data }) => ({
                 path,
                 data,
               })),
-              inputImages: prepared.images.map((file) => file.path),
             }
-          : {}),
-        ...(prepared.turn.artifact ? { artifact: prepared.turn.artifact } : {}),
-        // Review a Website's steps read the whole form (agents.md 5.19).
-        ...(workflow.id === REVIEW_WEBSITE_WORKFLOW_ID
-          ? { inputValues: prepared.values }
           : {}),
         // Avery's run reads its conversation for an export (agents.md 3.18).
         ...(base.conversationId ? { conversationId: base.conversationId } : {}),
@@ -979,14 +981,12 @@ export class WorkflowRunsService
                       answer: prepared.context.answer,
                     },
                   }),
-              // Its agents go on from copies of the earlier run's threads
-              // (not Sarah asked alone: the host's thread is the Analyst's).
-              // Avery's team gets no copy: she holds the conversation, and
-              // Michael reads the last answer's queries as a block instead
-              // (workflows R45), so every teammate starts from what she
-              // hands it.
-              ...(ask?.continuesThreads === false ||
-              isOrchestratedWorkflow(workflow.id)
+              // Its agents go on from copies of the earlier run's threads.
+              // A conversation gets no copy (Avery's team, Elena): the host's
+              // transcript holds it, and the last answer's queries come as a
+              // block instead (workflows R45), so Avery's teammates start
+              // from what she hands them.
+              ...(isConversationalWorkflow(workflow.id)
                 ? {}
                 : {
                     continuesThreadsOf: `${RUN_HOST_ID_PREFIX}${prepared.context.fromRunId}`,
@@ -1011,7 +1011,6 @@ export class WorkflowRunsService
         prepared.turn.question,
         io.emit,
         io.abortSignal,
-        prepared.turn.careful,
         io.onStepEvent,
       );
     });
@@ -1039,24 +1038,11 @@ export class WorkflowRunsService
     }
     const request =
       body && typeof body === 'object'
-        ? (body as { stepId?: unknown; answer?: unknown; images?: unknown })
+        ? (body as { stepId?: unknown; answer?: unknown })
         : {};
     const answer =
       typeof request.answer === 'string' ? request.answer.trim() : '';
-    // Reference images go only with a change to Ryan's visual (workflows
-    // R44); they may stand for the words.
-    const takesImages = Boolean(run.waitingFor.visualId);
-    const sent = Array.isArray(request.images) && request.images.length > 0;
-    if (sent && !takesImages) {
-      throw new BadRequestException(
-        `Step "${run.waitingFor.stepId}" takes no images`,
-      );
-    }
-    const images = revisionImagesOf(request.images, Date.now());
-    if (!images.ok) throw new BadRequestException(images.error);
-    if (!answer && !images.images.length) {
-      throw new BadRequestException('Answer is required');
-    }
+    if (!answer) throw new BadRequestException('Answer is required');
     const stepId = typeof request.stepId === 'string' ? request.stepId : '';
     if (stepId !== run.waitingFor.stepId) {
       throw new BadRequestException(
@@ -1069,11 +1055,53 @@ export class WorkflowRunsService
       await this.expire(id, taken?.value);
       throw new GoneException(RUN_EXPIRED_ERROR);
     }
-    return {
-      held: taken.value,
-      answer,
-      images: images.images.map(({ path, data }) => ({ path, data })),
-    };
+    return { held: taken.value, answer };
+  }
+
+  /**
+   * Check a draft run's resume before any SSE frame (api.md 169, Style B),
+   * in order: 404 `Agent "<id>" not found` and 400 `Select at least one
+   * dataset to preview` (as 129); 404 `Run "<runId>" not found` (unknown,
+   * another agent's, resumed or ended); 410 once its 30 minutes passed;
+   * 400 `Answer is required`; 400 `Step "<stepId>" is not waiting for an
+   * answer`. A draft that passes is taken out, so it resumes once.
+   */
+  async prepareDraftResume(
+    agentId: string,
+    runId: string,
+    body: unknown,
+  ): Promise<PreparedResume> {
+    await this.sessions.draftRunTarget(agentId);
+    const held = this.waitingDrafts.peek(runId);
+    if (held?.prepared.draft?.agentId !== agentId) {
+      if (!held && this.expiredDrafts.get(runId) === agentId) {
+        throw new GoneException(RUN_EXPIRED_ERROR);
+      }
+      throw new NotFoundException(`Run "${runId}" not found`);
+    }
+    if (!this.waitingDrafts.has(runId)) {
+      await this.expireDraft(runId, this.waitingDrafts.remove(runId));
+      throw new GoneException(RUN_EXPIRED_ERROR);
+    }
+    const request =
+      body && typeof body === 'object'
+        ? (body as { stepId?: unknown; answer?: unknown })
+        : {};
+    const answer =
+      typeof request.answer === 'string' ? request.answer.trim() : '';
+    if (!answer) throw new BadRequestException('Answer is required');
+    const stepId = typeof request.stepId === 'string' ? request.stepId : '';
+    if (stepId !== held.suspension?.stepId) {
+      throw new BadRequestException(
+        `Step "${stepId}" is not waiting for an answer`,
+      );
+    }
+    const taken = this.waitingDrafts.take(runId);
+    if (!taken || taken.expired) {
+      await this.expireDraft(runId, taken?.value);
+      throw new GoneException(RUN_EXPIRED_ERROR);
+    }
+    return { held: taken.value, answer };
   }
 
   /**
@@ -1106,20 +1134,14 @@ export class WorkflowRunsService
     emit: (event: RunStreamEvent) => void,
     abortSignal?: AbortSignal,
   ): Promise<WorkflowRun> {
-    const { held, answer, images } = prepared;
+    const { held, answer } = prepared;
     const { base, prepared: run } = held;
-    await this.repository.update(base.id, {
-      status: 'running',
-      waitingFor: undefined,
-    });
-    // The change's reference images go into the run's workspace, where Zoe
-    // reads them (workflows R44).
-    for (const image of images) {
-      await this.sessions.writeRunHostFile(
-        `${RUN_HOST_ID_PREFIX}${base.id}`,
-        image.path,
-        image.data,
-      );
+    // A draft run (169) is never stored.
+    if (!run.draft) {
+      await this.repository.update(base.id, {
+        status: 'running',
+        waitingFor: undefined,
+      });
     }
     const live = liveEmit(emit, abortSignal);
     live({ type: 'run', runId: base.id, workflowId: run.workflow.id });
@@ -1134,9 +1156,6 @@ export class WorkflowRunsService
             emit: io.emit,
             abortSignal: io.abortSignal,
             onStepEvent: io.onStepEvent,
-            ...(images.length
-              ? { images: images.map((image) => image.path) }
-              : {}),
           }),
     );
   }
@@ -1317,8 +1336,7 @@ export class WorkflowRunsService
       return run;
     }
     if (run.status === 'suspended' && run.waitingFor) {
-      const { stepId, title, question, options, review, visualId, expiresAt } =
-        run.waitingFor;
+      const { stepId, title, question, options, expiresAt } = run.waitingFor;
       live({
         type: 'input-required',
         runId: run.id,
@@ -1326,8 +1344,6 @@ export class WorkflowRunsService
         title,
         question,
         options,
-        ...(review ? { review } : {}),
-        ...(visualId ? { visualId } : {}),
         expiresAt,
       });
     }
@@ -1708,30 +1724,6 @@ export class WorkflowRunsService
     );
   }
 
-  /** Create a visual from the run's answer (api.md 130), as a session's (8). */
-  generateVisualization(
-    id: string,
-    sourceMessageAt?: string,
-  ): Promise<RunVisualResult> {
-    return this.visualAction(id, (run) => ({
-      kind: 'create',
-      sourceMessageAt: sourceMessageAt || run.answer?.at,
-    }));
-  }
-
-  /** Tailor a run's visual from an instruction (api.md 131), as 10. */
-  tailorVisualization(
-    id: string,
-    visualizationId: string,
-    instruction: string,
-  ): Promise<RunVisualResult> {
-    return this.visualAction(id, () => ({
-      kind: 'tailor',
-      visualId: visualizationId,
-      instruction,
-    }));
-  }
-
   /** Move a run's visual to an earlier version (api.md 132), as 11. */
   revertVisualization(
     id: string,
@@ -1756,26 +1748,11 @@ export class WorkflowRunsService
     }));
   }
 
-  /** Repair a run's failing visual once (api.md 134), as 13. */
-  repairVisualization(
-    id: string,
-    visualizationId: string,
-    error: string,
-    version: number,
-  ): Promise<RunVisualResult> {
-    return this.visualAction(id, () => ({
-      kind: 'repair',
-      visualId: visualizationId,
-      error,
-      version,
-    }));
-  }
-
   /**
-   * One visual action on a finished agent run (api.md 130-134): the sessions
-   * service does the work on the run-backed host; the new metadata, the
-   * visual's panel item and, for create, tailor and revert, the event card
-   * are stored on the run, so a later read of it shows them.
+   * One visual action on a finished agent run (api.md 132, 133): the
+   * sessions service does the work on the run-backed host; the new
+   * metadata, the visual's panel item and, for a revert, the event card are
+   * stored on the run, so a later read of it shows them.
    */
   private async visualAction(
     id: string,
@@ -1926,7 +1903,7 @@ export class WorkflowRunsService
   }
 
   /**
-   * An input with a stored run's images put back (agents.md 5.17): a stored
+   * An input with a stored run's images put back (api.md 151): a stored
    * run holds the path of its image, not the image, so a follow-up on the
    * same input sends that path, and a queued run prepared again as it
    * starts (`fromRunId` its own id) holds its own paths. Where an `image`
@@ -2006,19 +1983,15 @@ export class WorkflowRunsService
         ? { contractHash: prepared.workflow.contractHash }
         : {}),
       input: prepared.values,
-      // Avery's runs belong to a conversation (workflows R45): a first
-      // message starts one (its own id), a follow-up joins its earlier run's.
-      ...(isOrchestratedWorkflow(prepared.workflow.id)
+      // A conversational binding's runs (Avery's, Elena's) belong to a
+      // conversation (workflows R45): a first message starts one (its own
+      // id), a follow-up joins its earlier run's.
+      ...(isConversationalWorkflow(prepared.workflow.id)
         ? { conversationId: prepared.context?.conversationId ?? id }
         : {}),
       ...(prepared.context
         ? {
-            context: {
-              fromRunId: prepared.context.fromRunId,
-              ...(prepared.context.ask
-                ? { askStep: prepared.context.ask.ask.step }
-                : {}),
-            },
+            context: { fromRunId: prepared.context.fromRunId },
           }
         : {}),
       status,
@@ -2049,16 +2022,18 @@ export class WorkflowRunsService
       raw && typeof raw === 'object'
         ? (raw as { fromRunId?: unknown }).fromRunId
         : undefined;
+    // Asking one agent alone went with Answer a Business Question (api.md
+    // 118): no workflow takes it now.
     const askStep =
       raw && typeof raw === 'object'
         ? (raw as { askStep?: unknown }).askStep
         : undefined;
-    const asks = askStep !== undefined && askStep !== null && askStep !== '';
+    if (askStep !== undefined && askStep !== null && askStep !== '') {
+      throw new BadRequestException(
+        `Workflow "${workflowId}" can't ask one agent`,
+      );
+    }
     if (fromRunId === undefined || fromRunId === null || fromRunId === '') {
-      // Asking one agent is a follow-up: it needs the run it follows.
-      if (asks) {
-        throw new BadRequestException('Asking one agent needs an earlier run');
-      }
       return undefined;
     }
     const earlier =
@@ -2074,7 +2049,7 @@ export class WorkflowRunsService
     // with my answer", api.md 138 410): its question and the clarifying
     // question it asked are the context, so the new run's question (the
     // user's answer) is planned with the original question.
-    if (earlier.question && !earlier.answer && earlier.waitingFor && !asks) {
+    if (earlier.question && !earlier.answer && earlier.waitingFor) {
       return {
         fromRunId: earlier.id,
         question: earlier.question,
@@ -2086,21 +2061,6 @@ export class WorkflowRunsService
         `Run "${earlier.id}" has no answer to continue from`,
       );
     }
-    // Asking one agent (workflows R40): a step that ran in the earlier run
-    // of Answer a Business Question.
-    let ask: AskHost | undefined;
-    if (asks) {
-      const refused = askRefusal(workflowId, askStep, earlier);
-      if (refused) throw new BadRequestException(refused);
-      // Ryan charts the answer of the run that was not itself an ask of him.
-      ask = askHostOf(
-        earlier,
-        askStep as AskableStepId,
-        askStep === 'build-visual'
-          ? await chartedRunOf(earlier, (id) => this.repository.get(id))
-          : earlier,
-      );
-    }
     const queries = explorableQueriesOf(
       earlier.answer.data ?? [],
       earlier.answer.evidence,
@@ -2110,15 +2070,14 @@ export class WorkflowRunsService
       question: earlier.question,
       answer: earlier.answer.content,
       ...(queries.length ? { queries } : {}),
-      ...(ask ? { ask } : {}),
-      ...(isOrchestratedWorkflow(workflowId)
+      ...(isConversationalWorkflow(workflowId)
         ? await this.conversationOf(earlier)
         : {}),
     };
   }
 
   /**
-   * The conversation a message to Avery joins (workflows R45): the earlier
+   * The conversation a message to Avery or Elena joins (workflows R45): the earlier
    * run's, and its turns so far (each run's question and answer, oldest
    * first, the last `CONVERSATION_TURNS`), and its dashboard: the last
    * one an answer of it carries (agents.md 5.22). An archived conversation
@@ -2245,10 +2204,10 @@ export class WorkflowRunsService
       error = stalled;
     }
     const hostId = held.hostId;
-    if (suspension && status === 'success' && hostId && !prepared.draft) {
+    if (suspension && status === 'success' && hostId) {
       return this.suspend(held, hostId, suspension);
     }
-    // A suspension the run does not keep (a stop, a draft) is dropped.
+    // A suspension the run does not keep (a stop) is dropped.
     if (suspension) {
       await this.quietly(`discard the waiting turn of run ${base.id}`, () =>
         suspension.discard(),
@@ -2277,7 +2236,6 @@ export class WorkflowRunsService
     }
     const answer = runAnswerOf(view.messages, prepared.context ? 2 : 0);
     const output = status === 'success' ? tracker.lastOutput() : undefined;
-    const built = builtVisualEvent(ended.steps, view.visualizations ?? []);
     return {
       ...base,
       status,
@@ -2292,7 +2250,6 @@ export class WorkflowRunsService
       ...(view.agentName ? { agentName: view.agentName } : {}),
       panelItems: view.panelItems,
       visualizations: view.visualizations ?? [],
-      ...(built ? { events: [...(base.events ?? []), built] } : {}),
       ...(view.workflowState ? { workflowState: view.workflowState } : {}),
       finishedAt,
     };
@@ -2315,7 +2272,9 @@ export class WorkflowRunsService
     // fails the run, and a failed run must not stay among the waiting ones.
     const view = await this.sessions.runHostView(hostId);
     const since = new Date();
-    const expiresAt = this.waiting.add(base.id, held);
+    const expiresAt = prepared.draft
+      ? this.holdDraft(base.id, held)
+      : this.waiting.add(base.id, held);
     const step = prepared.workflow.steps.find(
       (candidate) => candidate.id === suspension.stepId,
     );
@@ -2328,8 +2287,6 @@ export class WorkflowRunsService
         title: step?.title ?? suspension.stepId,
         question: suspension.question,
         options: suspension.options,
-        ...(suspension.review ? { review: suspension.review } : {}),
-        ...(suspension.visualId ? { visualId: suspension.visualId } : {}),
         since: since.toISOString(),
         expiresAt: new Date(expiresAt).toISOString(),
       },
@@ -2338,13 +2295,59 @@ export class WorkflowRunsService
       ...(view.agentKey ? { agentKey: view.agentKey } : {}),
       ...(view.agentId ? { agentId: view.agentId } : {}),
       ...(view.agentName ? { agentName: view.agentName } : {}),
-      // Ryan's visual is shown while the run waits on its approval gate
-      // (workflows R44): the run carries the host's visuals.
-      ...(suspension.visualId
-        ? { visualizations: view.visualizations ?? [] }
-        : {}),
       ...(view.workflowState ? { workflowState: view.workflowState } : {}),
     };
+  }
+
+  /**
+   * Hold a waiting draft run (api.md 129): when more than `DRAFT_RUNS_HELD`
+   * wait, the oldest expires. Answers when this one expires (epoch ms).
+   */
+  private holdDraft(id: string, held: HeldRun): number {
+    const expiresAt = this.waitingDrafts.add(id, held);
+    const ids = this.waitingDrafts.ids();
+    for (const oldest of ids.slice(
+      0,
+      Math.max(0, ids.length - DRAFT_RUNS_HELD),
+    )) {
+      const evicted = this.waitingDrafts.remove(oldest);
+      void this.expireDraft(oldest, evicted);
+    }
+    return expiresAt;
+  }
+
+  /**
+   * A waiting draft run that can no longer be resumed (api.md 169: its 30
+   * minutes passed, or newer drafts pushed it out): nothing of it is kept.
+   * Its turn is dropped (the engine's snapshot deleted), its host leaves
+   * memory with its workspace and memory threads, and a later resume
+   * answers 410. Never throws.
+   */
+  private async expireDraft(id: string, held?: HeldRun): Promise<void> {
+    const agentId = held?.prepared.draft?.agentId;
+    if (agentId) {
+      this.expiredDrafts.delete(id);
+      this.expiredDrafts.set(id, agentId);
+      while (this.expiredDrafts.size > DRAFT_RUNS_HELD) {
+        this.expiredDrafts.delete(
+          this.expiredDrafts.keys().next().value as string,
+        );
+      }
+    }
+    this.drafts.drop(id);
+    const suspension = held?.suspension;
+    if (suspension) {
+      await this.quietly(`discard the waiting turn of draft run ${id}`, () =>
+        suspension.discard(),
+      );
+    }
+    const hostId = held?.hostId;
+    if (hostId) {
+      await this.quietly(`end the host of draft run ${id}`, async () => {
+        await this.sessions.finishRunHost(hostId);
+        await this.sessions.deleteRunHostResources(hostId);
+      });
+    }
   }
 
   /**

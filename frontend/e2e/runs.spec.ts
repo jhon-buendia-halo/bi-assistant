@@ -10,7 +10,7 @@ import {
 } from './helpers/app-actions';
 import { apiJson } from './helpers/api';
 import { seedPastChat } from './helpers/past-chats';
-import { V2_WORKFLOW_ID, V2_WORKFLOW_NAME } from './helpers/runs-api';
+import { ASK_STEP_ID, ASK_WORKFLOW_ID, ASK_WORKFLOW_NAME } from './helpers/runs-api';
 import { worldCupKey } from './helpers/world-cup-db';
 import {
   createUserAgent,
@@ -23,7 +23,6 @@ import {
   StubReply,
   StubRequest,
   startLlmStub,
-  systemTexts,
 } from './helpers/llm-stub';
 import { scenarioStep } from './support/demo-captions';
 import { composer, pickedDataset } from './helpers/run-ui';
@@ -242,7 +241,7 @@ test("a deleted agent's chat names its workflow as deleted", async ({
   await openSessions(page);
   const chip = sessionRow(page, HISTORIAN).getByTestId('row-session-workflow');
   await expect(chip).toHaveText(deleted);
-  await expect(chip).toHaveAttribute('title', `User journey: ${deleted}`);
+  await expect(chip).toHaveAttribute('title', `Workflow: ${deleted}`);
 
   await sessionRow(page, HISTORIAN)
     .getByRole('button', { name: new RegExp(`^${HISTORIAN}`) })
@@ -253,11 +252,12 @@ test("a deleted agent's chat names its workflow as deleted", async ({
   await expect(headerWorkflow(page)).toHaveText(deleted);
 });
 
-test('a chat saved before workflows names the workflow of its agent', async ({
+test('a chat of a removed built-in agent reads as an Assistant chat', async ({
   appDataDir,
   page,
 }) => {
-  // Saved with an agent binding and no `workflowId` (past-chats R65).
+  // Bound to the Data Readiness Agent, removed on 2026-11-26, and saved
+  // before workflows: no `workflowId`, so it is derived (past-chats R57, R65).
   const id = seedPastChat(appDataDir, {
     name: 'Saved readiness chat',
     datasets: [WORLD_CUP_DATASET],
@@ -269,16 +269,16 @@ test('a chat saved before workflows names the workflow of its agent', async ({
   await openSessions(page);
   const row = sessionRow(page, 'Saved readiness chat');
   await expect(row.getByTestId('row-session-workflow')).toHaveText(
-    'Data Readiness Agent',
+    'Assistant',
   );
   await row.getByRole('button', { name: /^Saved readiness chat/ }).click();
   await expect(page.locator('header').getByTestId('session-id')).toHaveText(
     `ID ${id.slice(0, 8)}`,
   );
   await expect(
-    page.locator('header').getByText('User journey', { exact: true }),
+    page.locator('header').getByText('Workflow', { exact: true }),
   ).toBeVisible();
-  await expect(headerWorkflow(page)).toHaveText('Data Readiness Agent');
+  await expect(headerWorkflow(page)).toHaveText('Assistant');
 });
 
 // ------------------------------------------------------------------ Runs
@@ -294,7 +294,6 @@ const OLD_ANSWER = 'The group stage holds most of the matches.';
 const OLD_CHAT = 'Stage counts chat';
 const OLD_SQL = `SELECT stage, COUNT(*) AS matches FROM ${worldCupKey('matches')} GROUP BY stage`;
 const VISUAL_TITLE = 'Matches by stage';
-const SKILL_TAG = '<interactive-visuals-skill>';
 const SPEC_REPLY = {
   title: VISUAL_TITLE,
   description: 'The group stage is played far more often than any knockout round.',
@@ -314,9 +313,6 @@ test.describe('Runs and Past chats', () => {
   let stub: LlmStub;
 
   function reply(request: StubRequest): StubReply {
-    if (systemTexts(request).some((text) => text.includes(SKILL_TAG))) {
-      return { text: JSON.stringify(SPEC_REPLY) };
-    }
     const lastUser = [...request.messages].reverse().find((m) => m.role === 'user');
     const text = typeof lastUser?.content === 'string' ? lastUser.content : '';
     const old = text.includes(OLD_QUESTION);
@@ -346,17 +342,16 @@ test.describe('Runs and Past chats', () => {
   const composerBox = (page: Page) =>
     page.getByPlaceholder('Ask a follow-up question…');
 
-  /** A stored run of Insights Analyst, made through the API. */
+  /** A stored run of Answer a Business Question (Avery + Michael), made through the API. */
   async function seedRun(page: Page): Promise<string> {
     const run = await apiJson<{ id: string }>(
       page,
       'POST',
-      `/workflows/${V2_WORKFLOW_ID}/runs`,
+      `/workflows/${ASK_WORKFLOW_ID}/runs`,
       {
         input: {
           question: QUESTION,
           datasets: [WORLD_CUP_DATASET],
-          approveSteps: false,
         },
       },
     );
@@ -414,7 +409,7 @@ test.describe('Runs and Past chats', () => {
         await expect(page.getByTestId('runs-tab-runs')).toHaveAttribute('aria-selected', 'true');
         const row = page.getByTestId(`run-${runId}`);
         await expect(row.getByTestId('row-run-title')).toHaveText(QUESTION);
-        await expect(row.getByTestId('row-run-workflow')).toHaveText(V2_WORKFLOW_NAME);
+        await expect(row.getByTestId('row-run-workflow')).toHaveText(ASK_WORKFLOW_NAME);
         await expect(row.getByTestId('row-run-status')).toHaveText('Done');
       });
       await scenarioStep(page, 'When I open it', async () => {
@@ -422,15 +417,15 @@ test.describe('Runs and Past chats', () => {
       });
       await scenarioStep(
         page,
-        `Then "${V2_WORKFLOW_NAME}" opens drawn with that run: its question, its answer and each node's status`,
+        `Then "${ASK_WORKFLOW_NAME}" opens drawn with that run: its question, its answer and each node's status`,
         async () => {
-          await expect(page.getByTestId('workflow-detail-name')).toHaveText(V2_WORKFLOW_NAME);
+          await expect(page.getByTestId('workflow-detail-name')).toHaveText(ASK_WORKFLOW_NAME);
           await expect(page.getByTestId('run-detail-input')).toHaveCount(0);
           await expect(page.getByTestId('workflow-run-question')).toHaveText(QUESTION);
           await expect(page.getByTestId('run-answer')).toContainText(ANSWER);
           await expect(page.getByTestId('workflow-run-status')).toHaveText('Run succeeded');
           await expect(
-            page.getByTestId('workflow-node-receive-question').getByTestId('workflow-node-status'),
+            page.getByTestId(`workflow-node-${ASK_STEP_ID}`).getByTestId('workflow-node-status'),
           ).toHaveText('Done');
           await expect(
             page.getByTestId('workflow-state-run-id').getByTestId('execution-id'),

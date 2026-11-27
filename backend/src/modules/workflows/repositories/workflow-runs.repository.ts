@@ -34,9 +34,37 @@ export class WorkflowRunsRepository {
     });
   }
 
+  /**
+   * One workflow's runs, the archived ones only or the not archived ones
+   * only (api.md 168), oldest `startedAt` first.
+   */
+  async listByWorkflow(
+    workflowId: string,
+    archived: boolean,
+  ): Promise<WorkflowRunDoc[]> {
+    const runs = await this.store.find(
+      { workflowId },
+      { sort: { startedAt: 1 } },
+    );
+    return runs.filter((run) => Boolean(run.archivedAt) === archived);
+  }
+
   /** The runs of one conversation with Avery, oldest first (workflows R45). */
   listConversation(conversationId: string): Promise<WorkflowRunDoc[]> {
     return this.store.find({ conversationId }, { sort: { startedAt: 1 } });
+  }
+
+  /**
+   * Every run of these workflows, whatever its status (M18: the runs of the
+   * removed ones).
+   */
+  async listByWorkflowIds(
+    workflowIds: readonly string[],
+  ): Promise<WorkflowRunDoc[]> {
+    const lists = await Promise.all(
+      workflowIds.map((workflowId) => this.store.find({ workflowId })),
+    );
+    return lists.flat();
   }
 
   /** The runs still `running`: at start-up, the ones the app stopped in. */

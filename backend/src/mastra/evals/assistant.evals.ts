@@ -1,10 +1,8 @@
 import { checks } from '@mastra/evals/checks';
 import { runEvals } from '@mastra/core/evals';
 import { RequestContext } from '@mastra/core/request-context';
-import { randomUUID } from 'node:crypto';
 import type { MastraScorer } from '@mastra/core/evals';
 import type { Agent } from '@mastra/core/agent';
-import { assistantAgent } from '../agents/assistant.agent';
 import { resolveAgentModelConfig } from '../model-resolver';
 import { modelIdOf, providerOptionsFor } from '../model-compat';
 import { USAGE_SINK_CONTEXT_KEY } from '../usage-sink';
@@ -17,31 +15,20 @@ import { ASSISTANT_MAX_STEPS } from '../agent-constants';
 import { EVAL_RUN_CONTEXT_KEY } from './eval-trace-marker';
 import { inEvalRun } from './eval-run-scope';
 import { DATASETS_CONTEXT_KEY } from '../tools/dataset.tools';
-import {
-  SESSION_ID_CONTEXT_KEY,
-  TURN_QUESTION_CONTEXT_KEY,
-  TURN_RECORDS_CONTEXT_KEY,
-} from '../tools/visual.tools';
+import { TURN_QUESTION_CONTEXT_KEY } from '../tools/turn-context';
 import { getDatasetToolServices } from '../tool-services';
 import type { DatasetSnapshot } from '../tool-services';
-import { entityOrientationLines, knowledgeContext } from '../context-blocks';
+import { knowledgeContext } from '../context-blocks';
 import {
   AGENT_TOOLS_CONTEXT_KEY,
   isFullSelection,
   type OptionalAgentTool,
-  toolSelectionFrom,
 } from '../agent-tools';
 import { caseReferenceRunner, runResultSetCheck } from './result-set-check';
-import {
-  usesConsumptionSchema,
-  withLandingCopy,
-} from './schema-notes-eval-checks';
 import type { ResultSetCheckOptions } from './result-set-check';
 import { workflowStepChecks } from './workflow-step-checks';
 import type { CaseExpectations } from './workflow-step-checks';
-import { loadEvalSets } from './eval-set-files';
 import type { EvalCategory, EvalCriterion, EvalSplit } from './eval-set-files';
-import { toAssistantEvalSets } from './eval-check-scorers';
 import {
   JUDGE_OFF,
   JUDGE_OFF_REASON,
@@ -74,17 +61,19 @@ import {
   toolDataRecord,
 } from '../../modules/sessions/turn-data';
 import type { ToolDataRecord } from '../../modules/sessions/entities/session.entity';
-import type { SessionsService } from '../../modules/sessions/sessions.service';
 import {
   EVAL_CASE_CONTEXT_KEY,
-  EVAL_VISUAL_BUILDER_KEY,
   evalDetailsOf,
   type EvalRunDetails,
-  type EvalVisualBuilder,
 } from './eval-details';
 
 /**
- * Eval suite for the Questions to Insights assistant.
+ * The eval runner every agent's sets run on (agents.md 8.1): the case, set
+ * and target shapes, and the run of one case (`runAssistantEvalCase`) or of
+ * a selection (`runAssistantEvals`). The sets live with their agent
+ * (`*.evals.ts`, registered in `eval-sets.ts`); the file keeps its name from
+ * when it also held the assistant's sets, which run on Elena now
+ * (`insights-lead-data.evals.ts`).
  *
  * The questions are data: one JSON file per question bank under `./sets/`,
  * loaded and checked by `./eval-set-files.ts` (ADR-0015). They are grouped into
@@ -118,8 +107,9 @@ export interface AssistantEvalCase {
    * Trusted SQL against the eval datasource whose live result set is the
    * reference answer. When present, `runAssistantEvalCase` compares it
    * (via `runResultSetCheck`) against the agent's successful
-   * `run_readonly_sql` results and adds that as the case's primary
-   * correctness signal, on top of the text/tool `scorers` above.
+   * `run_readonly_sql` results (the records it captured, else the run's
+   * `details.records`) and adds that as the case's primary correctness
+   * signal, on top of the text/tool checks.
    */
   expectedSql?: string;
   resultSetOptions?: ResultSetCheckOptions;
@@ -173,23 +163,12 @@ export interface AssistantEvalCase {
    */
   memoryChecks?: MemoryCheckSpec[];
   /**
-   * Reshapes the dataset snapshots the orientation block is built from (not
-   * the ones the tools see), for cases that stage what the model is told.
-   */
-  orientationSnapshots?: (snapshots: DatasetSnapshot[]) => DatasetSnapshot[];
-  /**
    * The frozen input of a case whose target calls one model function
    * (`isolatedCallTarget`, agents.md 8.1): exactly what the call receives,
    * typed by the target's input type. The target reads it from the case,
    * not from `question` (which is then only the case's label).
    */
   input?: unknown;
-  /**
-   * `insights-analyst` workflow target (agents.md 8.1): the SQL of a query
-   * the target adds to Analyse's attempt 1 as failed by a statement timeout,
-   * so Validate fails the attempt and the case always runs a retry.
-   */
-  forceRetryWith?: string;
 }
 
 /** One tool call as the agent made it, with its parsed input and output. */
@@ -211,8 +190,7 @@ export interface EvalCustomCheckInput {
   vars: Record<string, string>;
   /**
    * Structured facts of the run (agents.md 8.1, "Run details"): an
-   * isolated call's whole `output`, a workflow's step outputs (`steps`),
-   * the readiness report and Rows behind findings' sources. The runner
+   * isolated call's whole `output` and a workflow's step outputs (`steps`). The runner
    * always sets it (`{}` when the target sets none); optional only so a
    * spec can call a check without it.
    */
@@ -265,230 +243,16 @@ export interface AssistantEvalSet {
    * lives in exactly one place for both the loader and the suite.
    */
   fixtureId: string;
-  /**
-   * The registry key of the agent the set runs on (agents.md 8.1); absent
-   * means the `assistant`.
-   */
-  agentKey?: string;
+  /** The registry key of the agent the set runs on (agents.md 8.1). */
+  agentKey: string;
   /**
    * The eval target its cases run on, when its agent has more than one
-   * (`eval-sets.ts` `EVAL_TARGET_FACTORIES`): `data-readiness:assessment-workflow`. Absent means the agent's own
+   * (`eval-sets.ts` `EVAL_TARGET_FACTORIES`). Absent means the agent's own
    * target (its `agentKey`).
    */
   target?: string;
   cases: AssistantEvalCase[];
 }
-
-/**
- * The World Cup data as an Excel workbook and a CSV file (`file` datasource,
- * M1-31): `world_cup.xlsx` (sheets Matches, Teams, Goals) and `players.csv`,
- * built from the same seed. DuckDB reads `file.world_cup.<sheet>` and
- * `file.players.players`. The questions are the World Cup ones the sheets can
- * answer; the goals question is also a trap for the `Total` row under Goals,
- * which the import excludes (24, not 48), and the last one reads the CSV.
- */
-const WORLD_CUP_EXCEL_EVAL_CASES: AssistantEvalCase[] = [
-  {
-    id: 'excel-champion-2022',
-    question: 'Who won the 2022 World Cup?',
-    intent:
-      'Single-hop lookup in the Matches sheet: the winner of the 2022 final.',
-    scorers: [
-      checks.includes('Argentina'),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT winner FROM file.world_cup.matches ' +
-      "WHERE tournament_year = 2022 AND stage = 'final'",
-  },
-  {
-    id: 'excel-final-score-2018',
-    question: 'What was the score of the 2018 World Cup final?',
-    intent:
-      'Filter the Matches sheet by stage and year, read both goal columns.',
-    scorers: [
-      checks.matches(/4\s*[-–:]\s*2/),
-      checks.includes('France'),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT home_team, away_team, home_goals, away_goals ' +
-      'FROM file.world_cup.matches ' +
-      "WHERE tournament_year = 2018 AND stage = 'final'",
-  },
-  {
-    id: 'excel-top-scorer-2022',
-    question: 'Who scored the most goals in the 2022 World Cup, and how many?',
-    intent:
-      'Aggregate the Goals sheet by scorer, excluding own goals; the sheet has a Total row the import must have dropped.',
-    scorers: [
-      checks.includes('Messi'),
-      checks.matches(/\b4\b/),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT scorer, COUNT(*) AS goals FROM file.world_cup.goals ' +
-      "WHERE tournament_year = 2022 AND goal_type <> 'own_goal' " +
-      'GROUP BY scorer ORDER BY goals DESC, scorer LIMIT 1',
-  },
-  {
-    id: 'excel-goals-2022',
-    question: 'How many goals were scored in the 2022 World Cup?',
-    intent:
-      'Count rows of the Goals sheet for one year; a Total row left in the table would double the figure.',
-    scorers: [
-      checks.matches(/\b24\b/),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT COUNT(*) AS goals FROM file.world_cup.goals ' +
-      'WHERE tournament_year = 2022',
-  },
-  {
-    id: 'excel-shootouts',
-    question:
-      'Which knockout matches went to a penalty shootout, and who advanced?',
-    intent:
-      'Shootouts are non-null penalty columns of the Matches sheet, not a flag.',
-    scorers: [
-      checks.includes('Croatia'),
-      checks.matches(/Argentina/i),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT tournament_year, home_team, away_team, winner ' +
-      'FROM file.world_cup.matches WHERE home_penalties IS NOT NULL ' +
-      'ORDER BY tournament_year, match_number',
-  },
-  {
-    id: 'excel-biggest-venue',
-    // Two matches share the best attendance at one stadium.
-    resultSetOptions: { distinctRows: true },
-    question:
-      'Which stadium hosted the best-attended match, and what was the attendance?',
-    intent:
-      'Order the Matches sheet by a nullable measure; the title row above its header must not shift the columns.',
-    scorers: [
-      checks.includes('Lusail'),
-      checks.matches(/88[,.]?966/),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      'SELECT DISTINCT stadium, attendance FROM file.world_cup.matches ' +
-      'WHERE attendance = (SELECT MAX(attendance) FROM file.world_cup.matches)',
-  },
-  {
-    id: 'excel-goalkeepers',
-    question: 'How many goalkeepers are in the players list?',
-    intent: 'A question only the CSV file can answer (`file.players.players`).',
-    scorers: [
-      checks.matches(/\b13\b/),
-      checks.calledTool('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-    expectedSql:
-      "SELECT COUNT(*) AS goalkeepers FROM file.players.players WHERE position = 'GK'",
-  },
-  {
-    id: 'excel-schema-discovery',
-    question: 'What data do I have available to analyse?',
-    intent:
-      'Pure discovery: the answer names the sheets and the CSV rather than running SQL.',
-    scorers: [
-      checks.includes('matches'),
-      checks.matches(/players/i),
-      checks.didNotCall('run_readonly_sql'),
-      checks.noToolErrors(),
-    ],
-  },
-];
-
-/**
- * The `world-cup-excel` set (M1-31) stays in code for now: its reference
- * SQL runs in DuckDB over `file.<schema>.<table>`, a dialect the set files
- * do not have yet. It follows the sets of the files.
- */
-const WORLD_CUP_EXCEL_EVAL_SET: AssistantEvalSet = {
-  id: 'world-cup-excel',
-  name: 'World Cup Excel',
-  description:
-    'The World Cup questions the sample files can answer, against the ' +
-    'bundled World Cup Excel sample: the workbook world_cup.xlsx (sheets ' +
-    'Matches, Teams, Goals) and players.csv. Load it from Settings → Testing ' +
-    'Data and select its Excel / CSV datasource with the saved dataset; ' +
-    'reference SQL runs in DuckDB over file.world_cup.* and file.players.players.',
-  fixtureId: 'world-cup-excel',
-  cases: WORLD_CUP_EXCEL_EVAL_CASES,
-};
-/**
- * Epic BA-318 acceptance: the same World Cup tables are offered in a Landing
- * schema that does not exist in the database and in the real Consumption
- * schema, with the owner's schema notes. Passes only when the assistant reads
- * the Consumption schema.
- */
-const SCHEMA_NOTES_EVAL_CASES: AssistantEvalCase[] = [
-  {
-    id: 'schema-notes-consumption',
-    question: 'How many goals were scored in the 2022 World Cup?',
-    intent:
-      'Schema notes (BA-318): the data is listed in a Landing and a Consumption schema; the notes must steer the assistant to Consumption.',
-    orientationSnapshots: withLandingCopy,
-    scorers: [checks.calledTool('run_readonly_sql'), checks.matches(/\b24\b/)],
-    customChecks: [usesConsumptionSchema],
-    expectedSql:
-      'SELECT SUM(match.home_goals + match.away_goals) AS goals ' +
-      'FROM world_cup.matches match ' +
-      'JOIN world_cup.tournaments tournament ON tournament.id = match.tournament_id ' +
-      'WHERE tournament.tournament_year = 2022',
-  },
-];
-
-/**
- * The `schema-notes` set (BA-318) is defined in code, like the RFP Builder's
- * `rfp` set: its case reshapes the orientation block and carries a custom
- * check, which a question bank file cannot express. It follows the sets of
- * the files.
- */
-const SCHEMA_NOTES_EVAL_SET: AssistantEvalSet = {
-  id: 'schema-notes',
-  name: 'Schema notes',
-  description:
-    'One question against the bundled World Cup sample, whose data the ' +
-    'prompt lists in a Landing and a Consumption schema with schema notes; ' +
-    'the assistant must use the Consumption schema (BA-318).',
-  fixtureId: 'world-cup',
-  cases: SCHEMA_NOTES_EVAL_CASES,
-};
-
-/**
- * Every question set the assistant suite offers: the sets of the files, in
- * the order of `EVAL_SET_FILES` (World Cup, then its REST API and Databricks
- * variants, Formula 1, the REST- and Databricks-only sets and the synthetic
- * domains), then `schema-notes`, defined in code above. The files' questions
- * are data under `./sets/` (ADR-0015), read and checked by `loadEvalSets`
- * when this module loads, so a set file the loader refuses stops the backend
- * instead of running a broken case. Adding a question is an edit to a set
- * file, not to this module or the questions tab.
- */
-export const ASSISTANT_EVAL_SETS: AssistantEvalSet[] = [
-  ...toAssistantEvalSets(loadEvalSets()),
-  WORLD_CUP_EXCEL_EVAL_SET,
-  SCHEMA_NOTES_EVAL_SET,
-];
-
-/**
- * Every case across every set, flattened. Case ids are unique suite-wide, so
- * the runner and `selectEvalCases` keep working on ids alone and never need
- * to know which set a case came from.
- */
-export const ASSISTANT_EVAL_CASES: AssistantEvalCase[] =
-  ASSISTANT_EVAL_SETS.flatMap((set) => set.cases);
 
 /** What the orientation builder of an eval target gets for one case. */
 export interface EvalOrientationInput {
@@ -501,17 +265,16 @@ export interface EvalOrientationInput {
 
 /**
  * The agent a set's cases run on and what each case sends it (agents.md
- * 8.1, `agentKey`): the assistant by default, the Data Readiness Agent for
- * the `data-readiness` set (`data-readiness.evals.ts`).
+ * 8.1, `agentKey`).
  */
 export interface EvalTarget {
   /** Registry key of the agent. */
   agentKey: string;
   agent: Agent;
   /**
-   * What a case runs, when not the agent alone: Insights Analyst's
-   * cases run its whole `answer-business-question` workflow (agents.md 8.1). A run of it
-   * never gets the tool-only synthesis: its answer is its Write answer's.
+   * What a case runs, when not the agent alone: Insights Analyst's cases
+   * run him as Avery's answer_from_data does (agents.md 8.1, 5.23). A run of
+   * it never gets the tool-only synthesis: its answer is his reply.
    */
   runTarget?: Agent;
   /** The sets that run on this agent. */
@@ -546,41 +309,12 @@ export interface EvalTarget {
   /** Clean-up once a run's cases are done (or it failed). Never throws. */
   finish?(datasets: string[]): Promise<void>;
   /**
-   * The registry key of the agent the run's throwaway session is bound to,
-   * so session-scoped tools resolve as in a real chat with this agent
-   * (`update_workflow` reads the bound agent's `## Workflow`); none for the
-   * assistant.
-   */
-  sessionAgentKey?: string;
-  /**
    * How much of each tool input and output the LLM judge reads; the
    * report's 2,000 characters when unset. An agent whose tools answer
-   * whole reports (Data Readiness) has its judge read more of them.
+   * long results has its judge read more of them.
    */
   judgeTraceChars?: number;
-  /**
-   * What the LLM judge reads of a successful tool output, when the model
-   * is handed a projection of it (`toModelOutput`): the Data Readiness
-   * Agent's report tools hand the model only the summary. Unset, the judge
-   * reads the output as the tool returned it.
-   */
-  judgeOutput?: (output: unknown) => unknown;
 }
-
-/** The assistant's sets, run as they always have been. */
-export const ASSISTANT_EVAL_TARGET: EvalTarget = {
-  agentKey: 'assistant',
-  agent: assistantAgent,
-  sets: ASSISTANT_EVAL_SETS,
-  // Block 1's dataset half, in the variant the case's tool selection gives.
-  orientation: ({ datasets, snapshots, requestContext }) =>
-    entityOrientationLines(
-      datasets,
-      snapshots,
-      toolSelectionFrom(requestContext),
-    ).join('\n'),
-  sendsKnowledge: true,
-};
 
 /** One tool the agent called while answering, in call order. */
 export interface EvalToolCall {
@@ -855,13 +589,10 @@ function templateText(value: unknown): string {
  * "run everything", or an empty selection would start a full (paid) run.
  */
 export function selectEvalCases(
-  caseIds?: string[],
-  sets: AssistantEvalSet[] = ASSISTANT_EVAL_SETS,
+  caseIds: string[] | undefined,
+  sets: AssistantEvalSet[],
 ): AssistantEvalCase[] {
-  const all =
-    sets === ASSISTANT_EVAL_SETS
-      ? ASSISTANT_EVAL_CASES
-      : sets.flatMap((set) => set.cases);
+  const all = sets.flatMap((set) => set.cases);
   if (!caseIds) return all;
   const wanted = new Set(caseIds);
   return all.filter((evalCase) => wanted.has(evalCase.id));
@@ -869,8 +600,8 @@ export function selectEvalCases(
 
 /** The sets the selection touches — every set when nothing is named. */
 export function selectEvalSets(
-  caseIds?: string[],
-  sets: AssistantEvalSet[] = ASSISTANT_EVAL_SETS,
+  caseIds: string[] | undefined,
+  sets: AssistantEvalSet[],
 ): AssistantEvalSet[] {
   if (!caseIds) return sets;
   const wanted = new Set(caseIds);
@@ -886,8 +617,8 @@ export function selectEvalSets(
  * the registry does not know.
  */
 export function fixtureForCases(
-  caseIds?: string[],
-  from: AssistantEvalSet[] = ASSISTANT_EVAL_SETS,
+  caseIds: string[] | undefined,
+  from: AssistantEvalSet[],
 ): SampleFixture {
   const sets = selectEvalSets(caseIds, from);
   if (sets.length === 0) {
@@ -907,18 +638,14 @@ export function fixtureForCases(
 }
 
 /**
- * requestContext scoping the agent to the eval datasets, as a session would —
- * plus, when a throwaway eval session exists, the same `session-id` and a
- * live turn-records array `create_visual`/`update_visual` read via
- * `TURN_RECORDS_CONTEXT_KEY` in a real chat turn (see
- * `TurnEngine.streamTurn`), and the attempt's usage sink, which the
- * SQL fixer, the visual designer and the tool-only synthesis report their
- * model calls to (agents.md 8.3). The sink is not part of any prompt.
+ * requestContext scoping the agent to the eval datasets, as a session would,
+ * with the question as the turn's (`turn-question`, which monitoring reads),
+ * the case's tool selection and the attempt's usage sink, which the SQL
+ * fixer and the tool-only synthesis report their model calls to (agents.md
+ * 8.3). The sink is not part of any prompt.
  */
 function evalRequestContext(
   datasets: string[],
-  sessionId: string | undefined,
-  turnRecords: ToolDataRecord[],
   question: string,
   agentTools: readonly OptionalAgentTool[] | undefined,
   usageSink: UsageSink,
@@ -928,9 +655,7 @@ function evalRequestContext(
   const requestContext = new RequestContext();
   if (evalRunId) requestContext.set(EVAL_RUN_CONTEXT_KEY, evalRunId);
   requestContext.set(DATASETS_CONTEXT_KEY, datasets);
-  if (sessionId) requestContext.set(SESSION_ID_CONTEXT_KEY, sessionId);
   requestContext.set(TURN_QUESTION_CONTEXT_KEY, question);
-  requestContext.set(TURN_RECORDS_CONTEXT_KEY, turnRecords);
   // The case's tool selection, as a session bound to a user agent carries
   // it (agents.md 4.2); none when the case keeps every tool.
   if (agentTools && !isFullSelection(agentTools)) {
@@ -941,11 +666,9 @@ function evalRequestContext(
 }
 
 /**
- * Mirrors `toolRecords()` (the turn engine)
- * but incrementally, per step, via `targetOptions.onStepFinish` — so a
- * `create_visual`/`update_visual` call later in the *same* run sees the SQL
- * earlier steps already captured, the same way production threads a live
- * records array through requestContext during `streamTurn`.
+ * Mirrors `toolRecords()` (the turn engine) but incrementally, per step, via
+ * `targetOptions.onStepFinish`: the records of an agent's own run, which the
+ * result-set check and the tool-only synthesis read.
  */
 export function captureStepRecords(
   step: unknown,
@@ -964,68 +687,6 @@ export function captureStepRecords(
     );
     if (record) turnRecords.push(record);
   }
-}
-
-/** A throwaway run host created purely to give `create_visual`/`update_visual`
- * somewhere to write during an eval run (agents.md 8.3). */
-export interface EvalHost {
-  id: string;
-}
-
-/**
- * `create_visual` looks up the host's latest completed answer before it
- * will do anything — a throwaway host with no history has none, so seed one
- * generic placeholder once (the host's `context`). The chart's actual data
- * comes from the run's own captured records (merged over this placeholder via
- * `TURN_RECORDS_CONTEXT_KEY`), not from this message's (empty) data.
- */
-const EVAL_HOST_PLACEHOLDER = {
-  question: 'Eval suite placeholder question',
-  answer: 'This is a throwaway host created for the assistant eval suite.',
-};
-
-/**
- * A real, disposable run host (the temporary host a workflow run's agent
- * turn runs on, agents.md 5.14) so `create_visual`/`update_visual` — which
- * read `session-id` from requestContext and look up host state — behave the
- * same way they do in a real turn. The one runner of the eval suite,
- * `EvalRunsService`, serves both the app and the CLI (`run-assistant-evals.ts`
- * boots the full Nest app); a run that cannot create one still runs, and
- * `create_visual` then reports "No session in context", scored like any
- * other tool error.
- */
-export async function createEvalHost(
-  sessions: SessionsService,
-  datasets: string[],
-  /** Bind the host to this built-in agent (`EvalTarget.sessionAgentKey`). */
-  agentKey?: string,
-): Promise<EvalHost> {
-  // An agent that declares its own datasets (Data Readiness)
-  // takes them; the assistant runs over the run's.
-  // An agent host: the agent's turn on the agent-turn engine, with no
-  // catalogue workflow behind it (agents are a library since 1.23.35).
-  const host = await sessions.createRunHost({
-    runId: `eval-${randomUUID()}`,
-    agentKey: agentKey ?? 'assistant',
-    name: `${agentKey ?? 'assistant'} eval`,
-    ...(agentKey ? {} : { datasets }),
-    context: EVAL_HOST_PLACEHOLDER,
-  });
-  // An agent that binds every qualifying dataset (Data Readiness) is narrowed
-  // to the run's datasets, matching the orientation the case is given.
-  if (agentKey && datasets.length > 0) {
-    sessions.narrowRunHost(host.id, datasets);
-  }
-  return { id: host.id };
-}
-
-/** Best-effort cleanup — a throwaway host must never outlive its run. */
-export async function cleanupEvalHost(
-  sessions: SessionsService | undefined,
-  host: EvalHost | undefined,
-): Promise<void> {
-  if (!sessions || !host) return;
-  await sessions.deleteRunHostResources(host.id).catch(() => undefined);
 }
 
 /** Parse a model's JSON reply, tolerating a markdown fence around it —
@@ -1262,11 +923,6 @@ export interface EvalAttemptOptions {
    */
   memory?: EvalAttemptMemory;
   /**
-   * Ryan on the run's throwaway host (agents-evals R257), for a
-   * whole-workflow target's Build visual. Absent: Build visual is off.
-   */
-  visualBuilder?: EvalVisualBuilder;
-  /**
    * The eval run's job id: the trace marker (ADR-0054). The whole attempt
    * runs in the run's scope (`inEvalRun`), so every span any model call of
    * it starts is marked, whatever request context the target's own code
@@ -1310,31 +966,22 @@ function anyAnswer() {
 export function runAssistantEvalCase(
   evalCase: AssistantEvalCase,
   datasets: string[],
-  sessionId?: string,
+  /** The agent the case runs on (agents.md 8.1). */
+  target: EvalTarget,
   /**
    * The curated-knowledge system block (`OntologyService.definitionBlock`)
-   * for these datasets — same block a real chat turn gets from
-   * `TurnOptions.agentContext`. `EvalRunsService`, which runs the suite
-   * for the app and the CLI, populates this from `OntologyService`; omitted
-   * (or empty) when no caller wires one in.
+   * for these datasets, sent when the target `sendsKnowledge`.
+   * `EvalRunsService`, which runs the suite for the app and the CLI,
+   * populates this from `OntologyService`; omitted (or empty) when no
+   * caller wires one in.
    */
   knowledgeBlock?: string,
-  /** The agent the case runs on; the assistant when omitted (agents.md 8.1). */
-  target: EvalTarget = ASSISTANT_EVAL_TARGET,
   /** The run's judge option (R144); off unless the caller says otherwise. */
   judge: Readonly<EvalJudgeSetting> = JUDGE_OFF,
   options: EvalAttemptOptions = {},
 ): Promise<AssistantEvalCaseResult> {
   return inEvalRun(options.evalRunId, () =>
-    runCaseInScope(
-      evalCase,
-      datasets,
-      sessionId,
-      knowledgeBlock,
-      target,
-      judge,
-      options,
-    ),
+    runCaseInScope(evalCase, datasets, knowledgeBlock, target, judge, options),
   );
 }
 
@@ -1342,7 +989,6 @@ export function runAssistantEvalCase(
 async function runCaseInScope(
   evalCase: AssistantEvalCase,
   datasets: string[],
-  sessionId: string | undefined,
   knowledgeBlock: string | undefined,
   target: EvalTarget,
   judge: Readonly<EvalJudgeSetting>,
@@ -1359,8 +1005,7 @@ async function runCaseInScope(
   let vars: Record<string, string> = {};
   let details: EvalRunDetails = {};
   let scorerPayloads: Record<string, any> = {};
-  // Populated live via onStepFinish as the run executes — the same records a
-  // real turn would have threaded through TURN_RECORDS_CONTEXT_KEY.
+  // Populated live via onStepFinish as the agent's own run executes.
   const turnRecords: ToolDataRecord[] = [];
   // Every model call made for this attempt, by agent and model (R219). A
   // producer that names no model ran on the run's.
@@ -1448,8 +1093,6 @@ async function runCaseInScope(
     }
     const requestContext = evalRequestContext(
       datasets,
-      sessionId,
-      turnRecords,
       question,
       evalCase.agentTools,
       usageSink,
@@ -1457,9 +1100,6 @@ async function runCaseInScope(
     );
     // The case itself, for a target that reads its frozen `input`.
     requestContext.set(EVAL_CASE_CONTEXT_KEY, evalCase);
-    if (options.visualBuilder) {
-      requestContext.set(EVAL_VISUAL_BUILDER_KEY, options.visualBuilder);
-    }
     target.configureContext?.(requestContext);
     // The probe recalls as a chat turn does, in parallel with the context.
     const recall: Promise<ProbeRecall> | undefined = memory
@@ -1467,8 +1107,7 @@ async function runCaseInScope(
       : undefined;
     const orientation = await target.orientation({
       datasets,
-      snapshots:
-        evalCase.orientationSnapshots?.(datasetSnapshots) ?? datasetSnapshots,
+      snapshots: datasetSnapshots,
       requestContext,
       vars,
     });
@@ -1577,12 +1216,14 @@ async function runCaseInScope(
 
     // Result-set comparison (Feature 1) — primary correctness signal for
     // cases with expectedSql, on top of the text/tool scorers above.
+    // The agent's own records, else the whole run's (a whole-run target
+    // streams no steps here; it hands its stored records back instead).
     let referenceRows: Record<string, unknown>[] | undefined;
     const resultSetCheck = await runResultSetCheck(
       evalCase.expectedSql,
       datasets,
       datasetSnapshots,
-      turnRecords,
+      turnRecords.length ? turnRecords : (details.records ?? []),
       evalCase.resultSetOptions,
       (rows) => {
         referenceRows = rows;
@@ -1676,12 +1317,7 @@ async function runCaseInScope(
             input: encode(call.input, target.judgeTraceChars),
             output: call.failed
               ? undefined
-              : encode(
-                  target.judgeOutput
-                    ? target.judgeOutput(call.output)
-                    : call.output,
-                  target.judgeTraceChars,
-                ),
+              : encode(call.output, target.judgeTraceChars),
             error: call.failed
               ? (encode(call.output, target.judgeTraceChars) ??
                 'Tool call failed')

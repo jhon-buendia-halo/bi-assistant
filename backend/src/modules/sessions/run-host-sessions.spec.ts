@@ -2,9 +2,6 @@
 // today's turn path (ADR-0041; agents.md 5.14; plan 5.1): these specs run the
 // real SessionsService and WorkflowRunsService against stubbed agents, and
 // check the run's model request equals a chat turn's for the same input.
-jest.mock('../data-readiness/data-readiness.service', () => ({
-  DataReadinessService: class {},
-}));
 jest.mock('@mastra/core/request-context', () => ({
   RequestContext: class {
     readonly values = new Map<string, unknown>();
@@ -28,7 +25,8 @@ jest.mock('../../mastra/model-resolver', () => ({
 }));
 jest.mock('../../mastra/tool-services', () => ({
   setDatasetToolServices: jest.fn(),
-  // v2's Load catalog step reads the datasets as the dataset tools do.
+  // Michael's catalog (Avery's answer_from_data) reads the datasets as the
+  // dataset tools do.
   getDatasetToolServices: () => ({
     getDatasets: (names: string[]) =>
       Promise.resolve(
@@ -45,12 +43,6 @@ jest.mock('../../mastra/tool-services', () => ({
 }));
 jest.mock('../../mastra/tools/dataset.tools', () => ({
   DATASETS_CONTEXT_KEY: 'datasets',
-}));
-jest.mock('../../mastra/tools/visual.tools', () => ({
-  ACTIVE_VISUAL_CONTEXT_KEY: 'active-visual-id',
-  SESSION_ID_CONTEXT_KEY: 'session-id',
-  TURN_QUESTION_CONTEXT_KEY: 'turn-question',
-  TURN_RECORDS_CONTEXT_KEY: 'turn-data-records',
 }));
 jest.mock('../../mastra/session-workspaces', () => ({
   SESSION_WORKSPACE_CONTEXT_KEY: 'session-workspace-id',
@@ -75,11 +67,6 @@ jest.mock('../../mastra/agents/sql-fixer.agent', () => {
   const { z } = require('zod') as typeof import('zod');
   return { sqlFixOutputSchema: z.object({ sql: z.string() }) };
 });
-jest.mock('../../mastra/agents/sql-verifier.agent', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { z } = require('zod') as typeof import('zod');
-  return { sqlVerifyOutputSchema: z.object({ sql: z.string() }) };
-});
 jest.mock('./repositories/sessions.repository', () => ({
   SessionsRepository: class {},
 }));
@@ -89,7 +76,6 @@ jest.mock('./workspace-files', () => {
   return {
     ...actual,
     writeWorkspaceFile: jest.fn(actual.writeWorkspaceFile),
-    readWorkspaceImage: jest.fn(actual.readWorkspaceImage),
   };
 });
 jest.mock('./visualization.service', () => ({
@@ -109,29 +95,24 @@ import {
   streamStubWorkflow,
   streamTurnWorkflow,
 } from '../../mastra/testing/turn-workflow.stub';
+import { orchestratedMichaelWorkflow } from '../../mastra/workflows/orchestrated-answer-michael.workflow';
 import {
-  ANSWER_BUSINESS_QUESTION_STEPS,
-  planOf,
-} from '../../mastra/workflows/answer-business-question.steps';
-import { ANALYSE_VISUAL_LINE } from '../../mastra/workflows/answer-business-question.prompts';
-import { answerBusinessQuestionWorkflow } from '../../mastra/workflows/answer-business-question.workflow';
-import { orchestratedAnswerWorkflow } from '../../mastra/workflows/orchestrated-answer.workflow';
-import { askAgentWorkflow } from '../../mastra/workflows/ask-agent.workflow';
+  CODE_WORKFLOWS,
+  CONVERSATION_WORKFLOWS,
+} from '../../mastra/workflows/workflow-catalog';
+import { insightsLeadConversationWorkflow } from '../../mastra/workflows/conversation-turn.workflow';
+import { resolveAgentModelConfig } from '../../mastra/model-resolver';
+import { STEP_MODEL_CONTEXT_KEY } from '../../mastra/step-model';
+import { inEvalRun } from '../../mastra/evals/eval-run-scope';
 import {
-  DATA_READINESS_ASSESSMENT_STEPS,
-  explainReportBlock,
-} from '../../mastra/workflows/data-readiness-assessment.steps';
-import { readinessModelOutput } from '../../mastra/tools/readiness.tools';
-import { readinessSummary } from './readiness-bridge';
-import { dataReadinessAssessmentWorkflow } from '../../mastra/workflows/data-readiness-assessment.workflow';
-import { CODE_WORKFLOWS } from '../../mastra/workflows/workflow-catalog';
-import type { ReadinessReport } from '../data-readiness/engine/types';
-import type { ReadinessProgressListener } from '../data-readiness/progress';
-import { BadGatewayException } from '@nestjs/common';
+  CONVERSATION_GATES_CONTEXT_KEY,
+  INSIGHTS_LEAD_ENGINE_ID,
+  INSIGHTS_LEAD_WORKFLOW_ID,
+} from '../../mastra/workflows/conversation-turn.steps';
 import BetterSqlite3 from 'better-sqlite3';
 import { SqliteDocStore } from '../../infrastructure/database/sqlite-doc-store';
 import { listSessionWorkspaceIds } from '../../mastra/session-workspaces';
-import { readWorkspaceImage, writeWorkspaceFile } from './workspace-files';
+import { writeWorkspaceFile } from './workspace-files';
 import { WorkflowNodeChatsRepository } from '../workflows/repositories/workflow-node-chats.repository';
 import { WorkflowRunsRepository } from '../workflows/repositories/workflow-runs.repository';
 import type { WorkflowRun } from '../workflows/workflow-run-steps';
@@ -144,11 +125,14 @@ import type { SessionDoc } from './entities/session.entity';
 import { SessionsService, type StreamEvent } from './sessions.service';
 import { streamStored } from './testing/stream-stored';
 import {
+  ORCHESTRATED_MICHAEL_WORKFLOW_ID,
   ORCHESTRATOR_TOOLS_RUNTIME_KEY,
   type OrchestratorToolsRuntime,
-} from '../../mastra/workflows/orchestrated-answer.steps';
+} from '../../mastra/workflows/orchestrated-answer-michael.steps';
 import {
+  CLARA_AFTER_ACCEPT,
   DASHBOARD_TOOLS_RUNTIME_KEY,
+  SOLO_AFTER_ACCEPT,
   type DashboardToolsRuntime,
 } from '../../mastra/tools/dashboard.tools';
 import type { DashboardDraft } from '../../mastra/workflows/bi-dashboard.schemas';
@@ -181,44 +165,19 @@ const DATASETS = [
 ];
 
 /**
- * What a turn runs on: the one catalogue workflow (`v2`, a run), or a
- * built-in agent's direct host (`assistant`, `readiness`: the eval runner's,
+ * What a turn runs on: Answer a Business Question (Avery + Michael) (`avery`,
+ * a run), or the assistant's direct host (`assistant`: the eval runner's,
  * 1.23.35).
  */
-type Workflow = 'assistant' | 'v2' | 'readiness';
-
-/** The workflow detail the fake catalogue answers for `answer-business-question`. */
-const V2_WORKFLOW = {
-  id: 'answer-business-question',
-  name: 'Insights Analyst',
-  input: CODE_WORKFLOWS[0].input,
-  agents: [{ key: 'insights-analyst', name: 'Insights Analyst' }],
-  steps: ANSWER_BUSINESS_QUESTION_STEPS,
-  edges: CODE_WORKFLOWS[0].edges,
-  contractHash: CODE_WORKFLOWS[0].contractHash,
-};
-
-const READINESS_SOURCE = CODE_WORKFLOWS.find(
-  (w) => w.id === 'data-readiness-assessment',
-)!;
-
-/** The workflow detail the fake catalogue answers for Assess Data Readiness. */
-const READINESS_WORKFLOW = {
-  id: 'data-readiness-assessment',
-  name: 'Assess Data Readiness',
-  input: READINESS_SOURCE.input,
-  agents: [{ key: 'data-readiness', name: 'Data Readiness Agent' }],
-  steps: DATA_READINESS_ASSESSMENT_STEPS,
-  edges: READINESS_SOURCE.edges,
-};
+type Workflow = 'assistant' | 'avery';
 
 const ORCHESTRATED_SOURCE = CODE_WORKFLOWS.find(
-  (w) => w.id === 'orchestrated-answer',
+  (w) => w.id === ORCHESTRATED_MICHAEL_WORKFLOW_ID,
 )!;
 
-/** The workflow detail the fake catalogue answers for the orchestrated answer. */
+/** The workflow detail the fake catalogue answers for Avery + Michael. */
 const ORCHESTRATED_WORKFLOW = {
-  id: 'orchestrated-answer',
+  id: ORCHESTRATED_MICHAEL_WORKFLOW_ID,
   name: ORCHESTRATED_SOURCE.name,
   input: ORCHESTRATED_SOURCE.input,
   agents: [{ key: 'insights-analyst', name: 'Insights Analyst' }],
@@ -227,77 +186,36 @@ const ORCHESTRATED_WORKFLOW = {
   contractHash: ORCHESTRATED_SOURCE.contractHash,
 };
 
-/** The report the fake engine scores for World Cup. */
-const READINESS_REPORT: ReadinessReport = {
-  id: 'r-wc',
-  datasourceId: 'ds-pg',
-  datasourceName: 'World Cup DB',
-  datasourceKind: 'postgres',
-  generatedAt: '2026-11-13T10:00:00.000Z',
-  entityCount: 1,
-  overallScore: 84,
-  maturity: 'Managed',
-  dimensionScores: [
-    {
-      dimension: 'completeness',
-      score: 90,
-      findingCount: 1,
-      maxSeverity: 'low',
-      assessed: true,
-      totalChecks: 4,
-    },
-  ],
-  findings: [
-    {
-      dimension: 'completeness',
-      level: 'entity',
-      namespace: 'public',
-      entity: 'matches',
-      field: 'winner',
-      severity: 'low',
-      measured: 0.02,
-      description: '2% of winner is null',
-      recommendation: 'Fill it',
-    },
-  ],
-};
+const ELENA_SOURCE = CONVERSATION_WORKFLOWS.find(
+  (w) => w.id === INSIGHTS_LEAD_WORKFLOW_ID,
+)!;
 
-/** The registry key of the agent each turn calls. */
-const AGENT_KEYS: Record<Workflow, string> = {
-  assistant: 'assistant',
-  v2: 'insights-analyst',
-  readiness: 'data-readiness',
+/** The workflow detail the fake catalogue answers for Elena's conversation. */
+const ELENA_WORKFLOW = {
+  id: INSIGHTS_LEAD_WORKFLOW_ID,
+  name: ELENA_SOURCE.name,
+  input: ELENA_SOURCE.input,
+  agents: [{ key: 'insights-lead', name: 'Elena' }],
+  steps: ELENA_SOURCE.steps,
+  edges: ELENA_SOURCE.edges,
+  contractHash: ELENA_SOURCE.contractHash,
+  conversational: true,
 };
 
 /** The chat session that takes the same input as each turn. */
 const SESSIONS: Record<Workflow, Partial<SessionDoc>> = {
   assistant: { datasets: ['World Cup'] },
-  v2: {
+  // Michael's session that runs Avery + Michael, as a run host does.
+  avery: {
     datasets: ['World Cup'],
     agentKey: 'insights-analyst',
     agentName: 'Insights Analyst',
-  },
-  readiness: {
-    datasets: ['World Cup'],
-    agentKey: 'data-readiness',
-    agentName: 'Data Readiness Agent',
+    workflowId: ORCHESTRATED_MICHAEL_WORKFLOW_ID,
   },
 };
 
-/** The v2 run input that asks what the chat message asks. */
-// Build visual is on unless the run turns it off (workflows R41): the runs
-// below turn it off; the Build visual runs set it. Approve each step is on
-// unless turned off too (workflows R44): these runs turn it off, and the
-// approval runs below set it.
-const V2_INPUT = {
-  question: 'Who won?',
-  datasets: ['World Cup'],
-  buildVisual: false,
-  approveSteps: false,
-};
-// What the engine is given: the flag only picks the branch (the runtime's
-// `buildsVisual`), it is not an input of the workflow's steps.
-const V2_ENGINE_INPUT = { question: 'Who won?', datasets: ['World Cup'] };
+/** The Avery + Michael run input that asks what the chat message asks. */
+const AVERY_INPUT = { question: 'Who won?', datasets: ['World Cup'] };
 
 interface StreamCall {
   input: unknown;
@@ -317,10 +235,6 @@ interface BuildOptions {
   holdUntilAbort?: boolean;
   /** The chat session's earlier transcript and stored fields. */
   session?: Partial<SessionDoc>;
-  /** The data-readiness service, for Assess Data Readiness runs. */
-  readiness?: object;
-  /** The visualization service's designer (`createFromAnswer`), for Build visual. */
-  visuals?: object;
   /** The datasources service's guarded read-only SQL (roadmap 1.28.11). */
   runReadOnlySql?: jest.Mock;
   /**
@@ -337,8 +251,8 @@ interface BuildOptions {
   exporter?: object;
 }
 
-/** v2's Analyse turn: one successful query, then its note. */
-const V2_ANALYSE_CHUNKS = [
+/** Michael's analysis: one successful query, then his answer. */
+const MICHAEL_CHUNKS = [
   {
     type: 'tool-call',
     payload: {
@@ -355,8 +269,41 @@ const V2_ANALYSE_CHUNKS = [
       result: { columns: ['winner'], rows: [{ winner: 'Brazil' }] },
     },
   },
-  { type: 'text-delta', payload: { text: 'A note.' } },
+  { type: 'text-delta', payload: { text: 'Brazil won.' } },
 ];
+
+/**
+ * Avery hands the question to Michael through answer_from_data (her tool
+ * runs his analysis through the runtime, as the real tool does), then
+ * closes with no words of her own: his answer is the run's.
+ */
+function averyAsksMichael(): (
+  opts: StreamCall['options'],
+) => AsyncIterable<unknown> {
+  return (opts) =>
+    (async function* () {
+      const tools = opts.requestContext.values.get(
+        ORCHESTRATOR_TOOLS_RUNTIME_KEY,
+      ) as OrchestratorToolsRuntime;
+      yield {
+        type: 'tool-call',
+        payload: {
+          toolCallId: 'm1',
+          toolName: 'answer_from_data',
+          args: { brief: 'Who won?' },
+        },
+      };
+      const result = await tools.answerFromData('Who won?');
+      yield {
+        type: 'tool-result',
+        payload: {
+          toolCallId: 'm1',
+          toolName: 'answer_from_data',
+          result: { result },
+        },
+      };
+    })();
+}
 
 function build(options: BuildOptions = {}) {
   const sessionStore = new Map<string, SessionDoc>();
@@ -404,9 +351,9 @@ function build(options: BuildOptions = {}) {
         }
         return Promise.resolve({
           fullStream: streamOf(
-            // v2's Analyse runs one successful query, so Validate passes.
+            // Michael's analysis runs one successful query, so it validates.
             options.chunks ??
-              (key === 'insights-analyst' ? V2_ANALYSE_CHUNKS : undefined) ?? [
+              (key === 'insights-analyst' ? MICHAEL_CHUNKS : undefined) ?? [
                 // A tool call, so the assistant's grounding guard stays quiet.
                 {
                   type: 'tool-call',
@@ -436,43 +383,34 @@ function build(options: BuildOptions = {}) {
   const registry: Record<string, ReturnType<typeof agentFor>> = {
     assistant: agentFor('assistant', 'Questions to Insights Assistant'),
     'insights-analyst': agentFor('insights-analyst', 'Insights Analyst'),
-    'data-readiness': agentFor('data-readiness', 'Data Readiness Agent'),
     'chief-of-staff': agentFor('chief-of-staff', 'Avery'),
     'bi-analyst': agentFor('bi-analyst', 'Business Intelligence Analyst'),
+    // A stand-in for Elena (her own agent is registered in mastra/index.ts).
+    'insights-lead': agentFor('insights-lead', 'Insights Lead'),
   };
-  // Suspended v2 runs dropped (their snapshots deleted, ADR-0043).
+  // Suspended Avery + Michael runs dropped (their snapshots deleted,
+  // ADR-0043).
   const discards = { count: 0 };
   const mastra = {
     getAgent: jest.fn((key: string) => registry[key]),
     listAgents: () => registry,
     streamWorkflow: jest.fn(
       (key: string, inputData: unknown, requestContext: unknown) =>
-        key === 'answer-business-question'
+        key === ORCHESTRATED_MICHAEL_WORKFLOW_ID
           ? streamStubWorkflow(
-              answerBusinessQuestionWorkflow,
+              orchestratedMichaelWorkflow,
               inputData,
               requestContext,
               discards,
             )
-          : key === 'orchestrated-answer'
+          : key === INSIGHTS_LEAD_ENGINE_ID
             ? streamStubWorkflow(
-                orchestratedAnswerWorkflow,
+                insightsLeadConversationWorkflow,
                 inputData,
                 requestContext,
+                discards,
               )
-            : key === 'data-readiness-assessment'
-              ? streamStubWorkflow(
-                  dataReadinessAssessmentWorkflow,
-                  inputData,
-                  requestContext,
-                )
-              : key === 'ask-agent'
-                ? streamStubWorkflow(
-                    askAgentWorkflow,
-                    inputData,
-                    requestContext,
-                  )
-                : streamTurnWorkflow(key, inputData, requestContext),
+            : streamTurnWorkflow(key, inputData, requestContext),
     ),
     discardSuspendedWorkflowRuns: jest.fn().mockResolvedValue(0),
     ensureSessionWorkspace: jest.fn((id: string) =>
@@ -485,56 +423,6 @@ function build(options: BuildOptions = {}) {
     copyMemoryResource: jest.fn().mockResolvedValue(0),
     copyMemoryThread: jest.fn().mockResolvedValue(false),
     recordAgentExchange: jest.fn().mockResolvedValue(undefined),
-    // v2's Plan and Write answer model calls (agents.md 5.11).
-    planAnalysis: jest.fn(
-      (
-        { question }: { question: string },
-        opts?: { onExchange?: (e: object) => Promise<void> },
-      ) => {
-        // The stand-in records nothing; a test may (`onExchange`).
-        void opts;
-        return Promise.resolve({ plan: planOf({}, question), stopped: false });
-      },
-    ),
-    // Nathan is no step of the workflow any more: this stand-in stays unused.
-    interpretResult: jest.fn((input: unknown, opts?: unknown) => {
-      void input;
-      void opts;
-      return Promise.resolve({
-        action: 'new-question',
-        query: 0,
-        interpretation: {
-          request: {},
-          understood: '',
-        },
-      });
-    }),
-    writeAnswer: jest.fn(
-      (_input: unknown, opts: { onText?: (delta: string) => void }) => {
-        opts.onText?.('Brazil won.');
-        return Promise.resolve({
-          answer: { headline: 'Brazil won.', answer: 'Brazil won.' },
-          stopped: false,
-        });
-      },
-    ),
-    // Read images' model call (agents.md 2.15): no notes unless a test
-    // scripts them.
-    readImages: jest.fn(
-      (
-        input: { question: string; images: unknown[] },
-        opts: { onExchange?: (e: object) => Promise<void> },
-      ) => {
-        // The stand-in records nothing; a test may (`onExchange`).
-        void input;
-        void opts;
-        return Promise.resolve({
-          imageNotes: '',
-          imageCount: 0,
-          stopped: false,
-        });
-      },
-    ),
   };
   const userAgents = {
     get: jest.fn().mockResolvedValue(null),
@@ -543,11 +431,6 @@ function build(options: BuildOptions = {}) {
     datasetNames: jest
       .fn()
       .mockResolvedValue(new Set(DATASETS.map((d) => d.name))),
-    datasetKinds: jest
-      .fn()
-      .mockResolvedValue(
-        DATASETS.map(({ name, datasourceKind }) => ({ name, datasourceKind })),
-      ),
   };
   const datasetsRepository = {
     getByNames: jest.fn((names: string[]) =>
@@ -568,7 +451,7 @@ function build(options: BuildOptions = {}) {
     {
       getView: jest.fn().mockResolvedValue({ reasoningEffort: 'medium' }),
     } as never,
-    (options.visuals ?? {}) as never,
+    {} as never,
     {
       referenceBlock: jest.fn().mockResolvedValue(undefined),
       isVerifiedSql: jest.fn().mockResolvedValue(false),
@@ -578,21 +461,16 @@ function build(options: BuildOptions = {}) {
       contextFor: jest.fn().mockResolvedValue({ block: '', used: [] }),
     } as never,
     userAgents as never,
-    options.readiness as never,
-    undefined,
     options.artifacts as never,
-    undefined,
     options.exporter as never,
   );
   const workflows = {
     definition: jest.fn((id: string) =>
-      id === V2_WORKFLOW.id
-        ? Promise.resolve(V2_WORKFLOW)
-        : id === READINESS_WORKFLOW.id
-          ? Promise.resolve(READINESS_WORKFLOW)
-          : id === ORCHESTRATED_WORKFLOW.id
-            ? Promise.resolve(ORCHESTRATED_WORKFLOW)
-            : Promise.reject(new Error(`Workflow "${id}" not found`)),
+      id === ORCHESTRATED_WORKFLOW.id
+        ? Promise.resolve(ORCHESTRATED_WORKFLOW)
+        : id === ELENA_WORKFLOW.id
+          ? Promise.resolve(ELENA_WORKFLOW)
+          : Promise.reject(new Error(`Workflow "${id}" not found`)),
     ),
   };
   const runsRepository = new WorkflowRunsRepository(
@@ -650,7 +528,6 @@ async function chatTurn(
   ctx: Ctx,
   sessionId: string,
   content: string,
-  careful = false,
 ): Promise<StreamEvent[]> {
   const events: StreamEvent[] = [];
   await streamStored(
@@ -659,13 +536,11 @@ async function chatTurn(
     content,
     (e) => events.push(e),
     undefined,
-    undefined,
-    careful,
   );
   return events;
 }
 
-/** A run of `answer-business-question` on `input`. */
+/** A run of Answer a Business Question (Avery + Michael) on `input`. */
 async function runOf(
   ctx: Ctx,
   input: Record<string, unknown>,
@@ -673,10 +548,8 @@ async function runOf(
   signal?: AbortSignal,
 ): Promise<{ events: RunStreamEvent[]; run: WorkflowRun }> {
   const events: RunStreamEvent[] = [];
-  // Approve each step is on by default (workflows R44): a run here turns it
-  // off unless its input sets it, so it runs straight through as before.
-  const prepared = await ctx.runs.prepare(V2_WORKFLOW.id, {
-    input: { approveSteps: false, ...input },
+  const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
+    input,
     ...extra,
   });
   const run = await ctx.runs.stream(prepared, (e) => events.push(e), signal);
@@ -693,35 +566,6 @@ async function resumeOf(
   const prepared = await ctx.runs.prepareResume(runId, body);
   const run = await ctx.runs.resume(prepared, (e) => events.push(e));
   return { events, run };
-}
-
-/**
- * One turn on a built-in agent's direct host, as the eval runner makes it
- * (`createEvalHost`): the host, the turn, then the host's view.
- */
-async function agentHostTurn(
-  ctx: Ctx,
-  agentKey: string,
-  question: string,
-  options: { datasets?: string[]; careful?: boolean } = {},
-) {
-  const events: StreamEvent[] = [];
-  const host = await ctx.sessions.createRunHost({
-    runId: `eval-${agentKey}`,
-    agentKey,
-    name: `${agentKey} eval`,
-    ...(options.datasets ? { datasets: options.datasets } : {}),
-  });
-  await ctx.sessions.streamRunTurn(
-    host.id,
-    question,
-    (e) => events.push(e),
-    undefined,
-    options.careful ?? false,
-    () => undefined,
-  );
-  const view = await ctx.sessions.finishRunHost(host.id);
-  return { host, events, view };
 }
 
 const HOST_ONLY_KEYS = ['session-id', 'session-workspace-id'];
@@ -755,11 +599,11 @@ function withoutTime<T extends { at?: string }>(message: T | undefined) {
   return rest;
 }
 
-describe('an Answer a Business Question (orchestrated) run (agents.md 5.22)', () => {
+describe('an Answer a Business Question (Avery + Michael) run (agents.md 5.23)', () => {
   it("ends success with Avery's closing words as its answer, the one Orchestrate step run by her alone", async () => {
     const ctx = build();
     await ctx.sessions.onModuleInit();
-    const prepared = await ctx.runs.prepare('orchestrated-answer', {
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
       input: { question: 'Who won?', datasets: ['World Cup'] },
     });
     const events: RunStreamEvent[] = [];
@@ -778,11 +622,11 @@ describe('an Answer a Business Question (orchestrated) run (agents.md 5.22)', ()
 });
 
 describe('a run sends the same model request as a chat turn (plan 1.24.2; agents.md 5.14)', () => {
-  it('v2: the same input, options, system blocks and tools context, and the same answer', async () => {
-    const ctx = build();
-    const session = ctx.chat('v2');
+  it('Avery + Michael: Michael gets the same input, options, system blocks and tools context, and the answer is the same', async () => {
+    const ctx = build({ streams: { 'chief-of-staff': averyAsksMichael() } });
+    const session = ctx.chat('avery');
     await chatTurn(ctx, session.id, 'Who won?');
-    const { run } = await runOf(ctx, V2_INPUT);
+    const { run } = await runOf(ctx, AVERY_INPUT);
 
     const [chatCall, runCall] = ctx.calls['insights-analyst'];
     expect(ctx.calls['insights-analyst']).toHaveLength(2);
@@ -800,41 +644,10 @@ describe('a run sends the same model request as a chat turn (plan 1.24.2; agents
     );
     expect(run.answer?.content).toBe('Brazil won.');
   });
-
-  // The eval runner's direct host (1.23.35): the assistant and the Data
-  // Readiness Agent have no catalogue workflow, and still run their turn.
-  it.each(['assistant', 'readiness'] as const)(
-    "%s's agent host: the same request as its chat turn, and the same answer",
-    async (workflow) => {
-      const ctx = build();
-      const agentKey = AGENT_KEYS[workflow];
-      const session = ctx.chat(workflow);
-      await chatTurn(ctx, session.id, 'Who won?');
-      const { host, view } = await agentHostTurn(ctx, agentKey, 'Who won?', {
-        ...(workflow === 'assistant' ? { datasets: ['World Cup'] } : {}),
-      });
-
-      const [chatCall, hostCall] = ctx.calls[agentKey];
-      expect(ctx.calls[agentKey]).toHaveLength(2);
-      expect(request(hostCall)).toEqual(request(chatCall));
-      expect(hostCall.options.requestContext.values.get('session-id')).toBe(
-        host.id,
-      );
-      // Bound as its chat is, on the agent-turn engine, over the same data.
-      expect(host).toMatchObject({
-        datasets: ['World Cup'],
-        workflowId: `agent:${agentKey}`,
-        run: true,
-      });
-      expect(withoutTime(view.messages.at(-1))).toEqual(
-        withoutTime(session.messages.at(-1)),
-      );
-    },
-  );
 });
 
 describe('the run host (agents.md 5.14)', () => {
-  it('refuses a workflow the catalogue does not hold, and an agent with no agent-turn binding', async () => {
+  it('refuses a workflow the catalogue does not hold', async () => {
     const ctx = build();
     for (const workflowId of [
       'agent:assistant',
@@ -847,40 +660,16 @@ describe('the run host (agents.md 5.14)', () => {
         ctx.sessions.createRunHost({ runId: 'r', workflowId, name: 'x' }),
       ).rejects.toThrow(`Workflow "${workflowId}" not found`);
     }
-    for (const agentKey of [
-      'sql-fixer',
-      'insights-analyst',
-      'rfp',
-      'agent-1',
-    ]) {
-      await expect(
-        ctx.sessions.createRunHost({ runId: 'r', agentKey, name: 'x' }),
-      ).rejects.toThrow(`Agent "${agentKey}" not found`);
-    }
     expect(ctx.mastra.ensureSessionWorkspace).not.toHaveBeenCalled();
-  });
-
-  it("refuses a Data Readiness host while no dataset qualifies, with the agent's requirement", async () => {
-    const ctx = build();
-    ctx.userAgents.datasetKinds.mockResolvedValue([
-      { name: 'Orders API', datasourceKind: 'rest' },
-    ]);
-    await expect(
-      ctx.sessions.createRunHost({
-        runId: 'r',
-        agentKey: 'data-readiness',
-        name: 'x',
-      }),
-    ).rejects.toThrow('Add a PostgreSQL or Databricks dataset first');
   });
 
   it('is created per run and discarded after it: never listed, its memory threads and workspace kept', async () => {
     const ctx = build();
-    const { run } = await runOf(ctx, V2_INPUT);
+    const { run } = await runOf(ctx, AVERY_INPUT);
     const hostId = `run-${run.id}`;
     expect(ctx.mastra.ensureSessionWorkspace).toHaveBeenCalledWith(
       hostId,
-      'Insights Analyst',
+      ORCHESTRATED_WORKFLOW.name,
     );
     // The run keeps its agents' threads until it is deleted.
     expect(ctx.mastra.deleteMemoryThread).not.toHaveBeenCalled();
@@ -889,60 +678,44 @@ describe('the run host (agents.md 5.14)', () => {
       `Session ${hostId} not found`,
     );
     // Each run gets its own host.
-    const second = await runOf(ctx, V2_INPUT);
+    const second = await runOf(ctx, AVERY_INPUT);
     expect(second.run.id).not.toBe(run.id);
     expect(ctx.mastra.ensureSessionWorkspace).toHaveBeenLastCalledWith(
       `run-${second.run.id}`,
-      'Insights Analyst',
+      ORCHESTRATED_WORKFLOW.name,
     );
   });
 
-  it("writes every reference image of the run's input to its workspace once and records their paths (workflows R35)", async () => {
+  it("writes every image file of the run's input to its workspace (workflows R35)", async () => {
     const ctx = build();
     const write = jest.mocked(writeWorkspaceFile);
     write.mockClear();
     write.mockResolvedValue(undefined);
     const one = Buffer.from('one');
     const two = Buffer.from('two');
-    const host = await ctx.sessions.createRunHost({
+    await ctx.sessions.createRunHost({
       runId: 'img-1',
-      workflowId: 'answer-business-question',
-      name: 'Answer a Business Question',
+      workflowId: ORCHESTRATED_WORKFLOW.id,
+      name: ORCHESTRATED_WORKFLOW.name,
       datasets: ['World Cup'],
-      image: { path: 'inputs/image.png', data: one },
       inputFiles: [
-        { path: 'inputs/image.png', data: one },
-        { path: 'inputs/images/1.png', data: two },
+        { path: 'inputs/images/1.png', data: one },
+        { path: 'inputs/images/2.png', data: two },
       ],
-      inputImages: ['inputs/images/1.png'],
     });
-    expect(host.inputImages).toEqual(['inputs/images/1.png']);
-    expect(host.inputImage).toBe('inputs/image.png');
     expect(write).toHaveBeenCalledTimes(2);
-    expect(write).toHaveBeenCalledWith('run-img-1', 'inputs/images/1.png', two);
-    // A host with no images records none.
-    const plain = await ctx.sessions.createRunHost({
-      runId: 'img-2',
-      workflowId: 'answer-business-question',
-      name: 'Answer a Business Question',
-      datasets: ['World Cup'],
-    });
-    expect(plain).not.toHaveProperty('inputImages');
+    expect(write).toHaveBeenCalledWith('run-img-1', 'inputs/images/2.png', two);
     write.mockReset();
   });
 
-  it('narrows a host to the datasets an eval run names, and deletes its workspace with it (agents.md 8.3)', async () => {
+  it("deletes a host's workspace with it (agents.md 8.3)", async () => {
     const ctx = build();
     const host = await ctx.sessions.createRunHost({
       runId: 'eval-1',
-      agentKey: 'assistant',
-      name: 'assistant eval',
-      datasets: ['World Cup', 'Formula 1'],
+      workflowId: ORCHESTRATED_WORKFLOW.id,
+      name: 'eval',
+      datasets: ['World Cup'],
     });
-    ctx.sessions.narrowRunHost(host.id, ['World Cup', 'Unknown']);
-    expect((await ctx.sessions.get(host.id)).datasets).toEqual(['World Cup']);
-    // Nothing to keep leaves the host as it was.
-    ctx.sessions.narrowRunHost(host.id, ['Unknown']);
     expect((await ctx.sessions.get(host.id)).datasets).toEqual(['World Cup']);
     await ctx.sessions.deleteRunHostResources(host.id);
     expect(ctx.mastra.deleteSessionResources).toHaveBeenCalledWith(host.id);
@@ -951,117 +724,44 @@ describe('the run host (agents.md 5.14)', () => {
 
   it('sends the earlier run as two messages before this question (plan 5.4)', async () => {
     const ctx = build();
-    const first = await runOf(ctx, V2_INPUT);
+    const first = await runOf(ctx, AVERY_INPUT);
     await runOf(
       ctx,
       { question: 'And in 2014?', datasets: ['World Cup'] },
       { context: { fromRunId: first.run.id } },
     );
-    expect(ctx.calls['insights-analyst'][1].input).toEqual([
+    expect(ctx.calls['chief-of-staff'][1].input).toEqual([
       { role: 'user', content: 'Who won?' },
       { role: 'assistant', content: 'Brazil won.' },
       { role: 'user', content: 'And in 2014?' },
     ]);
-    // The earlier run had no thread to copy (the stand-in copies none).
-    expect(ctx.mastra.copyMemoryResource).toHaveBeenCalledWith(
-      `run-${first.run.id}`,
-      expect.stringMatching(/^run-/) as string,
-    );
   });
 
-  it("a follow-up whose earlier run's threads were copied replays only the earlier answer and this question, and Plan still reads the whole transcript", async () => {
-    const ctx = build();
-    const first = await runOf(ctx, V2_INPUT);
-    // The copies exist once the host is created.
-    ctx.mastra.copyMemoryResource.mockResolvedValueOnce(3);
-    ctx.registry['insights-analyst'].getMemory.mockResolvedValue({
-      getThreadById: jest.fn().mockResolvedValue({ id: 'copied' }),
-    });
+  it("an Avery + Michael follow-up copies none of the earlier run's threads: Avery and Michael both read the whole transcript (workflows R45)", async () => {
+    const ctx = build({ streams: { 'chief-of-staff': averyAsksMichael() } });
+    const first = await runOf(ctx, AVERY_INPUT);
     await runOf(
       ctx,
       { question: 'And in 2014?', datasets: ['World Cup'] },
       { context: { fromRunId: first.run.id } },
     );
-    // The copied thread holds the earlier analysis; the answer it gave
-    // comes with the new question.
-    expect(ctx.calls['insights-analyst'][1].input).toEqual([
+    // Avery holds the conversation; each teammate starts from her brief.
+    expect(ctx.mastra.copyMemoryResource).not.toHaveBeenCalled();
+    const transcript = [
+      { role: 'user', content: 'Who won?' },
       { role: 'assistant', content: 'Brazil won.' },
       { role: 'user', content: 'And in 2014?' },
-    ]);
-    expect(ctx.mastra.planAnalysis).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        messages: [
-          { role: 'user', content: 'Who won?' },
-          { role: 'assistant', content: 'Brazil won.' },
-          { role: 'user', content: 'And in 2014?' },
-        ],
-      }),
-      expect.anything(),
-    );
-  });
-
-  it("records Plan's and Write answer's exchanges in their threads on the run's host (agents.md 5.14)", async () => {
-    const ctx = build();
-    ctx.mastra.planAnalysis.mockImplementationOnce(
-      async (
-        { question }: { question: string },
-        opts: { onExchange?: (e: object) => Promise<void> },
-      ) => {
-        await opts.onExchange?.({ request: question, reply: '{"plan":1}' });
-        return { plan: planOf({}, question), stopped: false };
-      },
-    );
-    ctx.mastra.writeAnswer.mockImplementationOnce(
-      async (
-        _input: unknown,
-        opts: {
-          onText?: (delta: string) => void;
-          onExchange?: (e: object) => Promise<void>;
-        },
-      ) => {
-        opts.onText?.('Brazil won.');
-        await opts.onExchange?.({ request: 'rows', reply: 'Brazil won.' });
-        return {
-          answer: { headline: 'Brazil won.', answer: 'Brazil won.' },
-          stopped: false,
-        };
-      },
-    );
-    const { run } = await runOf(ctx, V2_INPUT);
-    expect(ctx.mastra.recordAgentExchange).toHaveBeenCalledWith(
-      `run-${run.id}`,
-      'analysis-planner',
-      { request: 'Who won?', reply: '{"plan":1}' },
-    );
-    expect(ctx.mastra.recordAgentExchange).toHaveBeenCalledWith(
-      `run-${run.id}`,
-      'answer-writer',
-      { request: 'rows', reply: 'Brazil won.' },
-    );
-  });
-
-  it('a failure to record an exchange never fails the run', async () => {
-    const ctx = build();
-    ctx.mastra.recordAgentExchange.mockRejectedValue(new Error('disk full'));
-    ctx.mastra.planAnalysis.mockImplementationOnce(
-      async (
-        { question }: { question: string },
-        opts: { onExchange?: (e: object) => Promise<void> },
-      ) => {
-        await opts.onExchange?.({ request: question, reply: 'x' });
-        return { plan: planOf({}, question), stopped: false };
-      },
-    );
-    const { run } = await runOf(ctx, V2_INPUT);
-    expect(run.status).toBe('success');
+    ];
+    expect(ctx.calls['chief-of-staff'][1].input).toEqual(transcript);
+    expect(ctx.calls['insights-analyst'][1].input).toEqual(transcript);
   });
 
   it('a node chat host sends its transcript before the message and its context block after the agent’s own (agents.md 5.16)', async () => {
     const ctx = build();
     const host = await ctx.sessions.createRunHost({
-      runId: 'r-1-node-analyse',
-      workflowId: 'answer-business-question',
-      name: 'Insights Analyst: Analyse',
+      runId: 'r-1-node-orchestrate',
+      workflowId: ORCHESTRATED_MICHAEL_WORKFLOW_ID,
+      name: 'Insights Analyst: Orchestrate',
       datasets: ['World Cup'],
       transcript: [
         { role: 'user', content: 'Why?' },
@@ -1074,7 +774,6 @@ describe('the run host (agents.md 5.14)', () => {
       'And then?',
       () => undefined,
       undefined,
-      false,
       () => undefined,
     );
     await ctx.sessions.finishRunHost(host.id);
@@ -1089,11 +788,10 @@ describe('the run host (agents.md 5.14)', () => {
     ).context.map((block) => block.content);
     const at = system.indexOf('NODE CHAT CONTEXT');
     expect(at).toBeGreaterThan(0);
-    // The turn is the step's agent alone (agents.md 5.16): no plan, no
-    // catalog or plan block, no answer step; the context block comes last.
+    // The turn is the step's agent alone (agents.md 5.16): no Avery, no
+    // catalog block; the context block comes last.
     expect(at).toBe(system.length - 1);
-    expect(ctx.mastra.planAnalysis).not.toHaveBeenCalled();
-    expect(ctx.mastra.writeAnswer).not.toHaveBeenCalled();
+    expect(ctx.calls['chief-of-staff']).toHaveLength(0);
     expect(ctx.mastra.streamWorkflow).toHaveBeenCalledWith(
       'agent-turn',
       expect.anything(),
@@ -1104,9 +802,9 @@ describe('the run host (agents.md 5.14)', () => {
   it('a stopped run aborts the agent stream and is stopped', async () => {
     const ctx = build({ holdUntilAbort: true });
     const abort = new AbortController();
-    const pending = runOf(ctx, V2_INPUT, {}, abort.signal);
+    const pending = runOf(ctx, AVERY_INPUT, {}, abort.signal);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    const call = ctx.calls['insights-analyst'][0];
+    const call = ctx.calls['chief-of-staff'][0];
     expect(call.options.abortSignal?.aborted).toBe(false);
     abort.abort();
     const { run, events } = await pending;
@@ -1119,12 +817,12 @@ describe('the run host (agents.md 5.14)', () => {
     expect(ctx.mastra.deleteMemoryThread).not.toHaveBeenCalled();
   });
 
-  /** A v2 host's turn on `signal`, the turn's model calls recorded. */
-  async function v2HostTurn(ctx: Ctx, runId: string, signal?: AbortSignal) {
+  /** An Avery + Michael host's turn on `signal`, the turn's model calls recorded. */
+  async function averyHostTurn(ctx: Ctx, runId: string, signal?: AbortSignal) {
     const host = await ctx.sessions.createRunHost({
       runId,
-      workflowId: 'answer-business-question',
-      name: 'Answer a Business Question',
+      workflowId: ORCHESTRATED_MICHAEL_WORKFLOW_ID,
+      name: ORCHESTRATED_WORKFLOW.name,
       datasets: ['World Cup'],
     });
     const suspension = await ctx.sessions.streamRunTurn(
@@ -1132,11 +830,16 @@ describe('the run host (agents.md 5.14)', () => {
       'Which team was the most dominant?',
       () => undefined,
       signal,
-      false,
       () => undefined,
     );
     return { host, suspension };
   }
+
+  /** Every model call of the turn ran on an aborted signal. */
+  const allAborted = (ctx: Ctx) =>
+    [...ctx.calls['chief-of-staff'], ...ctx.calls['insights-analyst']].every(
+      (call) => call.options.abortSignal?.aborted,
+    );
 
   it('a Stop while the turn stores its question aborts the turn at once: no step works on a live signal', async () => {
     const ctx = build();
@@ -1152,10 +855,8 @@ describe('the run host (agents.md 5.14)', () => {
         write.mockRestore();
         return stored.updateDoc(...args);
       });
-    await v2HostTurn(ctx, 'stop-write', abort.signal);
-    const calls = ctx.calls['insights-analyst'];
-    expect(calls.every((call) => call.options.abortSignal?.aborted)).toBe(true);
-    expect(ctx.mastra.writeAnswer).not.toHaveBeenCalled();
+    await averyHostTurn(ctx, 'stop-write', abort.signal);
+    expect(allAborted(ctx)).toBe(true);
   });
 
   it("a Stop while the turn builds the agent's input aborts the turn at once", async () => {
@@ -1168,20 +869,15 @@ describe('the run host (agents.md 5.14)', () => {
         getThreadById: jest.fn().mockResolvedValue(null),
       });
     });
-    await v2HostTurn(ctx, 'stop-input', abort.signal);
-    const calls = ctx.calls['insights-analyst'];
-    expect(calls.every((call) => call.options.abortSignal?.aborted)).toBe(true);
-    expect(ctx.mastra.writeAnswer).not.toHaveBeenCalled();
+    await averyHostTurn(ctx, 'stop-input', abort.signal);
+    expect(allAborted(ctx)).toBe(true);
   });
 
   it('a resume whose signal is aborted before its listener is added aborts the resumed turn at once', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const { suspension } = await v2HostTurn(ctx, 'stop-resume');
-    expect(suspension?.stepId).toBe('plan');
+    averyAsksOnce(ctx);
+    const { suspension } = await averyHostTurn(ctx, 'stop-resume');
+    expect(suspension?.stepId).toBe('orchestrate');
     const abort = new AbortController();
     abort.abort();
     await suspension!.resume('Matches won', {
@@ -1189,936 +885,66 @@ describe('the run host (agents.md 5.14)', () => {
       abortSignal: abort.signal,
       onStepEvent: () => undefined,
     });
-    const calls = ctx.calls['insights-analyst'];
-    expect(calls.every((call) => call.options.abortSignal?.aborted)).toBe(true);
-    expect(ctx.mastra.writeAnswer).not.toHaveBeenCalled();
+    expect(allAborted(ctx)).toBe(true);
   });
 
-  it("careful: true on an agent host's turn runs the cross-check, as a careful chat turn does", async () => {
-    const ctx = build();
-    const crossCheck = jest
-      .spyOn(
-        ctx.sessions as unknown as { crossCheckAnswer: () => Promise<unknown> },
-        'crossCheckAnswer',
-      )
-      .mockResolvedValue({ status: 'agree', note: 'same' });
-    const { view } = await agentHostTurn(ctx, 'assistant', 'Who won?', {
-      datasets: ['World Cup'],
-      careful: true,
-    });
-    expect(crossCheck).toHaveBeenCalledTimes(1);
-    expect(view.messages.at(-1)?.crossCheck).toEqual({
-      status: 'agree',
-      note: 'same',
-    });
-    crossCheck.mockClear();
-    // A v2 run takes no careful field: its input has none.
-    await runOf(ctx, { ...V2_INPUT, careful: true });
-    expect(crossCheck).not.toHaveBeenCalled();
-  });
-
-  it('a v2 run emits a running and an ended step event for each step it takes, and skips the branch it does not', async () => {
-    const ctx = build();
-    const { events, run } = await runOf(ctx, V2_INPUT);
+  it('an Avery + Michael run emits a running and an ended event for its one step, and moves no prompt bar', async () => {
+    const ctx = build({ streams: { 'chief-of-staff': averyAsksMichael() } });
+    const { events, run } = await runOf(ctx, AVERY_INPUT);
     const steps = events.filter(
       (e): e is Extract<RunStreamEvent, { type: 'step' }> => e.type === 'step',
     );
     expect(steps.map((s) => `${s.id}:${s.status}`)).toEqual([
-      'receive-question:running',
-      'receive-question:success',
-      'load-catalog:running',
-      'load-catalog:success',
-      'plan:running',
-      'plan:success',
-      'analyse:running',
-      'analyse:success',
-      'validate:running',
-      'validate:success',
-      'write-answer:running',
-      'write-answer:success',
-      'wrap-up:running',
-      'wrap-up:success',
-      // No reference images (workflows R35).
-      'read-images:skipped',
-      // Not asked for (agents.md 5.11).
-      'build-visual:skipped',
+      'orchestrate:running',
+      'orchestrate:success',
     ]);
     expect(run.steps.map((s) => `${s.id}:${s.status}`)).toEqual([
-      'read-images:skipped',
-      'receive-question:success',
-      'load-catalog:success',
-      'plan:success',
-      'analyse:success',
-      'validate:success',
-      'write-answer:success',
-      'build-visual:skipped',
-      'wrap-up:success',
+      'orchestrate:success',
     ]);
-    // The loop's steps carry their attempt (api.md 3.6): the analysis's.
-    expect(
-      run.steps.filter((s) => s.attempt !== undefined).map((s) => s.id),
-    ).toEqual(['analyse', 'validate']);
-    expect(run.output).toMatchObject({
-      sqlQueries: 1,
-      failedQueries: 0,
-      answer: 'Brazil won.',
-    });
-    // v2's bar still moves from its steps, as in a chat.
-    expect(events.some((e) => e.type === 'workflow')).toBe(true);
-  });
-
-  it("a Data Readiness agent host forwards tool-progress and runs over its kind's datasets", async () => {
-    const ctx = build({
-      chunks: [
-        {
-          type: 'tool-call',
-          payload: {
-            toolCallId: 'c1',
-            toolName: 'assess_data_readiness',
-            args: { dataset: 'World Cup' },
-          },
-        },
-        {
-          type: 'data-readiness-progress',
-          data: {
-            phase: 'profiling',
-            message: 'Profiling 1 of 2',
-            done: 1,
-            total: 2,
-          },
-        },
-        { type: 'text-delta', payload: { text: 'Assessed.' } },
-      ],
-    });
-    const { events, view } = await agentHostTurn(
-      ctx,
-      'data-readiness',
-      'Assess the readiness of this dataset',
-    );
-    const progress = events.find((e) => e.type === 'tool-progress');
-    expect(JSON.parse(progress?.content ?? '{}')).toEqual({
-      tool: 'assess_data_readiness',
-      phase: 'profiling',
-      message: 'Profiling 1 of 2',
-      done: 1,
-      total: 2,
-    });
-    // Its PostgreSQL and Databricks datasets; never the REST one.
-    expect(view.datasets).toEqual(['World Cup']);
-    expect(ctx.calls['data-readiness'][0].input).toEqual([
-      { role: 'user', content: 'Assess the readiness of this dataset' },
-    ]);
-  });
-});
-
-/** The message of a `tool-progress` event. */
-function progressMessage(event: unknown): string {
-  const { content } = event as { content?: string };
-  return (JSON.parse(content ?? '{}') as { message: string }).message;
-}
-
-/** The data-readiness service: its phases, and the calls the tools make. */
-function readinessService() {
-  return {
-    prepare: jest.fn((input: { runId?: string }) =>
-      Promise.resolve({
-        datasource: { id: 'ds-pg', name: 'World Cup DB' },
-        kind: 'postgres',
-        ...(input.runId ? { runId: input.runId } : {}),
-      }),
-    ),
-    profileSource: jest.fn().mockResolvedValue({
-      sourceId: 'ds-pg',
-      sourceType: 'postgres',
-      entities: [{ namespace: 'public', name: 'matches' }],
-      relationships: [],
-    }),
-    scoreProfile: jest.fn(() => ({ ...READINESS_REPORT })),
-    saveReport: jest.fn((report: ReadinessReport) => Promise.resolve(report)),
-    get: jest.fn().mockResolvedValue(READINESS_REPORT),
-    list: jest.fn().mockResolvedValue({ reports: [] }),
-    assess: jest.fn(),
-  };
-}
-
-describe('a v2 run that builds a visual (agents.md 5.11, workflows R41)', () => {
-  const BUILT = {
-    id: 'v-1',
-    title: 'Wins per team',
-    description: 'Wins',
-    path: 'visuals/v-1',
-    sourceMessageAt: '2026-01-01T00:00:00.000Z',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    currentVersion: 1,
-    versions: [],
-  };
-
-  it('designs the visual from the written answer and the rows, stores it with the session and logs its creation beside the answer', async () => {
-    const createFromAnswer = jest
-      .fn()
-      .mockResolvedValue({ metadata: BUILT, bundle: {} });
-    const ctx = build({ visuals: { createFromAnswer } });
-    await ctx.sessions.onModuleInit();
-    const { run } = await runOf(ctx, { ...V2_INPUT, buildVisual: true });
-
-    expect(run.status).toBe('success');
-    const stepLines = run.steps.map((s) => `${s.id}:${s.status}`);
-    expect(stepLines.indexOf('build-visual:success')).toBe(
-      stepLines.indexOf('write-answer:success') + 1,
-    );
-    expect(createFromAnswer).toHaveBeenCalledTimes(1);
-    const [, source] = createFromAnswer.mock.calls[0] as [
-      unknown,
-      { question: string; answer: string; at: string; data: unknown[] },
-    ];
-    expect(source.question).toBe('Who won?');
-    expect(source.answer).toBe(run.answer?.content);
-    expect(source.data.length).toBeGreaterThan(0);
-    // The turn's stop reaches the designer (agents.md 6.7).
-    expect((createFromAnswer.mock.calls[0] as unknown[])[2]).toBeInstanceOf(
-      AbortSignal,
-    );
-    // The answer is stored at the time the visual names as its source.
-    expect(run.answer?.at).toBe(source.at);
-    expect((run.visualizations ?? []).map((v) => v.id)).toEqual(['v-1']);
-    expect(
-      run.steps.find((s) => s.id === 'build-visual')?.output,
-    ).toMatchObject({ visual: { visualId: 'v-1', title: 'Wins per team' } });
-    expect(run.events?.at(-1)?.content).toContain(
-      'Created interactive visual "Wins per team" (v1).',
-    );
-  });
-
-  it('keeps the answer when the design fails, saying why in the step', async () => {
-    const createFromAnswer = jest
-      .fn()
-      .mockRejectedValue(new Error('The designer is down'));
-    const ctx = build({ visuals: { createFromAnswer } });
-    await ctx.sessions.onModuleInit();
-    const { run } = await runOf(ctx, { ...V2_INPUT, buildVisual: true });
-    expect(run.status).toBe('success');
+    // Michael's answer is the run's.
+    expect(run.output).toMatchObject({ answer: 'Brazil won.' });
     expect(run.answer?.content).toBe('Brazil won.');
-    expect(run.visualizations ?? []).toEqual([]);
-    expect(
-      run.steps.find((s) => s.id === 'build-visual')?.output,
-    ).toMatchObject({
-      visual: {
-        error: expect.stringContaining('The designer is down') as unknown,
-      },
-    });
-  });
-
-  it('skips Build visual when the run turns it off', async () => {
-    const createFromAnswer = jest.fn();
-    const ctx = build({ visuals: { createFromAnswer } });
-    await ctx.sessions.onModuleInit();
-    const { run } = await runOf(ctx, V2_INPUT);
-    expect(run.steps.map((s) => `${s.id}:${s.status}`)).toContain(
-      'build-visual:skipped',
-    );
-    expect(createFromAnswer).not.toHaveBeenCalled();
-    expect(run.visualizations ?? []).toEqual([]);
-  });
-
-  it("asked alone (agents.md 5.21), Ryan designs a new visual from the earlier answer's rows, the follow-up as his instruction, and no query runs", async () => {
-    const createFromAnswer = jest
-      .fn()
-      .mockResolvedValue({ metadata: BUILT, bundle: {} });
-    const ctx = build({ visuals: { createFromAnswer } });
-    await ctx.sessions.onModuleInit();
-    const first = await runOf(ctx, V2_INPUT);
-    const earlierRecords = first.run.answer?.data ?? [];
-    expect(earlierRecords).toHaveLength(1);
-
-    const { run } = await runOf(
-      ctx,
-      { question: 'As a bar chart', datasets: ['World Cup'] },
-      { context: { fromRunId: first.run.id, askStep: 'build-visual' } },
-    );
-
-    expect(run.status).toBe('success');
-    expect(
-      run.steps
-        .filter((step) => step.status !== 'skipped')
-        .map((step) => `${step.id}:${step.status}`),
-    ).toEqual(['build-visual:success']);
-    // One designer call, no new query or model step.
-    expect(createFromAnswer).toHaveBeenCalledTimes(1);
-    expect(ctx.calls['insights-analyst']).toHaveLength(1);
-    expect(ctx.mastra.planAnalysis).toHaveBeenCalledTimes(1);
-    expect(ctx.mastra.writeAnswer).toHaveBeenCalledTimes(1);
-    const [, source] = createFromAnswer.mock.calls[0] as [
-      unknown,
-      {
-        question: string;
-        answer: string;
-        at: string;
-        data: unknown[];
-        instruction?: string;
-      },
-    ];
-    expect(source).toMatchObject({
-      question: 'Who won?',
-      answer: first.run.answer?.content,
-      instruction: 'As a bar chart',
-    });
-    expect(source.data).toEqual(earlierRecords);
-    // The code-written answer carries the earlier records once, with their
-    // evidence, at the time the visual names as its source.
-    expect(run.answer?.content).toBe(
-      `Here's a new visual of the earlier answer: "Wins per team".`,
-    );
-    expect(run.answer?.visual).toBeUndefined();
-    expect(run.answer?.data).toEqual(earlierRecords);
-    expect(run.answer?.evidence).toHaveLength(1);
-    expect(run.answer?.at).toBe(source.at);
-    expect(
-      run.steps.find((s) => s.id === 'build-visual')?.output,
-    ).toMatchObject({ visual: { visualId: 'v-1', title: 'Wins per team' } });
-    expect(run.events?.at(-1)?.content).toContain(
-      'Created interactive visual "Wins per team" (v1).',
-    );
-  });
-
-  it("asked alone, a design that fails is the answer's news and the step still ends done", async () => {
-    const createFromAnswer = jest
-      .fn()
-      .mockRejectedValue(new Error('The designer is down'));
-    const ctx = build({ visuals: { createFromAnswer } });
-    await ctx.sessions.onModuleInit();
-    const first = await runOf(ctx, V2_INPUT);
-    const { run } = await runOf(
-      ctx,
-      { question: 'As a bar chart', datasets: ['World Cup'] },
-      { context: { fromRunId: first.run.id, askStep: 'build-visual' } },
-    );
-    expect(run.status).toBe('success');
-    expect(run.answer?.content).toContain(
-      "I couldn't build a new visual: The designer is down",
-    );
-    expect(
-      run.steps.find((s) => s.id === 'build-visual')?.output,
-    ).toMatchObject({
-      visual: {
-        error: expect.stringContaining('The designer is down') as unknown,
-      },
-    });
-    expect(run.events ?? []).toEqual([]);
+    // A built-in agent's steps are its run's events, never a prompt's bar.
+    expect(events.some((e) => e.type === 'workflow')).toBe(false);
   });
 });
 
-describe('an Assess Data Readiness run (agents.md 5.13; data-readiness R2)', () => {
-  /** The agent reads the stored report, then explains it. */
-  const EXPLAIN_CHUNKS = [
-    {
-      type: 'tool-call',
-      payload: {
-        toolCallId: 'g0',
-        toolName: 'get_readiness_report',
-        args: { reportId: 'r-wc' },
-      },
-    },
-    {
-      type: 'tool-result',
-      payload: {
-        toolCallId: 'g0',
-        toolName: 'get_readiness_report',
-        result: { report: READINESS_REPORT, summary: { reportId: 'r-wc' } },
-      },
-    },
-    { type: 'text-delta', payload: { text: 'World Cup is Managed (84).' } },
-  ];
-
-  async function readinessRun(
-    ctx: Ctx,
-    input: Record<string, unknown>,
-    signal?: AbortSignal,
-  ) {
-    await ctx.sessions.onModuleInit();
-    const events: RunStreamEvent[] = [];
-    const prepared = await ctx.runs.prepare(READINESS_WORKFLOW.id, { input });
-    const run = await ctx.runs.stream(prepared, (e) => events.push(e), signal);
-    return { events, run };
-  }
-
-  it('profiles, scores and stores in code, then the agent explains the stored report once', async () => {
-    const readiness = readinessService();
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    const { events, run } = await readinessRun(ctx, { dataset: 'World Cup' });
-
-    expect(run.status).toBe('success');
-    expect(run.steps.map((s) => `${s.id}:${s.status}`)).toEqual([
-      'resolve-dataset:success',
-      'profile-source:success',
-      'score-readiness:success',
-      // No reference images (workflows R35).
-      'read-images:skipped',
-      'save-report:success',
-      'explain-report:success',
-      'finding-rows:success',
-      'wrap-up:success',
-    ]);
-    // One assessment of the run's dataset, recorded with the run; the
-    // agent never runs a second one.
-    expect(readiness.prepare).toHaveBeenCalledWith({
-      datasourceId: 'ds-pg',
-      entities: ['wc.public.matches'],
-      runId: run.id,
-    });
-    expect(readiness.saveReport).toHaveBeenCalledTimes(1);
-    expect(readiness.assess).not.toHaveBeenCalled();
-    // The agent answers the default question, told to read the stored
-    // report, with assess_data_readiness refusing (agents.md 3.13).
-    expect(ctx.calls['data-readiness']).toHaveLength(1);
-    const [call] = ctx.calls['data-readiness'];
-    expect(call.input).toEqual([
-      { role: 'user', content: 'Assess the readiness of this dataset' },
-    ]);
-    expect(call.options.context.at(-1)?.content).toContain(
-      'stored readiness report r-wc',
-    );
-    // The block carries the stored report's summary, as get_readiness_report
-    // hands it to the model (data-readiness R4): no call needed to read it.
-    expect(call.options.context.at(-1)?.content).toBe(
-      explainReportBlock({
-        dataset: 'World Cup',
-        reportId: 'r-wc',
-        summary: readinessModelOutput({
-          report: READINESS_REPORT,
-          summary: readinessSummary(READINESS_REPORT),
-        }),
-      }),
-    );
-    expect(
-      call.options.requestContext.values.get('readiness-assessed-report'),
-    ).toBe('r-wc');
-    // The answer carries the report: its card and scorecard (R5).
-    expect(events.filter((e) => e.type === 'readiness-report')).not.toEqual([]);
-    expect(run.answer).toMatchObject({
-      content: 'World Cup is Managed (84).',
-      readinessReport: { reportId: 'r-wc' },
-    });
-    expect(run.output).toMatchObject({
-      reportId: 'r-wc',
-      overallScore: 84,
-      maturity: 'Managed',
-      findingCount: 1,
-      answer: 'World Cup is Managed (84).',
-    });
-  });
-
-  // Roadmap 1.28.11; data-readiness R34: the rows behind each top finding
-  // are a source of the answer, ahead of the agent's own records.
-  it("records the rows behind each top finding as the answer's sources, a failed query as a failed one, and leaves the agent's input as it was", async () => {
-    const readiness = readinessService();
-    const report: ReadinessReport = {
-      ...READINESS_REPORT,
-      findings: [
-        ...READINESS_REPORT.findings,
-        {
-          dimension: 'uniqueness',
-          level: 'entity',
-          namespace: 'public',
-          entity: 'matches',
-          field: 'match_id',
-          severity: 'high',
-          measured: '2 duplicate row(s)',
-          description: 'The primary key (match_id) has 2 duplicate row(s).',
-          recommendation: 'De-duplicate.',
-        },
-        {
-          dimension: 'accessibility',
-          level: 'source',
-          severity: 'medium',
-          measured: '1 of 2 table(s) not readable',
-          description: 'One table cannot be read.',
-          recommendation: 'Grant access.',
-        },
-      ],
-    };
-    readiness.scoreProfile.mockReturnValue({ ...report });
-    const runReadOnlySql = jest.fn((datasourceId: string, sql: string) =>
-      sql.includes('IS NULL')
-        ? Promise.resolve({
-            columns: ['winner', 'matching_rows'],
-            rows: [{ winner: null, matching_rows: 1 }],
-            totalRows: 1,
-          })
-        : Promise.reject(new Error('relation "public.matches" is locked')),
-    );
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness, runReadOnlySql });
-    const { events, run } = await readinessRun(ctx, { dataset: 'World Cup' });
-
-    expect(run.status).toBe('success');
-    expect(run.steps.map((s) => `${s.id}:${s.status}`)).toContain(
-      'finding-rows:success',
-    );
-    // Most severe first (the summary's order), at most 20; nothing for
-    // accessibility. Each on the report's datasource, capped at 200 rows.
-    expect(runReadOnlySql.mock.calls.map((call) => call[0])).toEqual([
-      'ds-pg',
-      'ds-pg',
-    ]);
-    expect((runReadOnlySql.mock.calls as unknown[][]).map((c) => c[2])).toEqual(
-      [200, 200],
-    );
-    expect(run.answer?.data?.slice(0, 2)).toEqual([
-      {
-        tool: 'run_readonly_sql',
-        input:
-          'SELECT "match_id", COUNT(*) AS occurrences FROM "public"."matches" GROUP BY "match_id" HAVING COUNT(*) > 1 ORDER BY occurrences DESC, "match_id"',
-        error: 'relation "public.matches" is locked',
-        rationale: 'Values of match_id that repeat in public.matches',
-      },
-      {
-        tool: 'run_readonly_sql',
-        input:
-          'SELECT *, CAST(COUNT(*) OVER () AS INTEGER) AS matching_rows FROM "public"."matches" WHERE "winner" IS NULL',
-        columns: ['winner', 'matching_rows'],
-        rows: [{ winner: null, matching_rows: 1 }],
-        rowCount: 1,
-        rationale: 'Rows where winner is empty in public.matches',
-        // Only its count links a figure (agent-answers R69).
-        figureColumns: ['matching_rows'],
-      },
-    ]);
-    expect(run.answer?.evidence?.slice(0, 2)).toEqual([
-      { index: 0, datasourceId: 'ds-pg', rowLimit: 200 },
-      expect.objectContaining({
-        index: 1,
-        datasourceId: 'ds-pg',
-        totalRows: 1,
-        rowLimit: 200,
-        coverage: expect.any(String) as unknown,
-      }),
-    ]);
-    // Each source shows in the run's stream as a SQL call and its result.
-    const shown = events
-      .filter((e) => e.type === 'tool-result')
-      .map((e) => JSON.parse((e as { content: string }).content) as object);
-    expect(shown).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          tool: 'run_readonly_sql',
-          rationale: 'Rows where winner is empty in public.matches',
-          rowCount: 1,
-        }),
-      ]),
-    );
-    // The agent's input is unchanged: the same question and no block that
-    // carries the finding queries (out of scope of 1.28.11).
-    const [call] = ctx.calls['data-readiness'];
-    expect(call.input).toEqual([
-      { role: 'user', content: 'Assess the readiness of this dataset' },
-    ]);
-    expect(
-      call.options.context.some((block) => block.content.includes('SELECT')),
-    ).toBe(false);
-    expect(run.answer?.content).toBe('World Cup is Managed (84).');
-  });
-
-  // agents.md 5.13: the rows behind findings run while the agent explains
-  // the report; their sources still come first, in their own order.
-  it("keeps the finding rows the answer's first sources, and the Q refs in that order, when the agent ran a query during Explain report", async () => {
-    const readiness = readinessService();
-    readiness.scoreProfile.mockReturnValue({
-      ...READINESS_REPORT,
-      findings: [
-        ...READINESS_REPORT.findings,
-        {
-          dimension: 'uniqueness',
-          level: 'entity',
-          namespace: 'public',
-          entity: 'matches',
-          field: 'match_id',
-          severity: 'high',
-          measured: '2 duplicate row(s)',
-          description: 'The primary key (match_id) has 2 duplicate row(s).',
-          recommendation: 'De-duplicate.',
-        },
-      ],
-    });
-    // The finding queries end only once the agent has answered.
-    let explained!: () => void;
-    const agentDone = new Promise<void>((done) => (explained = done));
-    const runReadOnlySql = jest.fn(async (_id: string, sql: string) => {
-      await agentDone;
-      return {
-        columns: sql.includes('IS NULL')
-          ? ['winner', 'matching_rows']
-          : ['match_id', 'occurrences'],
-        rows: sql.includes('IS NULL')
-          ? [{ winner: null, matching_rows: 1 }]
-          : [{ match_id: 7, occurrences: 2 }],
-        totalRows: 1,
-      };
-    });
-    const AGENT_SQL = 'SELECT winner FROM matches';
-    const chunks = [
-      ...EXPLAIN_CHUNKS.slice(0, 2),
-      {
-        type: 'tool-call',
-        payload: {
-          toolCallId: 'q0',
-          toolName: 'run_readonly_sql',
-          args: { sql: AGENT_SQL, rationale: 'Who won.' },
-        },
-      },
-      {
-        type: 'tool-result',
-        payload: {
-          toolCallId: 'q0',
-          toolName: 'run_readonly_sql',
-          result: { columns: ['winner'], rows: [{ winner: 'Brazil' }] },
-        },
-      },
-      EXPLAIN_CHUNKS[2],
-    ];
-    const ctx = build({ chunks, readiness, runReadOnlySql });
-    const events: RunStreamEvent[] = [];
-    await ctx.sessions.onModuleInit();
-    const prepared = await ctx.runs.prepare(READINESS_WORKFLOW.id, {
-      input: { dataset: 'World Cup' },
-    });
-    const running = ctx.runs.stream(prepared, (e) => {
-      events.push(e);
-      if (e.type === 'text') explained();
-    });
-    const run = await running;
-
-    expect(run.status).toBe('success');
-    const sources = (run.answer?.data ?? []).map((record) => record.input);
-    expect(sources).toHaveLength(3);
-    expect(sources.at(-1)).toBe(AGENT_SQL);
-    expect(sources.slice(0, 2).every((sql) => sql !== AGENT_SQL)).toBe(true);
-    // The queries `explore_result` pages are numbered in that same order.
-    const [call] = ctx.calls['data-readiness'];
-    const explorable = call.options.requestContext.values.get(
-      'explorable-queries',
-    ) as { ref: string; sql: string }[];
-    expect(explorable.map((query) => query.ref)).toEqual(['Q1', 'Q2', 'Q3']);
-    expect(explorable.map((query) => query.sql)).toEqual(sources);
-  });
-
-  it('fails at Read images before Save report stores anything when Zoe fails', async () => {
-    const readiness = readinessService();
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    jest.mocked(writeWorkspaceFile).mockResolvedValue(undefined);
-    jest.mocked(readWorkspaceImage).mockResolvedValue({
-      path: 'inputs/images/1.png',
-      data: PNG_BYTES,
-      mediaType: 'image/png',
-    });
-    ctx.mastra.readImages.mockRejectedValue(
-      new Error('The Image Reader returned an error'),
-    );
-    try {
-      const { run } = await readinessRun(ctx, {
-        dataset: 'World Cup',
-        images: [PNG_URL],
-      });
-      expect(run.status).toBe('failed');
-      expect(run.error).toContain('The Image Reader returned an error');
-      expect(run.steps.find((step) => step.id === 'read-images')?.status).toBe(
-        'failed',
-      );
-      expect(readiness.saveReport).not.toHaveBeenCalled();
-      expect(ctx.calls['data-readiness'] ?? []).toEqual([]);
-    } finally {
-      jest.mocked(writeWorkspaceFile).mockReset();
-      jest.mocked(readWorkspaceImage).mockReset();
-    }
-  });
-
-  // The no-progress watchdog (workflows spec), scaled down: a profile
-  // that reports progress for four times the limit is not ended by it.
-  it("reports the profile's progress while Profile source runs, so a long profile is not ended as stalled, and never after the step ended", async () => {
-    const PROFILE = {
-      sourceId: 'ds-pg',
-      sourceType: 'postgres',
-      entities: [{ namespace: 'public', name: 'matches' }],
-      relationships: [],
-    };
-    const longProfile = (reports: boolean) =>
-      jest.fn(
-        async (
-          _prepared: unknown,
-          options: { onProgress?: ReadinessProgressListener } = {},
-        ) => {
-          for (let done = 1; done <= 8; done += 1) {
-            await new Promise((resolve) => setTimeout(resolve, 50));
-            if (reports) {
-              options.onProgress?.({
-                phase: 'profiling',
-                message: `Profiling ${done} of 8`,
-                done,
-                total: 8,
-              });
-            }
-          }
-          // A late update, after the step ended, is not reported.
-          setTimeout(
-            () => options.onProgress?.({ phase: 'profiling', message: 'Late' }),
-            0,
-          );
-          return PROFILE;
-        },
-      );
-    const plainCtx = build({
-      chunks: EXPLAIN_CHUNKS,
-      readiness: readinessService(),
-    });
-    const plain = await readinessRun(plainCtx, { dataset: 'World Cup' });
-
-    const readiness = readinessService();
-    readiness.profileSource = longProfile(true);
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    ctx.runs.idleLimitMs = 100;
-    const { events, run } = await readinessRun(ctx, { dataset: 'World Cup' });
-    expect(run.status).toBe('success');
-    const progress = events
-      .map((event, index) => ({ event, index }))
-      .filter(({ event }) => event.type === 'tool-progress');
-    expect(progress.map(({ event }) => progressMessage(event))).toEqual(
-      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Profiling ${n} of 8`),
-    );
-    const stepAt = (status: string) =>
-      events.findIndex(
-        (e) =>
-          e.type === 'step' && e.id === 'profile-source' && e.status === status,
-      );
-    expect(progress[0].index).toBeGreaterThan(stepAt('running'));
-    expect(progress.at(-1)!.index).toBeLessThan(stepAt('success'));
-    // The progress changes nothing stored: the steps' outputs, the answer.
-    const outputs = (r: WorkflowRun) =>
-      r.steps.map((s) => ({ id: s.id, status: s.status, output: s.output }));
-    expect(outputs(run)).toEqual(outputs(plain.run));
-    expect(run.answer?.content).toBe(plain.run.answer?.content);
-    expect(run.output).toEqual(plain.run.output);
-    expect(ctx.calls['data-readiness'][0].options.context).toEqual(
-      plainCtx.calls['data-readiness'][0].options.context,
-    );
-
-    // The same profile reporting nothing is ended by the watchdog.
-    const silent = readinessService();
-    silent.profileSource = longProfile(false);
-    const silentCtx = build({ chunks: EXPLAIN_CHUNKS, readiness: silent });
-    silentCtx.runs.idleLimitMs = 100;
-    const stalled = await readinessRun(silentCtx, { dataset: 'World Cup' });
-    expect(stalled.run.status).toBe('failed');
-  });
-
-  it('reports no profile progress after a Stop', async () => {
-    const readiness = readinessService();
-    const abort = new AbortController();
-    readiness.profileSource = jest.fn(
-      async (
-        _prepared: unknown,
-        options: { onProgress?: ReadinessProgressListener } = {},
-      ) => {
-        options.onProgress?.({ phase: 'profiling', message: 'Before' });
-        abort.abort();
-        options.onProgress?.({ phase: 'profiling', message: 'After' });
-        await Promise.resolve();
-        throw new Error('aborted');
-      },
-    ) as never;
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    await ctx.sessions.onModuleInit();
-    // The turn itself, so nothing between it and the test drops an event.
-    const events: StreamEvent[] = [];
-    const host = await ctx.sessions.createRunHost({
-      runId: 'stop-profile',
-      workflowId: READINESS_WORKFLOW.id,
-      name: 'Assess Data Readiness',
-      datasets: ['World Cup'],
-    });
-    await ctx.sessions.streamRunTurn(
-      host.id,
-      'Assess the readiness of this dataset',
-      (e) => events.push(e),
-      abort.signal,
-      false,
-      () => undefined,
-    );
-    expect(readiness.profileSource).toHaveBeenCalledTimes(1);
-    const messages = events
-      .filter((e) => e.type === 'tool-progress')
-      .map(progressMessage);
-    expect(messages).toEqual(['Before']);
-  });
-
-  it('fails at Profile source with the datasource named when it cannot be reached, storing nothing', async () => {
-    const readiness = readinessService();
-    readiness.profileSource.mockRejectedValue(
-      new BadGatewayException('connect ECONNREFUSED'),
-    );
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    const { run } = await readinessRun(ctx, { dataset: 'World Cup' });
-    expect(run.status).toBe('failed');
-    expect(run.error).toContain(
-      'Could not reach "World Cup DB": connect ECONNREFUSED',
-    );
-    expect(readiness.saveReport).not.toHaveBeenCalled();
-    expect(ctx.calls['data-readiness']).toEqual([]);
-  });
-
-  it('refuses a dataset that is not PostgreSQL or Databricks before the run', async () => {
-    const ctx = build({ readiness: readinessService() });
-    await ctx.sessions.onModuleInit();
-    await expect(
-      ctx.runs.prepare(READINESS_WORKFLOW.id, {
-        input: { dataset: 'Orders API' },
-      }),
-    ).rejects.toThrow('is not a PostgreSQL or Databricks dataset');
-  });
-
-  // Reference images (workflows R35; agents.md 2.15, 5.13).
-  it("adds Zoe's notes after the report block when the run has images, and leaves the context as it was without", async () => {
-    const readiness = readinessService();
-    const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness });
-    jest.mocked(writeWorkspaceFile).mockResolvedValue(undefined);
-    jest.mocked(readWorkspaceImage).mockResolvedValue({
-      path: 'inputs/images/1.png',
-      data: PNG_BYTES,
-      mediaType: 'image/png',
-    });
-    ctx.mastra.readImages.mockResolvedValue({
-      imageNotes: IMAGE_NOTES,
-      imageCount: 1,
-      stopped: false,
-    });
-    const plain = await readinessRun(ctx, { dataset: 'World Cup' });
-    const noted = await readinessRun(ctx, {
-      dataset: 'World Cup',
-      images: [PNG_URL],
-    });
-    expect(plain.run.status).toBe('success');
-    expect(noted.run.status).toBe('success');
-    expect(
-      noted.run.steps.find((step) => step.id === 'read-images'),
-    ).toMatchObject({ id: 'read-images', status: 'success' });
-    const [before, after] = ctx.calls['data-readiness'].map((call) =>
-      call.options.context.map((block) => block.content),
-    );
-    // Without images: the report block is the last one, as before.
-    expect(before.at(-1)).toContain('stored readiness report');
-    // With images: the same blocks, then the notes.
-    expect(after.slice(0, -1)).toHaveLength(before.length);
-    expect(after.at(-2)).toContain('stored readiness report');
-    expect(after.at(-1)).toBe(IMAGE_NOTES);
-    expect(ctx.mastra.readImages).toHaveBeenCalledTimes(1);
-    jest.mocked(writeWorkspaceFile).mockReset();
-    jest.mocked(readWorkspaceImage).mockReset();
-  });
-
-  // agents.md 5.13: Rows behind findings waits for queries Save report
-  // started; each one done while it waits is a progress line, so a slow
-  // warehouse never trips the run's no-progress watchdog (15 minutes).
-  it('reports each finding query done while Rows behind findings waits, so a slow warehouse never ends the run as stalled', async () => {
-    jest.useFakeTimers({
-      doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
-    });
-    try {
-      const readiness = readinessService();
-      const fields = Array.from({ length: 20 }, (_v, at) => `field_${at}`);
-      readiness.scoreProfile.mockReturnValue({
-        ...READINESS_REPORT,
-        findings: fields.map((field) => ({
-          ...READINESS_REPORT.findings[0],
-          field,
-          severity: 'high' as const,
-          description: `${field} is null`,
-        })),
-      });
-      // Each statement takes four minutes; four run at a time, so the
-      // twenty take twenty minutes in all.
-      const runReadOnlySql = jest.fn(
-        () =>
-          new Promise((done) =>
-            setTimeout(
-              () =>
-                done({
-                  columns: ['matching_rows'],
-                  rows: [{ matching_rows: 1 }],
-                  totalRows: 1,
-                }),
-              4 * 60_000,
-            ),
-          ),
-      );
-      const ctx = build({ chunks: EXPLAIN_CHUNKS, readiness, runReadOnlySql });
-      const ran = readinessRun(ctx, { dataset: 'World Cup' });
-      for (let minute = 0; minute < 24; minute++) {
-        await jest.advanceTimersByTimeAsync(60_000);
-      }
-      const { events, run } = await ran;
-      expect(run.status).toBe('success');
-      expect(runReadOnlySql).toHaveBeenCalledTimes(20);
-      const lines = events
-        .filter((e) => e.type === 'reasoning')
-        .map((e) => (e as { content: string }).content);
-      expect(lines).toContain('Read the rows behind 4 findings\n');
-      expect(lines.at(-1)).toBe('Read the rows behind 20 findings\n');
-      // The sources are the answer's first records, in query order.
-      expect(
-        run.answer?.data?.slice(0, 20).map((record) => record.rationale),
-      ).toEqual(
-        fields.map((field) => expect.stringContaining(field) as unknown),
-      );
-    } finally {
-      jest.useRealTimers();
-    }
-  });
-});
-
-/** Read images' notes as a stand-in model returns them (agents.md 2.15). */
-const IMAGE_NOTES = '## Reference images\nA bar chart of goals per team.';
-/** Bytes with the PNG signature, as the input check requires. */
-const PNG_BYTES = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.from('chart'),
-]);
-const PNG_URL = `data:image/png;base64,${PNG_BYTES.toString('base64')}`;
-
-/** A plan that asks the user first (agents.md 5.11). */
-const ASKING_PLAN = planOf(
-  {
-    needsClarification: true,
-    clarification: {
-      question: 'Dominant by what measure?',
-      options: ['Matches won', 'Goals scored'],
-    },
-  },
-  'Which team was the most dominant?',
-);
-
-/** The agent asks the user mid-analysis (`ask_clarification`). */
-const ASK_CHUNKS = [
+/** Avery asks the user first (`ask_clarification`, agents.md 5.23). */
+const AVERY_ASKS = [
   {
     type: 'tool-call',
     payload: {
       toolCallId: 'a0',
       toolName: 'ask_clarification',
       args: {
-        question: 'Which tournament?',
-        options: '2018 — Russia\n2022 — Qatar',
+        question: 'Dominant by what measure?',
+        options: 'Matches won\nGoals scored',
       },
     },
   },
   { type: 'text-delta', payload: { text: 'Never reached.' } },
 ];
 
+/** Avery's next stream asks the user (AVERY_ASKS); the ones after it answer. */
+function averyAsksOnce(ctx: Ctx): void {
+  ctx.registry['chief-of-staff'].stream.mockImplementationOnce(
+    (input: unknown, opts: StreamCall['options']) => {
+      ctx.calls['chief-of-staff'].push({ input, options: opts });
+      return Promise.resolve({
+        fullStream: streamOf(AVERY_ASKS),
+        text: Promise.resolve(''),
+      });
+    },
+  );
+}
+
 const stepLine = (s: { id: string; status: string; attempt?: number }) =>
   `${s.id}:${s.status}${s.attempt ? `#${s.attempt}` : ''}`;
 
-describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
-  it('suspends at Plan: the waiting step, input-required, then done with the run suspended', async () => {
+describe('an Avery + Michael run that waits for the user (api.md 119, 138; ADR-0043)', () => {
+  it('suspends at Orchestrate: the waiting step, input-required, then done with the run suspended', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
+    averyAsksOnce(ctx);
     const { events, run } = await runOf(ctx, {
       question: 'Which team was the most dominant?',
       datasets: ['World Cup'],
@@ -2126,14 +952,14 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     const tail = events.slice(-3);
     expect(tail[0]).toMatchObject({
       type: 'step',
-      id: 'plan',
+      id: 'orchestrate',
       status: 'suspended',
     });
     expect(tail[1]).toEqual({
       type: 'input-required',
       runId: run.id,
-      stepId: 'plan',
-      title: 'Plan',
+      stepId: 'orchestrate',
+      title: 'Orchestrate',
       question: 'Dominant by what measure?',
       options: ['Matches won', 'Goals scored'],
       expiresAt: expect.any(String) as unknown,
@@ -2141,8 +967,8 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     expect(tail[2]).toMatchObject({ type: 'done', run: { id: run.id } });
     expect(run.status).toBe('suspended');
     expect(run.waitingFor).toEqual({
-      stepId: 'plan',
-      title: 'Plan',
+      stepId: 'orchestrate',
+      title: 'Orchestrate',
       question: 'Dominant by what measure?',
       options: ['Matches won', 'Goals scored'],
       since: expect.any(String) as unknown,
@@ -2151,12 +977,7 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     expect(
       Date.parse(run.waitingFor!.expiresAt) - Date.parse(run.waitingFor!.since),
     ).toBeGreaterThanOrEqual(30 * 60 * 1000 - 1000);
-    // Only the steps that ran: the rest may still run.
-    expect(run.steps.map(stepLine)).toEqual([
-      'receive-question:success',
-      'load-catalog:success',
-      'plan:suspended',
-    ]);
+    expect(run.steps.map(stepLine)).toEqual(['orchestrate:suspended']);
     expect(run.finishedAt).toBeUndefined();
     expect(run.answer).toBeUndefined();
     // Stored as such.
@@ -2164,47 +985,33 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     expect(await ctx.runsRepository.listSuspended()).toEqual([
       expect.objectContaining({ id: run.id }),
     ]);
-    // No agent turn ran: Plan asked first.
+    // Michael never ran: Avery asked first.
     expect(ctx.calls['insights-analyst']).toHaveLength(0);
     expect(ctx.discards.count).toBe(0);
   });
 
-  it('resumes the same run with the answer: Plan plans again with it, then the analysis and the answer', async () => {
+  it('resumes the same run with the answer: Avery goes on with her question and the trimmed answer', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
+    averyAsksOnce(ctx);
     const started = await runOf(ctx, {
       question: 'Which team was the most dominant?',
       datasets: ['World Cup'],
-      buildVisual: false,
     });
     const { events, run } = await resumeOf(ctx, started.run.id, {
-      stepId: 'plan',
+      stepId: 'orchestrate',
       answer: '  Matches won ',
     });
     expect(events[0]).toEqual({
       type: 'run',
       runId: started.run.id,
-      workflowId: 'answer-business-question',
+      workflowId: 'orchestrated-answer-michael',
     });
     const steps = events.filter(
       (e): e is Extract<RunStreamEvent, { type: 'step' }> => e.type === 'step',
     );
     expect(steps.map(stepLine)).toEqual([
-      'plan:running',
-      'plan:success',
-      'analyse:running#1',
-      'analyse:success#1',
-      'validate:running#1',
-      'validate:success#1',
-      'write-answer:running',
-      'write-answer:success',
-      'wrap-up:running',
-      'wrap-up:success',
-      'read-images:skipped',
-      'build-visual:skipped',
+      'orchestrate:running',
+      'orchestrate:success',
     ]);
     expect(events.at(-1)).toMatchObject({ type: 'done' });
     expect(events.some((e) => e.type === 'input-required')).toBe(false);
@@ -2212,27 +1019,17 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     expect(run.status).toBe('success');
     expect(run.waitingFor).toBeUndefined();
     expect(run.answer?.content).toBe('Brazil won.');
-    expect(run.steps.map(stepLine)).toEqual([
-      'read-images:skipped',
-      'receive-question:success',
-      'load-catalog:success',
-      'plan:success',
-      'analyse:success#1',
-      'validate:success#1',
-      'write-answer:success',
-      'build-visual:skipped',
-      'wrap-up:success',
-    ]);
-    // Plan planned again with its question and the trimmed answer.
-    expect(ctx.mastra.planAnalysis).toHaveBeenCalledTimes(2);
-    expect(ctx.mastra.planAnalysis.mock.calls[1][0]).toMatchObject({
-      question: 'Which team was the most dominant?',
-      answered: {
-        question: 'Dominant by what measure?',
-        options: ['Matches won', 'Goals scored'],
-        answer: 'Matches won',
+    expect(run.steps.map(stepLine)).toEqual(['orchestrate:success']);
+    // Avery ran again with the question, her question and the answer.
+    expect(ctx.calls['chief-of-staff']).toHaveLength(2);
+    expect(ctx.calls['chief-of-staff'][1].input).toEqual([
+      { role: 'user', content: 'Which team was the most dominant?' },
+      {
+        role: 'assistant',
+        content: 'Dominant by what measure?\n- Matches won\n- Goals scored',
       },
-    });
+      { role: 'user', content: 'Matches won' },
+    ]);
     const stored = await ctx.runs.get(run.id);
     expect(stored.status).toBe('success');
     expect(stored.waitingFor).toBeUndefined();
@@ -2240,120 +1037,51 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     expect(ctx.discards.count).toBe(1);
     // Resumed once: a second answer is refused.
     await expect(
-      ctx.runs.prepareResume(run.id, { stepId: 'plan', answer: 'Again' }),
+      ctx.runs.prepareResume(run.id, {
+        stepId: 'orchestrate',
+        answer: 'Again',
+      }),
     ).rejects.toThrow(`Run "${run.id}" is not waiting for an answer`);
-  });
-
-  it('suspends at Analyse on ask_clarification, and resumes by running the agent again with its question and the answer', async () => {
-    const ctx = build();
-    const agent = ctx.registry['insights-analyst'];
-    const defaultStream = agent.stream.getMockImplementation()!;
-    agent.stream.mockImplementationOnce((input, opts) => {
-      ctx.calls['insights-analyst'].push({ input, options: opts });
-      return Promise.resolve({
-        fullStream: streamOf(ASK_CHUNKS),
-        text: Promise.resolve(''),
-      });
-    });
-    const started = await runOf(ctx, V2_INPUT);
-    expect(started.run.status).toBe('suspended');
-    expect(started.run.waitingFor).toMatchObject({
-      stepId: 'analyse',
-      title: 'Analyse',
-      question: 'Which tournament?',
-      options: ['2018 — Russia', '2022 — Qatar'],
-    });
-    expect(started.run.steps.map(stepLine)).toEqual([
-      'receive-question:success',
-      'load-catalog:success',
-      'plan:success',
-      'analyse:suspended#1',
-    ]);
-    // The question stopped the agent's stream, not the run.
-    const firstCall = ctx.calls['insights-analyst'][0];
-    expect(firstCall.options.abortSignal?.aborted).toBe(true);
-
-    agent.stream.mockImplementation(defaultStream);
-    const { events, run } = await resumeOf(ctx, started.run.id, {
-      stepId: 'analyse',
-      answer: '2022 — Qatar',
-    });
-    expect(run.status).toBe('success');
-    expect(run.answer?.content).toBe('Brazil won.');
-    expect(
-      events
-        .filter((e) => e.type === 'step')
-        .map((e) => stepLine(e as { id: string; status: string })),
-    ).toEqual([
-      'analyse:running#1',
-      'analyse:success#1',
-      'validate:running#1',
-      'validate:success#1',
-      'write-answer:running',
-      'write-answer:success',
-      'wrap-up:running',
-      'wrap-up:success',
-      'read-images:skipped',
-      'build-visual:skipped',
-    ]);
-    // The agent runs again (no memory thread) with the conversation so far:
-    // the question, its clarifying question and the user's answer.
-    expect(ctx.calls['insights-analyst']).toHaveLength(2);
-    const second = ctx.calls['insights-analyst'][1];
-    expect(second.options.memory).toBeUndefined();
-    expect(second.input).toEqual([
-      { role: 'user', content: 'Who won?' },
-      {
-        role: 'assistant',
-        content: 'Which tournament?\n- 2018 — Russia\n- 2022 — Qatar',
-      },
-      { role: 'user', content: '2022 — Qatar' },
-    ]);
-    expect(
-      second.options.context.some((block) =>
-        block.content.startsWith('Analysis plan for this turn:'),
-      ),
-    ).toBe(true);
   });
 
   it('refuses a resume before any frame: 404, 409, 400 answer, 400 step', async () => {
     const ctx = build();
     await expect(
-      ctx.runs.prepareResume('nope', { stepId: 'plan', answer: 'a' }),
+      ctx.runs.prepareResume('nope', { stepId: 'orchestrate', answer: 'a' }),
     ).rejects.toMatchObject({
       status: 404,
       message: 'Run "nope" not found',
     });
-    const done = await runOf(ctx, V2_INPUT);
+    const done = await runOf(ctx, AVERY_INPUT);
     await expect(
-      ctx.runs.prepareResume(done.run.id, { stepId: 'plan', answer: 'a' }),
+      ctx.runs.prepareResume(done.run.id, {
+        stepId: 'orchestrate',
+        answer: 'a',
+      }),
     ).rejects.toMatchObject({
       status: 409,
       message: `Run "${done.run.id}" is not waiting for an answer`,
     });
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const waiting = await runOf(ctx, V2_INPUT);
+    averyAsksOnce(ctx);
+    const waiting = await runOf(ctx, AVERY_INPUT);
     await expect(
       ctx.runs.prepareResume(waiting.run.id, {
-        stepId: 'plan',
+        stepId: 'orchestrate',
         answer: ' ',
       }),
     ).rejects.toMatchObject({ status: 400, message: 'Answer is required' });
     await expect(
       ctx.runs.prepareResume(waiting.run.id, {
-        stepId: 'analyse',
+        stepId: 'plan',
         answer: 'a',
       }),
     ).rejects.toMatchObject({
       status: 400,
-      message: 'Step "analyse" is not waiting for an answer',
+      message: 'Step "plan" is not waiting for an answer',
     });
     // The refusals took nothing: the run still waits.
     const { run } = await resumeOf(ctx, waiting.run.id, {
-      stepId: 'plan',
+      stepId: 'orchestrate',
       answer: 'Matches won',
     });
     expect(run.status).toBe('success');
@@ -2365,16 +1093,13 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     });
     try {
       const ctx = build();
-      ctx.mastra.planAnalysis.mockResolvedValueOnce({
-        plan: ASKING_PLAN,
-        stopped: false,
-      });
-      const waiting = await runOf(ctx, V2_INPUT);
+      averyAsksOnce(ctx);
+      const waiting = await runOf(ctx, AVERY_INPUT);
       jest.advanceTimersByTime(30 * 60 * 1000);
       await jest.runAllTimersAsync();
       await expect(
         ctx.runs.prepareResume(waiting.run.id, {
-          stepId: 'plan',
+          stepId: 'orchestrate',
           answer: 'Matches won',
         }),
       ).rejects.toMatchObject({
@@ -2385,10 +1110,12 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
       const stored = await ctx.runs.get(waiting.run.id);
       expect(stored.status).toBe('stopped');
       expect(stored.waitingFor).toMatchObject({
-        stepId: 'plan',
+        stepId: 'orchestrate',
         expired: true,
       });
-      expect(stored.steps.find((s) => s.id === 'plan')?.status).toBe('stopped');
+      expect(stored.steps.find((s) => s.id === 'orchestrate')?.status).toBe(
+        'stopped',
+      );
       expect(ctx.discards.count).toBe(1);
       // Its host left memory; its memory threads stay with the run.
       expect(ctx.mastra.deleteMemoryThread).not.toHaveBeenCalled();
@@ -2399,17 +1126,14 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
 
   it('answers 410 to a run stored under another contract (its contract changed): stopped with waitingFor expired, its turn dropped', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const waiting = await runOf(ctx, V2_INPUT);
+    averyAsksOnce(ctx);
+    const waiting = await runOf(ctx, AVERY_INPUT);
     await ctx.runsRepository.update(waiting.run.id, {
       contractHash: 'before-1278',
     });
     await expect(
       ctx.runs.prepareResume(waiting.run.id, {
-        stepId: 'plan',
+        stepId: 'orchestrate',
         answer: 'Matches won',
       }),
     ).rejects.toMatchObject({
@@ -2420,18 +1144,15 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     const stored = await ctx.runs.get(waiting.run.id);
     expect(stored.status).toBe('stopped');
     expect(stored.waitingFor).toMatchObject({
-      stepId: 'plan',
+      stepId: 'orchestrate',
       expired: true,
     });
     expect(ctx.discards.count).toBe(1);
   });
 
-  it('"Run again with my answer": a run whose context is the expired run plans with its question and clarifying question', async () => {
+  it('"Run again with my answer": a run whose context is the expired run gives Avery its question and clarifying question', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
+    averyAsksOnce(ctx);
     const waiting = await runOf(ctx, {
       question: 'Which team was the most dominant?',
       datasets: ['World Cup'],
@@ -2440,16 +1161,12 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     await ctx.runs.onModuleInit();
     await expect(
       ctx.runs.prepareResume(waiting.run.id, {
-        stepId: 'plan',
+        stepId: 'orchestrate',
         answer: 'Matches won',
       }),
     ).rejects.toMatchObject({ status: 410 });
-    const prepared = await ctx.runs.prepare(V2_WORKFLOW.id, {
-      input: {
-        question: 'Matches won',
-        datasets: ['World Cup'],
-        approveSteps: false,
-      },
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
+      input: { question: 'Matches won', datasets: ['World Cup'] },
       context: { fromRunId: waiting.run.id },
     });
     expect(prepared.context).toEqual({
@@ -2459,13 +1176,8 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
     });
     const rerun = await ctx.runs.stream(prepared, () => undefined);
     expect(rerun.status).toBe('success');
-    // Plan sees the original question, its clarifying question, the answer.
-    const planned = ctx.mastra.planAnalysis.mock.calls.at(-1)![0] as {
-      messages: unknown;
-      question: string;
-    };
-    expect(planned.question).toBe('Matches won');
-    expect(planned.messages).toEqual([
+    // Avery sees the original question, its clarifying question, the answer.
+    expect(ctx.calls['chief-of-staff'].at(-1)?.input).toEqual([
       { role: 'user', content: 'Which team was the most dominant?' },
       {
         role: 'assistant',
@@ -2477,16 +1189,13 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
 
   it('at start-up, a run stored suspended becomes stopped with waitingFor expired, and the leftover snapshots go', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const waiting = await runOf(ctx, V2_INPUT);
+    averyAsksOnce(ctx);
+    const waiting = await runOf(ctx, AVERY_INPUT);
     await ctx.runs.onModuleInit();
     const stored = await ctx.runsRepository.get(waiting.run.id);
     expect(stored).toMatchObject({
       status: 'stopped',
-      waitingFor: { stepId: 'plan', expired: true },
+      waitingFor: { stepId: 'orchestrate', expired: true },
       finishedAt: expect.any(String) as unknown,
     });
     // No key: every registered workflow's leftover snapshots are deleted.
@@ -2497,11 +1206,8 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
 
   it('a chat session still ends on the question as a clarification card: its workflow run is dropped', async () => {
     const ctx = build();
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const session = ctx.chat('v2');
+    averyAsksOnce(ctx);
+    const session = ctx.chat('avery');
     const events = await chatTurn(ctx, session.id, 'Which team?');
     const done = events.at(-1) as { type: string; session?: SessionDoc };
     expect(done.type).toBe('done');
@@ -2514,21 +1220,6 @@ describe('a v2 run that waits for the user (api.md 119, 138; ADR-0043)', () => {
       },
     });
     expect(ctx.discards.count).toBe(1);
-  });
-});
-
-describe('a follow-up run over an earlier run (workflows R36)', () => {
-  it('plans a follow-up as a new question: Nathan reads nothing, the run goes plan, analyse, answer', async () => {
-    const ctx = build();
-    const first = await runOf(ctx, V2_INPUT);
-    const { run } = await runOf(
-      ctx,
-      { question: 'And in 2014?', datasets: ['World Cup'] },
-      { context: { fromRunId: first.run.id } },
-    );
-    expect(ctx.mastra.interpretResult).not.toHaveBeenCalled();
-    expect(ctx.mastra.planAnalysis).toHaveBeenCalledTimes(2);
-    expect(run.answer?.content).toBe('Brazil won.');
   });
 });
 
@@ -2548,185 +1239,6 @@ describe('run host workspaces at start-up (data-model 3.16; agents.md 5.14)', ()
     const ctx = build();
     workspaceIds.mockReturnValue(['preview-a', 'run-b', 'abc', 'run-c']);
     expect(ctx.sessions.runHostWorkspaceIds()).toEqual(['run-b', 'run-c']);
-  });
-});
-
-describe('a v2 run with reference images (workflows R35; agents.md 2.15, 5.11)', () => {
-  /** The system blocks of an Analyse call, by content. */
-  const systemOf = (call: StreamCall) =>
-    call.options.context.map((block) => block.content);
-
-  let ctx: Ctx;
-  beforeEach(() => {
-    ctx = build();
-    jest.mocked(writeWorkspaceFile).mockResolvedValue(undefined);
-    // Each stored image reads back as its own path's bytes.
-    jest
-      .mocked(readWorkspaceImage)
-      .mockImplementation((_id: string, path: string) =>
-        Promise.resolve({
-          path,
-          data: Buffer.from(path),
-          mediaType: 'image/png',
-        }),
-      );
-    ctx.mastra.readImages.mockImplementation(async (_input, opts) => {
-      await opts.onExchange?.({ request: 'Describe 2 images', reply: '{}' });
-      return { imageNotes: IMAGE_NOTES, imageCount: 2, stopped: false };
-    });
-  });
-  afterEach(() => {
-    jest.mocked(writeWorkspaceFile).mockReset();
-    jest.mocked(readWorkspaceImage).mockReset();
-  });
-
-  it("reads the stored images once and hands Zoe's notes to Plan, Analyse and Write answer", async () => {
-    const { run } = await runOf(ctx, {
-      ...V2_INPUT,
-      images: [PNG_URL, PNG_URL],
-    });
-    expect(run.status).toBe('success');
-    expect(run.steps[0]).toMatchObject({
-      id: 'read-images',
-      status: 'success',
-    });
-    // The engine is given the stored paths, never the bytes.
-    const paths = ['inputs/images/1.png', 'inputs/images/2.png'];
-    expect(ctx.mastra.streamWorkflow).toHaveBeenCalledWith(
-      'answer-business-question',
-      { ...V2_ENGINE_INPUT, images: paths },
-      expect.anything(),
-    );
-    // Each stored image is loaded from the run's workspace, in order, and
-    // Zoe gets them all in one call, her exchange recorded in her thread.
-    expect(
-      jest.mocked(readWorkspaceImage).mock.calls.map(([, path]) => path),
-    ).toEqual(paths);
-    expect(ctx.mastra.readImages).toHaveBeenCalledTimes(1);
-    expect(ctx.mastra.readImages).toHaveBeenCalledWith(
-      {
-        question: 'Who won?',
-        images: paths.map((path) => ({
-          data: Buffer.from(path),
-          mediaType: 'image/png',
-        })),
-      },
-      expect.objectContaining({
-        onExchange: expect.any(Function) as unknown,
-      }),
-    );
-    expect(ctx.mastra.recordAgentExchange).toHaveBeenCalledWith(
-      expect.any(String),
-      'image-reader',
-      { request: 'Describe 2 images', reply: '{}' },
-    );
-    expect(ctx.mastra.planAnalysis.mock.calls[0][0]).toMatchObject({
-      imageNotes: IMAGE_NOTES,
-    });
-    const system = systemOf(ctx.calls['insights-analyst'][0]);
-    expect(system.at(-3)).toMatch(/^Catalog loaded for this turn:/);
-    expect(system.at(-2)).toMatch(/^Analysis plan for this turn:/);
-    expect(system.at(-1)).toBe(IMAGE_NOTES);
-    expect(ctx.mastra.writeAnswer.mock.calls[0][0]).toMatchObject({
-      imageNotes: IMAGE_NOTES,
-    });
-  });
-
-  it('sends every model request as before when the run has no images', async () => {
-    const { run } = await runOf(ctx, V2_INPUT);
-    expect(run.status).toBe('success');
-    expect(run.steps[0]).toMatchObject({
-      id: 'read-images',
-      status: 'skipped',
-    });
-    // The engine's input has no images field at all.
-    expect(ctx.mastra.streamWorkflow).toHaveBeenCalledWith(
-      'answer-business-question',
-      V2_ENGINE_INPUT,
-      expect.anything(),
-    );
-    expect(ctx.mastra.readImages).not.toHaveBeenCalled();
-    expect(readWorkspaceImage).not.toHaveBeenCalled();
-    // Plan and Write answer get no notes field; Analyse's last two system
-    // blocks are the catalog and the plan, as before.
-    expect(ctx.mastra.planAnalysis.mock.calls[0][0]).not.toHaveProperty(
-      'imageNotes',
-    );
-    expect(ctx.mastra.writeAnswer.mock.calls[0][0]).not.toHaveProperty(
-      'imageNotes',
-    );
-    const system = systemOf(ctx.calls['insights-analyst'][0]);
-    expect(system.at(-2)).toMatch(/^Catalog loaded for this turn:/);
-    expect(system.at(-1)).toMatch(/^Analysis plan for this turn:/);
-  });
-
-  it('keeps the notes through a wait at Plan and its resume, without reading the images again', async () => {
-    ctx.mastra.planAnalysis.mockResolvedValueOnce({
-      plan: ASKING_PLAN,
-      stopped: false,
-    });
-    const started = await runOf(ctx, {
-      question: 'Which team was the most dominant?',
-      datasets: ['World Cup'],
-      images: [PNG_URL],
-    });
-    expect(started.run.status).toBe('suspended');
-    const { run } = await resumeOf(ctx, started.run.id, {
-      stepId: 'plan',
-      answer: 'Matches won',
-    });
-    expect(run.status).toBe('success');
-    expect(ctx.mastra.readImages).toHaveBeenCalledTimes(1);
-    expect(ctx.mastra.planAnalysis).toHaveBeenCalledTimes(2);
-    expect(ctx.mastra.planAnalysis.mock.calls[1][0]).toMatchObject({
-      answered: expect.objectContaining({ answer: 'Matches won' }) as unknown,
-      imageNotes: IMAGE_NOTES,
-    });
-    // The run builds a visual and has reference images, so Analyse's blocks
-    // end with the notes and then the line that says a visual follows.
-    const system = systemOf(ctx.calls['insights-analyst'][0]);
-    expect(system.at(-2)).toBe(IMAGE_NOTES);
-    expect(system.at(-1)).toBe(ANALYSE_VISUAL_LINE);
-    expect(ctx.mastra.writeAnswer.mock.calls[0][0]).toMatchObject({
-      imageNotes: IMAGE_NOTES,
-      visualFollows: true,
-    });
-  });
-
-  it("hands the notes to Build visual as the designer's reference", async () => {
-    const createFromAnswer = jest.fn().mockResolvedValue({
-      metadata: {
-        id: 'v-1',
-        title: 'Goals per team',
-        description: '',
-        path: 'visuals/v-1',
-        sourceMessageAt: '2026-01-01T00:00:00.000Z',
-        createdAt: '2026-01-01T00:00:00.000Z',
-        currentVersion: 1,
-        versions: [],
-      },
-      bundle: {},
-    });
-    const local = build({ visuals: { createFromAnswer } });
-    local.mastra.readImages.mockResolvedValue({
-      imageNotes: IMAGE_NOTES,
-      imageCount: 1,
-      stopped: false,
-    });
-    await local.sessions.onModuleInit();
-    const { run } = await runOf(local, {
-      ...V2_INPUT,
-      buildVisual: true,
-      images: [PNG_URL],
-    });
-
-    expect(run.status).toBe('success');
-    expect(createFromAnswer).toHaveBeenCalledTimes(1);
-    const [, source] = createFromAnswer.mock.calls[0] as [
-      unknown,
-      { reference?: string },
-    ];
-    expect(source.reference).toBe(IMAGE_NOTES);
   });
 });
 
@@ -2882,12 +1394,14 @@ function claraSubmits(
   draft: DashboardDraft = GOALS_DRAFT,
   sql: string = GOALS_SQL,
   afterSubmit?: () => void,
+  runtimes?: DashboardToolsRuntime[],
 ): (opts: StreamCall['options']) => AsyncIterable<unknown> {
   return (opts) =>
     (async function* () {
       const runtime = opts.requestContext.values.get(
         DASHBOARD_TOOLS_RUNTIME_KEY,
       ) as DashboardToolsRuntime;
+      runtimes?.push(runtime);
       const args = { dashboard: draft, sql, rationale: 'Goals per team.' };
       yield {
         type: 'tool-call',
@@ -2938,6 +1452,38 @@ function activityOf(events: RunStreamEvent[]): string[] {
 }
 
 describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
+  it("hands Clara's submit_dashboard her old line after an accepted dashboard", async () => {
+    const runtimes: DashboardToolsRuntime[] = [];
+    const ctx = build({
+      artifacts: dashboardArtifacts(),
+      runReadOnlySql: goalsRows(),
+      streams: {
+        'chief-of-staff': averyBuilds(
+          GOALS_BRIEF,
+          'Your dashboard is ready.',
+          [],
+        ),
+        'bi-analyst': claraSubmits(
+          [],
+          GOALS_DRAFT,
+          GOALS_SQL,
+          undefined,
+          runtimes,
+        ),
+      },
+    });
+    await ctx.sessions.onModuleInit();
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
+      input: {
+        question: 'Create a dashboard of goals by team',
+        datasets: ['World Cup'],
+      },
+    });
+    await ctx.runs.stream(prepared, () => undefined);
+    expect(runtimes).toHaveLength(1);
+    expect(runtimes[0].afterAccept).toBe(CLARA_AFTER_ACCEPT);
+  });
+
   it('runs her data query with 5,000 rows, saves the dashboard on its rows and carries it on the answer, with her query as a source', async () => {
     const artifacts = dashboardArtifacts();
     const runReadOnlySql = goalsRows();
@@ -2956,7 +1502,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
       },
     });
     await ctx.sessions.onModuleInit();
-    const prepared = await ctx.runs.prepare('orchestrated-answer', {
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
       input: {
         question: 'Create a dashboard of goals by team',
         datasets: ['World Cup'],
@@ -2991,7 +1537,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
         { team: 'Germany', goals: 9 },
       ],
       instruction: GOALS_BRIEF,
-      source: { runId: run.id, workflowId: 'orchestrated-answer' },
+      source: { runId: run.id, workflowId: ORCHESTRATED_MICHAEL_WORKFLOW_ID },
     });
     expect(saved.blueprint.widgets.map((w) => w.id)).toEqual([
       'goals',
@@ -3079,7 +1625,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
       },
     });
     await ctx.sessions.onModuleInit();
-    const prepared = await ctx.runs.prepare('orchestrated-answer', {
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
       input: { question: 'A dashboard of goals', datasets: ['World Cup'] },
     });
     const run = await ctx.runs.stream(prepared, () => undefined);
@@ -3109,7 +1655,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
     });
     await unbound.sessions.onModuleInit();
     const again = await unbound.runs.stream(
-      await unbound.runs.prepare('orchestrated-answer', {
+      await unbound.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: { question: 'A dashboard of goals', datasets: ['World Cup'] },
       }),
       () => undefined,
@@ -3135,7 +1681,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
       },
     });
     await ctx.sessions.onModuleInit();
-    const prepared = await ctx.runs.prepare('orchestrated-answer', {
+    const prepared = await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
       input: { question: 'A dashboard of goals', datasets: ['World Cup'] },
     });
     const run = await ctx.runs.stream(prepared, () => undefined, abort.signal);
@@ -3159,7 +1705,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
     });
     await ctx.sessions.onModuleInit();
     const first = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: {
           question: 'Create a dashboard of goals by team',
           datasets: ['World Cup'],
@@ -3170,7 +1716,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
     expect(first.answer?.dashboard).toMatchObject({ version: 1 });
 
     const second = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: { question: 'add a filter by team', datasets: ['World Cup'] },
         context: { fromRunId: first.id },
       }),
@@ -3215,7 +1761,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
     });
     await ctx.sessions.onModuleInit();
     const first = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: {
           question: 'Create a dashboard of goals by team',
           datasets: ['World Cup'],
@@ -3239,7 +1785,7 @@ describe("Clara builds Avery's dashboards (agents.md 2.22, 5.22)", () => {
       },
     );
     const second = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: { question: 'Who scored most?', datasets: ['World Cup'] },
         context: { fromRunId: first.id },
       }),
@@ -3300,7 +1846,7 @@ describe('Avery exports the conversation (agents.md 3.18; workflows R45)', () =>
     });
     await ctx.sessions.onModuleInit();
     const first = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: { question: 'Who won?', datasets: ['World Cup'] },
       }),
       () => undefined,
@@ -3313,7 +1859,7 @@ describe('Avery exports the conversation (agents.md 3.18; workflows R45)', () =>
     expect(first.answer?.export).toBeUndefined();
 
     const second = await ctx.runs.stream(
-      await ctx.runs.prepare('orchestrated-answer', {
+      await ctx.runs.prepare(ORCHESTRATED_WORKFLOW.id, {
         input: {
           question: 'Export this conversation to PDF',
           datasets: ['World Cup'],
@@ -3335,11 +1881,534 @@ describe('Avery exports the conversation (agents.md 3.18; workflows R45)', () =>
         title: 'Who won the World Cup',
       }) as unknown,
       brand: 'halo',
+      // The cover's author: Avery, with her team (plan Elena 1.3).
+      author: { name: 'Avery', role: 'Chief of Staff', team: true },
     });
     expect(told).toEqual([
       'Exported "Who won the World Cup": PDF (4 pages). The user sees the download card with the answer: do not repeat the summary.',
     ]);
     expect(second.answer?.export).toEqual(EXPORT);
     expect(second.answer?.content).toBe('Done.');
+  });
+});
+
+/** Elena answers with one successful query (as Michael's analysis does). */
+const elenaAnswers = () => () => streamOf(MICHAEL_CHUNKS);
+
+/** Start a run of Elena's conversation (api.md 119). */
+async function elenaRunOf(
+  ctx: Ctx,
+  input: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
+): Promise<{ events: RunStreamEvent[]; run: WorkflowRun }> {
+  const events: RunStreamEvent[] = [];
+  const prepared = await ctx.runs.prepare(INSIGHTS_LEAD_WORKFLOW_ID, {
+    input,
+    ...extra,
+  });
+  const run = await ctx.runs.stream(prepared, (e) => events.push(e));
+  return { events, run };
+}
+
+describe("Elena's conversation on the run host (plan Elena 1.3, 2.4)", () => {
+  it('runs her on her own engine: one Answer step, her host bound to her, her budget and no memory thread', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    const { run } = await elenaRunOf(ctx, AVERY_INPUT);
+    expect(ctx.mastra.streamWorkflow).toHaveBeenCalledWith(
+      INSIGHTS_LEAD_ENGINE_ID,
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(run.status).toBe('success');
+    expect(run.workflowId).toBe(INSIGHTS_LEAD_WORKFLOW_ID);
+    expect(run.conversationId).toBe(run.id);
+    expect(run.steps.map(stepLine)).toEqual(['answer:success']);
+    expect(run.steps[0].output).toEqual({ answer: 'Brazil won.', attempts: 1 });
+    expect(run.answer?.content).toBe('Brazil won.');
+    // Every check passed, and they are stored on the answer.
+    expect(run.answer?.checks?.length).toBeGreaterThan(0);
+    expect(run.answer?.checks?.every((check) => check.passed)).toBe(true);
+    // Only Elena ran: no team.
+    expect(ctx.calls['insights-lead']).toHaveLength(1);
+    expect(ctx.calls['chief-of-staff']).toHaveLength(0);
+    expect(ctx.calls['insights-analyst']).toHaveLength(0);
+    const call = ctx.calls['insights-lead'][0].options;
+    expect(call.maxSteps).toBe(24);
+    expect(call.memory).toBeUndefined();
+    expect(
+      call.requestContext.values.get(CONVERSATION_GATES_CONTEXT_KEY),
+    ).toEqual({ dashboard: false, export: false });
+    expect(call.requestContext.values.has(DASHBOARD_TOOLS_RUNTIME_KEY)).toBe(
+      false,
+    );
+  });
+
+  it('runs exactly one repair round when a check fails, the findings in her request, and stores the last checks', async () => {
+    // A figure with no query behind it: `Ran a query` fails twice.
+    const ctx = build({
+      streams: {
+        'insights-lead': () =>
+          (async function* () {
+            yield await Promise.resolve({
+              type: 'text-delta',
+              payload: { text: 'Brazil won 5 titles.' },
+            });
+          })(),
+      },
+    });
+    const { run } = await elenaRunOf(ctx, AVERY_INPUT);
+    expect(ctx.calls['insights-lead']).toHaveLength(2);
+    const repair = ctx.calls['insights-lead'][1].options.context
+      .map((block) => block.content)
+      .join('\n');
+    expect(repair).toContain(
+      'Checks on your answer failed:\n- Ran a query: No SQL query ran.',
+    );
+    expect(ctx.calls['insights-lead'][1].options.maxSteps).toBe(8);
+    expect(run.steps[0].output).toMatchObject({ attempts: 2 });
+    expect(
+      run.answer?.checks?.find((check) => check.check === 'Ran a query'),
+    ).toMatchObject({ passed: false });
+  });
+
+  it("builds the conversation's dashboard when asked: her submit_dashboard, saved once, carried on the answer", async () => {
+    const artifacts = dashboardArtifacts();
+    const outcomes: unknown[] = [];
+    const runtimes: DashboardToolsRuntime[] = [];
+    const ctx = build({
+      artifacts,
+      runReadOnlySql: goalsRows(),
+      streams: {
+        'insights-lead': claraSubmits(
+          outcomes,
+          GOALS_DRAFT,
+          GOALS_SQL,
+          undefined,
+          runtimes,
+        ),
+      },
+    });
+    await ctx.sessions.onModuleInit();
+    const { run } = await elenaRunOf(ctx, {
+      question: 'Create a dashboard of goals by team',
+      datasets: ['World Cup'],
+    });
+    expect(outcomes).toEqual([
+      expect.objectContaining({ accepted: true }) as unknown,
+    ]);
+    expect(runtimes[0].afterAccept).toBe(SOLO_AFTER_ACCEPT);
+    expect(
+      ctx.calls['insights-lead'][0].options.requestContext.values.get(
+        CONVERSATION_GATES_CONTEXT_KEY,
+      ),
+    ).toEqual({ dashboard: true, export: false });
+    // Her dashboard query counts as hers: the checks pass, no repair.
+    expect(ctx.calls['insights-lead']).toHaveLength(1);
+    expect(artifacts.createDashboard).toHaveBeenCalledTimes(1);
+    expect(artifacts.createDashboard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        instruction: 'Create a dashboard of goals by team',
+      }),
+    );
+    expect(run.answer?.dashboard).toMatchObject({
+      artifactId: 'a-1',
+      version: 1,
+    });
+  });
+
+  it('runs her on Opus 5.5 high when the saved model is a Claude model, but never in an eval (plan Elena 2.5)', async () => {
+    const config = jest.mocked(resolveAgentModelConfig);
+    config.mockResolvedValue('anthropic/claude-sonnet-4-6');
+    try {
+      const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+      await elenaRunOf(ctx, AVERY_INPUT);
+      expect(
+        ctx.calls['insights-lead'][0].options.requestContext.values.get(
+          STEP_MODEL_CONTEXT_KEY,
+        ),
+      ).toEqual({ model: 'claude-opus-5-5', reasoningEffort: 'high' });
+      const evalCtx = build({ streams: { 'insights-lead': elenaAnswers() } });
+      await inEvalRun('eval-1', () => elenaRunOf(evalCtx, AVERY_INPUT));
+      expect(
+        evalCtx.calls['insights-lead'][0].options.requestContext.values.has(
+          STEP_MODEL_CONTEXT_KEY,
+        ),
+      ).toBe(false);
+    } finally {
+      config.mockResolvedValue('openai/gpt-4.1-mini');
+    }
+  });
+
+  it('joins a follow-up to the conversation: same conversationId, the earlier turn in her transcript', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    const first = await elenaRunOf(ctx, AVERY_INPUT);
+    const second = await elenaRunOf(
+      ctx,
+      { question: 'And in 2002?', datasets: ['World Cup'] },
+      { context: { fromRunId: first.run.id } },
+    );
+    expect(second.run.conversationId).toBe(first.run.id);
+    expect(ctx.calls['insights-lead'][1].input).toEqual([
+      { role: 'user', content: 'Who won?' },
+      { role: 'assistant', content: 'Brazil won.' },
+      { role: 'user', content: 'And in 2002?' },
+    ]);
+  });
+});
+
+/** A user agent's saved draft, as Try it runs it (agents-evals R60). */
+const DRAFT_CONFIG = {
+  name: 'Sales helper',
+  role: 'Analyst',
+  description: 'Answers sales questions.',
+  instructions: 'Answer in euros.',
+  datasets: ['World Cup'],
+  starterQuestions: [],
+};
+
+/** `agent-1` answers with its draft (`patch` over `DRAFT_CONFIG`). */
+function withDraft(ctx: Ctx, patch: Record<string, unknown> = {}) {
+  ctx.userAgents.get.mockImplementation((id: string) =>
+    Promise.resolve(
+      id === 'agent-1'
+        ? { id, draft: { ...DRAFT_CONFIG, ...patch }, owner: 'demo' }
+        : null,
+    ),
+  );
+}
+
+/** One Try it run of `agent-1`'s draft (api.md 129). */
+async function draftRunOf(
+  ctx: Ctx,
+  question = 'Who won?',
+  signal?: AbortSignal,
+): Promise<{ events: RunStreamEvent[]; run: WorkflowRun }> {
+  const events: RunStreamEvent[] = [];
+  const prepared = await ctx.runs.prepareDraft('agent-1', {
+    input: { question },
+  });
+  const run = await ctx.runs.stream(prepared, (e) => events.push(e), signal);
+  return { events, run };
+}
+
+describe("Try it on Elena's conversation engine (api.md 129; ADR-0059)", () => {
+  it("runs the draft as Elena's one Answer step, with the draft's instructions in her context, and stores nothing", async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    withDraft(ctx);
+    const { events, run } = await draftRunOf(ctx);
+    expect(ctx.mastra.streamWorkflow).toHaveBeenCalledWith(
+      INSIGHTS_LEAD_ENGINE_ID,
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(events[0]).toEqual({
+      type: 'run',
+      runId: run.id,
+      workflowId: 'agent:agent-1',
+    });
+    expect(run.status).toBe('success');
+    expect(run.steps.map(stepLine)).toEqual(['answer:success']);
+    expect(run.answer?.content).toBe('Brazil won.');
+    expect(run).toMatchObject({
+      workflowId: 'agent:agent-1',
+      agentKey: 'insights-lead',
+      agentId: 'agent-1',
+      agentName: 'Sales helper',
+    });
+    // Elena alone, her budget, the draft's instructions as Block 5.
+    expect(ctx.calls['insights-lead']).toHaveLength(1);
+    expect(ctx.calls['assistant']).toHaveLength(0);
+    const call = ctx.calls['insights-lead'][0].options;
+    expect(call.maxSteps).toBe(24);
+    expect(call.memory).toBeUndefined();
+    const blocks = call.context.map((block) => block.content);
+    const own = blocks.findIndex((content) =>
+      content.includes('<agent-instructions>\nAnswer in euros.'),
+    );
+    expect(own).toBeGreaterThan(0);
+    expect(blocks[0]).toMatch(/^Datasets for this session: World Cup\./);
+    // Never stored, and its host and workspace go with it.
+    expect(await ctx.runsRepository.list()).toEqual([]);
+    expect(ctx.mastra.deleteSessionResources).toHaveBeenCalledWith(
+      `run-${run.id}`,
+    );
+  });
+
+  it('keeps the dashboard and export gates closed: nothing is saved, even when asked for a dashboard', async () => {
+    const artifacts = dashboardArtifacts();
+    const ctx = build({
+      artifacts,
+      streams: { 'insights-lead': elenaAnswers() },
+    });
+    withDraft(ctx);
+    const { run } = await draftRunOf(ctx, 'Create a dashboard of goals');
+    expect(run.status).toBe('success');
+    const call = ctx.calls['insights-lead'][0].options;
+    expect(
+      call.requestContext.values.get(CONVERSATION_GATES_CONTEXT_KEY),
+    ).toEqual({ dashboard: false, export: false });
+    expect(call.requestContext.values.has(DASHBOARD_TOOLS_RUNTIME_KEY)).toBe(
+      false,
+    );
+    expect(artifacts.createDashboard).not.toHaveBeenCalled();
+    expect(run.answer?.dashboard).toBeUndefined();
+  });
+
+  it("routes the draft as Elena's runs: Opus 5.5 high on a Claude provider, an effort override keeping Opus, a model override replacing it", async () => {
+    const config = jest.mocked(resolveAgentModelConfig);
+    config.mockResolvedValue('anthropic/claude-sonnet-4-6');
+    const stepModelOf = async (patch: Record<string, unknown>) => {
+      const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+      withDraft(ctx, patch);
+      await draftRunOf(ctx);
+      const call = ctx.calls['insights-lead'][0].options;
+      return call.requestContext.values.get(STEP_MODEL_CONTEXT_KEY);
+    };
+    try {
+      expect(await stepModelOf({})).toEqual({
+        model: 'claude-opus-5-5',
+        reasoningEffort: 'high',
+      });
+      expect(await stepModelOf({ reasoningEffort: 'low' })).toEqual({
+        model: 'claude-opus-5-5',
+        reasoningEffort: 'low',
+      });
+      expect(await stepModelOf({ model: 'claude-own' })).toBeUndefined();
+    } finally {
+      config.mockResolvedValue('openai/gpt-4.1-mini');
+    }
+  });
+});
+
+/** Elena's next stream asks the user (as Avery asks); the ones after answer. */
+function elenaAsksOnce(ctx: Ctx): void {
+  ctx.registry['insights-lead'].stream.mockImplementationOnce(
+    (input: unknown, opts: StreamCall['options']) => {
+      ctx.calls['insights-lead'].push({ input, options: opts });
+      return Promise.resolve({
+        fullStream: streamOf(AVERY_ASKS),
+        text: Promise.resolve(''),
+      });
+    },
+  );
+}
+
+/** Resume a waiting draft run of `agentId` (api.md 169). */
+async function draftResumeOf(
+  ctx: Ctx,
+  runId: string,
+  body: Record<string, unknown>,
+  agentId = 'agent-1',
+  signal?: AbortSignal,
+): Promise<{ events: RunStreamEvent[]; run: WorkflowRun }> {
+  const events: RunStreamEvent[] = [];
+  const prepared = await ctx.runs.prepareDraftResume(agentId, runId, body);
+  const run = await ctx.runs.resume(prepared, (e) => events.push(e), signal);
+  return { events, run };
+}
+
+const MEASURE = { stepId: 'answer', answer: 'Matches won' };
+
+describe('a draft run that waits for the user (api.md 129, 169; ADR-0059)', () => {
+  it('suspends at Answer and resumes the same run with the answer, never stored, its host and snapshot gone at the end', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    withDraft(ctx);
+    elenaAsksOnce(ctx);
+    const { events, run } = await draftRunOf(ctx, 'Which team was best?');
+    const tail = events.slice(-3);
+    expect(tail[0]).toMatchObject({
+      type: 'step',
+      id: 'answer',
+      status: 'suspended',
+    });
+    expect(tail[1]).toEqual({
+      type: 'input-required',
+      runId: run.id,
+      stepId: 'answer',
+      title: 'Answer',
+      question: 'Dominant by what measure?',
+      options: ['Matches won', 'Goals scored'],
+      expiresAt: expect.any(String) as unknown,
+    });
+    expect(tail[2]).toMatchObject({ type: 'done', run: { id: run.id } });
+    expect(run).toMatchObject({
+      status: 'suspended',
+      agentKey: 'insights-lead',
+      agentId: 'agent-1',
+      waitingFor: { stepId: 'answer', title: 'Answer' },
+    });
+    expect(
+      Date.parse(run.waitingFor!.expiresAt) - Date.parse(run.waitingFor!.since),
+    ).toBeGreaterThanOrEqual(30 * 60 * 1000 - 1000);
+    // Held in memory only: nothing stored, the host kept for the resume.
+    expect(await ctx.runsRepository.list()).toEqual([]);
+    expect(ctx.mastra.deleteSessionResources).not.toHaveBeenCalled();
+
+    const resumed = await draftResumeOf(ctx, run.id, {
+      stepId: 'answer',
+      answer: '  Matches won ',
+    });
+    expect(resumed.events[0]).toEqual({
+      type: 'run',
+      runId: run.id,
+      workflowId: 'agent:agent-1',
+    });
+    expect(resumed.run.id).toBe(run.id);
+    expect(resumed.run.status).toBe('success');
+    expect(resumed.run.answer?.content).toBe('Brazil won.');
+    expect(resumed.run.waitingFor).toBeUndefined();
+    expect(ctx.calls['insights-lead']).toHaveLength(2);
+    expect(ctx.calls['insights-lead'][1].input).toEqual([
+      { role: 'user', content: 'Which team was best?' },
+      {
+        role: 'assistant',
+        content: 'Dominant by what measure?\n- Matches won\n- Goals scored',
+      },
+      { role: 'user', content: 'Matches won' },
+    ]);
+    expect(await ctx.runsRepository.list()).toEqual([]);
+    expect(ctx.discards.count).toBe(1);
+    expect(ctx.mastra.deleteSessionResources).toHaveBeenCalledWith(
+      `run-${run.id}`,
+    );
+    // Resumed once.
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', run.id, MEASURE),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: `Run "${run.id}" not found`,
+    });
+  });
+
+  it('refuses before any frame: 404 agent, 404 run (unknown, another agent), 400 blank answer, 400 step, 400 no dataset; and still resumes', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    withDraft(ctx);
+    elenaAsksOnce(ctx);
+    const { run } = await draftRunOf(ctx);
+    await expect(
+      ctx.runs.prepareDraftResume('nope', run.id, MEASURE),
+    ).rejects.toMatchObject({ status: 404, message: 'Agent "nope" not found' });
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', 'r-unknown', MEASURE),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: 'Run "r-unknown" not found',
+    });
+    ctx.userAgents.get.mockImplementation((id: string) =>
+      Promise.resolve(
+        id === 'agent-1' || id === 'agent-2'
+          ? { id, draft: DRAFT_CONFIG, owner: 'demo' }
+          : null,
+      ),
+    );
+    await expect(
+      ctx.runs.prepareDraftResume('agent-2', run.id, MEASURE),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: `Run "${run.id}" not found`,
+    });
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', run.id, {
+        stepId: 'answer',
+        answer: ' ',
+      }),
+    ).rejects.toMatchObject({ status: 400, message: 'Answer is required' });
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', run.id, {
+        stepId: 'orchestrate',
+        answer: 'a',
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'Step "orchestrate" is not waiting for an answer',
+    });
+    withDraft(ctx, { datasets: ['Gone'] });
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', run.id, MEASURE),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'Select at least one dataset to preview',
+    });
+    // The refusals took nothing: the run still waits.
+    withDraft(ctx);
+    const { run: resumed } = await draftResumeOf(ctx, run.id, MEASURE);
+    expect(resumed.status).toBe('success');
+  });
+
+  it('answers 410 once its 30 minutes passed: its host, workspace and snapshot are gone', async () => {
+    jest.useFakeTimers({
+      doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+    });
+    try {
+      const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+      withDraft(ctx);
+      elenaAsksOnce(ctx);
+      const { run } = await draftRunOf(ctx);
+      jest.advanceTimersByTime(30 * 60 * 1000);
+      await jest.runAllTimersAsync();
+      expect(ctx.discards.count).toBe(1);
+      expect(ctx.mastra.deleteSessionResources).toHaveBeenCalledWith(
+        `run-${run.id}`,
+      );
+      await expect(
+        ctx.runs.prepareDraftResume('agent-1', run.id, MEASURE),
+      ).rejects.toMatchObject({
+        status: 410,
+        message:
+          'This run can no longer continue — run it again with your answer',
+      });
+      expect(await ctx.runsRepository.list()).toEqual([]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('holds 20 waiting drafts at most: a 21st expires the oldest', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    withDraft(ctx);
+    const ids: string[] = [];
+    for (let i = 0; i < 21; i += 1) {
+      elenaAsksOnce(ctx);
+      ids.push((await draftRunOf(ctx)).run.id);
+    }
+    expect(ctx.discards.count).toBe(1);
+    await expect(
+      ctx.runs.prepareDraftResume('agent-1', ids[0], MEASURE),
+    ).rejects.toMatchObject({ status: 410 });
+    const { run } = await draftResumeOf(ctx, ids[1], MEASURE);
+    expect(run.status).toBe('success');
+  });
+
+  it('a Stop during the resume (its connection closed) ends it stopped and deletes its host', async () => {
+    const ctx = build({ streams: { 'insights-lead': elenaAnswers() } });
+    withDraft(ctx);
+    elenaAsksOnce(ctx);
+    const { run } = await draftRunOf(ctx);
+    ctx.registry['insights-lead'].stream.mockImplementationOnce(
+      (input: unknown, opts: StreamCall['options']) => {
+        ctx.calls['insights-lead'].push({ input, options: opts });
+        return Promise.resolve({
+          fullStream: (async function* () {
+            await new Promise<void>((resolve) => {
+              if (opts.abortSignal?.aborted) resolve();
+              opts.abortSignal?.addEventListener('abort', () => resolve());
+            });
+            yield* [];
+            throw new Error('aborted');
+          })(),
+          text: Promise.resolve(''),
+        });
+      },
+    );
+    const stop = new AbortController();
+    const resumed = draftResumeOf(ctx, run.id, MEASURE, 'agent-1', stop.signal);
+    await new Promise((resolve) => setImmediate(resolve));
+    stop.abort();
+    const { run: stopped } = await resumed;
+    expect(stopped.status).toBe('stopped');
+    expect(ctx.mastra.deleteSessionResources).toHaveBeenCalledWith(
+      `run-${run.id}`,
+    );
+    expect(await ctx.runsRepository.list()).toEqual([]);
   });
 });

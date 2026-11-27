@@ -12,12 +12,6 @@ jest.mock('@mastra/core/evals', () => ({
 jest.mock('@mastra/evals/checks', () => ({
   checks: new Proxy({}, { get: () => () => ({ id: 'stub-check' }) }),
 }));
-jest.mock('../agents/assistant.agent', () => ({
-  assistantAgent: { id: 'assistant' },
-}));
-jest.mock('../agents/data-readiness.agent', () => ({
-  dataReadinessAgent: { id: 'data-readiness' },
-}));
 jest.mock('../agents/insights-analyst.agent', () => ({
   insightsAnalystAgent: { id: 'insights-analyst' },
 }));

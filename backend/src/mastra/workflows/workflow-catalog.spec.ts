@@ -2,8 +2,10 @@ import { edgeFlow } from './workflow-contract';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { OFFICIAL_AGENT_KEYS, SYSTEM_AGENT_KEYS } from '../agent-constants';
+import { CONVERSATIONAL_BINDINGS } from '../conversational-agents';
 import { AGENT_TURN_STEPS, AGENT_TURN_WORKFLOW_ID } from './agent-turn.steps';
 import { agentWorkflow } from './agent-workflows';
+import { conversationalBindingOf } from '../conversational-agents';
 import {
   agentRunTurn,
   agentWorkflowId,
@@ -13,23 +15,13 @@ import {
   draftRunInput,
   oneStepWorkflowSteps,
   parseWorkflowId,
+  REMOVED_WORKFLOW_IDS,
+  REMOVED_WORKFLOW_NAMES,
   sessionWorkflowId,
   stepAgentKey,
-  wrappedAgentMaxSteps,
   workflowsUsingAgent,
-  WRAPPED_AGENT_KEYS,
 } from './workflow-catalog';
 import { inputFieldsWithUsage } from './workflow-input';
-
-/** The reference images field (api.md 116; plan D5). */
-const IMAGES_FIELD = {
-  name: 'images',
-  label: 'Reference images',
-  type: 'images',
-  required: false,
-  max: 4,
-  help: 'Paste, drop or attach up to 4 PNG, JPEG or WebP images, 5 MB each.',
-};
 
 /**
  * The keys `src/mastra/index.ts` registers under `agents: { … }`, read from
@@ -44,7 +36,7 @@ function registeredAgentKeys(): string[] {
 }
 
 describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
-  it('holds eight code workflows: Insights Analyst, its orchestrated version (5.22) and Avery + Michael (5.23), Assess Data Readiness (agents.md 5.13), Dashboard Image to Artifact (5.17), Map a Dashboard to Data (5.18), Review a Website (5.19) and Consumption Gap Analysis (5.20)', () => {
+  it('holds one code workflow: Avery + Michael (5.23)', () => {
     expect(
       CODE_WORKFLOWS.map(({ id, name, primaryFor, bar, trigger }) => ({
         id,
@@ -55,100 +47,23 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       })),
     ).toEqual([
       {
-        id: 'answer-business-question',
-        name: 'Answer a Business Question',
-        primaryFor: 'insights-analyst',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
-        id: 'orchestrated-answer',
-        name: 'Answer a Business Question (orchestrated)',
-        primaryFor: 'insights-analyst',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
         id: 'orchestrated-answer-michael',
         name: 'Answer a Business Question (Avery + Michael)',
         primaryFor: 'insights-analyst',
         bar: 'steps',
         trigger: 'run',
       },
-      {
-        id: 'data-readiness-assessment',
-        name: 'Assess Data Readiness',
-        primaryFor: 'data-readiness',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
-        id: 'recreate-dashboard',
-        name: 'Dashboard Image to Artifact',
-        primaryFor: 'dashboard-reader',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
-        id: 'map-dashboard-data',
-        name: 'Map a Dashboard to Data',
-        primaryFor: 'data-mapper',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
-        id: 'review-website',
-        name: 'Review a Website',
-        primaryFor: 'site-reviewer',
-        bar: 'steps',
-        trigger: 'run',
-      },
-      {
-        id: 'consumption-gap-analysis',
-        name: 'Consumption Gap Analysis',
-        primaryFor: 'gap-advisor',
-        bar: 'steps',
-        trigger: 'run',
-      },
     ]);
-    expect(CODE_WORKFLOWS[0].steps.map((step) => step.id)).toEqual([
-      'read-images',
-      'receive-question',
-      'load-catalog',
-      'plan',
-      'analyse',
-      'validate',
-      'write-answer',
-      'build-visual',
-      'wrap-up',
+    // Avery + Michael: Avery's one step on its own engine, Start to End.
+    const [avery] = CODE_WORKFLOWS;
+    expect(avery.steps.map((step) => step.id)).toEqual(['orchestrate']);
+    expect(stepAgentKey(avery, 'orchestrate')).toBe('chief-of-staff');
+    expect(avery.edges.map(edgeFlow)).toEqual([
+      { from: 'start', to: 'orchestrate', kind: 'next' },
+      { from: 'orchestrate', to: 'end', kind: 'next' },
     ]);
-    // The flow is its edges (api.md 117): the optional branch to Read
-    // images from Start, a loop back from Validate to Analyse, and the
-    // optional branch from Write answer to Build visual; the rest is one line.
-    expect(CODE_WORKFLOWS[0].edges).toHaveLength(13);
-    expect(
-      CODE_WORKFLOWS[0].edges
-        .filter((edge) => edge.kind !== 'next')
-        .map(edgeFlow),
-    ).toEqual([
-      {
-        from: 'start',
-        to: 'read-images',
-        kind: 'branch',
-        label: 'Reference images',
-      },
-      { from: 'validate', to: 'analyse', kind: 'loop', label: 'Retry once' },
-      {
-        from: 'write-answer',
-        to: 'build-visual',
-        kind: 'branch',
-        label: 'Build a visual',
-      },
-    ]);
-    expect(CODE_WORKFLOWS[0].description).toBe(
-      'A business data analyst: answers questions over the datasets you pick with read-only SQL, checks its results and explains how it got them.',
-    );
-    expect(CODE_WORKFLOWS[0].input).toEqual([
+    expect(avery).not.toHaveProperty('engine');
+    expect(avery.input).toEqual([
       {
         name: 'question',
         label: 'Question',
@@ -157,33 +72,48 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         placeholder: 'Ask a question about your data',
         maxLength: 4000,
       },
-      IMAGES_FIELD,
       { name: 'datasets', label: 'Datasets', type: 'datasets', required: true },
-      {
-        name: 'buildVisual',
-        label: 'Build a visual: Ryan charts the results of the answer',
-        type: 'boolean',
-        required: false,
-        default: true,
-      },
-      {
-        name: 'approveSteps',
-        label: "Approve each step: every agent's work waits for your OK",
-        type: 'boolean',
-        required: false,
-        default: true,
-      },
     ]);
   });
 
-  // Reference images (workflows R35; agents.md 2.15; api.md 116; plan D5).
+  it('lists none of the removed workflows, and names them for a past chat (data-model 3.16 M18)', () => {
+    expect(REMOVED_WORKFLOW_IDS).toEqual([
+      'answer-business-question',
+      'orchestrated-answer',
+      'recreate-dashboard',
+      'map-dashboard-data',
+      'review-website',
+      'consumption-gap-analysis',
+      'data-readiness-assessment',
+    ]);
+    for (const id of REMOVED_WORKFLOW_IDS) {
+      expect(CODE_WORKFLOWS.some((workflow) => workflow.id === id)).toBe(false);
+      expect(parseWorkflowId(id)).toBeUndefined();
+    }
+    expect(REMOVED_WORKFLOW_NAMES).toEqual({
+      'answer-business-question': 'Answer a Business Question',
+      'orchestrated-answer': 'Answer a Business Question (orchestrated)',
+      'recreate-dashboard': 'Dashboard Image to Artifact',
+      'map-dashboard-data': 'Map a Dashboard to Data',
+      'review-website': 'Review a Website',
+      'consumption-gap-analysis': 'Consumption Gap Analysis',
+      'data-readiness-assessment': 'Assess Data Readiness',
+    });
+  });
+
+  it('files every workflow under one category, the Workflows sections (workflows R5)', () => {
+    expect(CODE_WORKFLOWS.map(({ id, category }) => [id, category])).toEqual([
+      ['orchestrated-answer-michael', 'data-analytics'],
+    ]);
+  });
+
   it('explains every labelled connector of every workflow in a note (workflows R42)', () => {
     const labelled = CODE_WORKFLOWS.flatMap((workflow) =>
       workflow.edges
         .filter((edge) => edge.label)
         .map((edge) => ({ workflow: workflow.id, ...edge })),
     );
-    expect(labelled.length).toBeGreaterThan(0);
+    // No workflow labels a connector today; the rule holds for the next.
     expect(
       labelled
         .filter((edge) => !edge.note?.trim())
@@ -195,52 +125,20 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
     }
   });
 
-  describe('reference images', () => {
+  describe('the inputs', () => {
     const byId = (id: string) =>
       CODE_WORKFLOWS.find((workflow) => workflow.id === id)!;
-    const WITH_IMAGES = [
-      'answer-business-question',
-      'data-readiness-assessment',
-      'map-dashboard-data',
-    ];
 
-    it('gives Answer a Business Question, Assess Data Readiness and Map a Dashboard to Data an optional images field right after the question', () => {
-      for (const id of WITH_IMAGES) {
-        const names = byId(id).input.map((field) => field.name);
-        expect([id, names[names.indexOf('question') + 1]]).toEqual([
-          id,
-          'images',
-        ]);
-        expect(byId(id).input.find((field) => field.name === 'images')).toEqual(
-          IMAGES_FIELD,
-        );
-      }
-      // Dashboard Image to Artifact keeps its one image and no Read images.
+    it('takes no image in any workflow', () => {
       expect(
-        byId('recreate-dashboard').input.map((field) => field.name),
-      ).toEqual(['image', 'question']);
-      expect(
-        byId('recreate-dashboard').steps.map((step) => step.id),
-      ).not.toContain('read-images');
-    });
-
-    it('runs Read images on Zoe, the Image Reader, in all three: first, or after Score readiness in Assess Data Readiness', () => {
-      for (const id of WITH_IMAGES) {
-        const ids = byId(id).steps.map((step) => step.id);
-        expect([id, ids.indexOf('read-images')]).toEqual([
-          id,
-          id === 'data-readiness-assessment'
-            ? ids.indexOf('score-readiness') + 1
-            : 0,
-        ]);
-        expect([id, stepAgentKey(byId(id), 'read-images')]).toEqual([
-          id,
-          'image-reader',
-        ]);
-      }
-      expect(workflowsUsingAgent('image-reader')).toEqual(
-        WITH_IMAGES.map((id) => ({ id, name: byId(id).name })),
-      );
+        CODE_WORKFLOWS.flatMap((workflow) =>
+          workflow.input
+            .filter(
+              (field) => field.type === 'image' || field.type === 'images',
+            )
+            .map((field) => `${workflow.id}.${field.name}`),
+        ),
+      ).toEqual([]);
     });
 
     it('says which steps read each field as api.md 116 lists them', () => {
@@ -251,102 +149,9 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
             field.usedBy,
           ]),
         );
-      expect(usedBy('answer-business-question')).toEqual({
-        question: ['read-images', 'receive-question'],
-        images: ['read-images'],
-        datasets: ['receive-question'],
-        buildVisual: [],
-        approveSteps: [],
-      });
-      // Resolve dataset starts Zoe's reading of the images (agents.md 5.13).
-      expect(usedBy('data-readiness-assessment')).toEqual({
-        dataset: ['resolve-dataset'],
-        question: ['resolve-dataset'],
-        images: ['resolve-dataset'],
-      });
-      expect(usedBy('map-dashboard-data')).toEqual({
-        artifact: ['load-dashboard'],
-        datasets: ['load-dashboard'],
-        question: ['read-images', 'load-dashboard'],
-        images: ['read-images'],
-      });
-    });
-  });
-
-  // Consumption Gap Analysis (agents.md 5.20; workflows R37; api.md 116).
-  describe('consumption gap analysis', () => {
-    const gap = () =>
-      CODE_WORKFLOWS.find(
-        (workflow) => workflow.id === 'consumption-gap-analysis',
-      )!;
-
-    it('takes the datasets, the questions, reference dashboards and an optional saved dashboard', () => {
-      expect(gap().input).toEqual([
-        {
-          name: 'datasets',
-          label: 'Datasets',
-          type: 'datasets',
-          required: true,
-          help: 'Datasets whose schemas are tagged Landing, Normalized and Consumption.',
-        },
-        {
-          name: 'question',
-          label: 'Business questions',
-          type: 'textarea',
-          required: true,
-          placeholder:
-            'Which team won the most matches in each World Cup?\nWhat share of the goals were penalties?',
-          help: 'One question per line, up to 20.',
-          maxLength: 4000,
-        },
-        {
-          ...IMAGES_FIELD,
-          label: 'Reference dashboards',
-          help: 'Screenshots of the dashboards the model must support.',
-        },
-        {
-          name: 'artifact',
-          label: 'Saved dashboard',
-          type: 'artifact',
-          required: false,
-          artifactKinds: ['dashboard'],
-        },
-      ]);
-      // Grace reads the dashboards itself: no Read images step.
-      expect(gap().steps.map((step) => step.id)).not.toContain('read-images');
-    });
-
-    it('runs Grace, the Requirements Analyst, the Layer Mapper and the Gap Advisor', () => {
-      expect(
-        gap()
-          .steps.filter((step) => step.kind === 'agent')
-          .map((step) => [step.id, stepAgentKey(gap(), step.id)]),
-      ).toEqual([
-        ['read-dashboards', 'dashboard-reader'],
-        ['derive-requirements', 'requirements-analyst'],
-        ['map-requirements', 'layer-mapper'],
-        ['recommend-fixes', 'gap-advisor'],
-      ]);
-      expect(workflowsUsingAgent('requirements-analyst')).toEqual([
-        { id: 'consumption-gap-analysis', name: 'Consumption Gap Analysis' },
-      ]);
-    });
-
-    it('says which steps read each field as api.md 116 lists them', () => {
-      expect(
-        Object.fromEntries(
-          inputFieldsWithUsage(gap()).map((field) => [
-            field.name,
-            field.usedBy,
-          ]),
-        ),
-      ).toEqual({
-        // Resolve layers runs first and passes the run's input on
-        // (agents.md 5.20).
-        datasets: ['resolve-layers'],
-        question: ['resolve-layers'],
-        images: ['resolve-layers'],
-        artifact: ['resolve-layers'],
+      expect(usedBy('orchestrated-answer-michael')).toEqual({
+        question: ['orchestrate'],
+        datasets: ['orchestrate'],
       });
     });
   });
@@ -360,10 +165,34 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         expect(sessionWorkflowId({ workflowId: id })).toBe('agent:assistant');
       },
     );
+
+    it.each(['answer-business-question', 'orchestrated-answer'])(
+      'keeps %s on a past chat that ran it (M18): it is listed nowhere, its id stays',
+      (id) => {
+        expect(parseWorkflowId(id)).toBeUndefined();
+        expect(
+          sessionWorkflowId({ workflowId: id, agentKey: 'insights-analyst' }),
+        ).toBe(id);
+      },
+    );
+
+    it.each([
+      ['recreate-dashboard', 'dashboard-reader'],
+      ['map-dashboard-data', 'data-mapper'],
+      ['review-website', 'site-reviewer'],
+      ['data-readiness-assessment', 'data-readiness'],
+    ])(
+      'keeps %s on a past chat of its removed agent %s; without it, the chat is the Assistant',
+      (id, agentKey) => {
+        expect(parseWorkflowId(id)).toBeUndefined();
+        expect(sessionWorkflowId({ workflowId: id, agentKey })).toBe(id);
+        expect(sessionWorkflowId({ agentKey })).toBe('agent:assistant');
+      },
+    );
   });
 
   describe('the input of a draft run (Try it, api.md R12)', () => {
-    it("takes a question and careful; its datasets are the draft's", () => {
+    it("takes the question alone; its datasets are the draft's", () => {
       expect(draftRunInput()).toEqual([
         {
           name: 'question',
@@ -371,13 +200,6 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
           type: 'textarea',
           required: true,
           placeholder: 'Ask a question about your data',
-        },
-        {
-          name: 'careful',
-          label: 'Careful: cross-check the result with an independent query',
-          type: 'boolean',
-          required: false,
-          default: false,
         },
       ]);
     });
@@ -391,7 +213,7 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
   });
 
   describe('agentRunTurn (plan 4.2, 5.1)', () => {
-    it('reads the question, the datasets, careful and nothing else', () => {
+    it('reads the question and the datasets, nothing else (careful mode is gone)', () => {
       expect(
         agentRunTurn({
           question: '  Who won?  ',
@@ -401,11 +223,10 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       ).toEqual({
         question: 'Who won?',
         datasets: ['World Cup Core'],
-        careful: true,
       });
     });
 
-    it("the readiness run's dataset is its only dataset", () => {
+    it("ignores the removed Assess Data Readiness's dataset", () => {
       expect(
         agentRunTurn({
           dataset: 'Claims',
@@ -413,29 +234,32 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         }),
       ).toEqual({
         question: 'Assess the readiness of this dataset',
-        datasets: ['Claims'],
-        careful: false,
       });
     });
 
     it("ignores the removed RFP Builder's message and RFP id", () => {
       expect(
         agentRunTurn({ message: 'Start Acme 2027', rfpId: 'r-1' }),
-      ).toEqual({ question: '', careful: false });
+      ).toEqual({ question: '' });
     });
   });
 
-  it("names the assistant's agent-turn binding as an old session's chip reads it", () => {
+  it("names the removed assistant's retired binding as an old session's chip reads it (ADR-0059)", () => {
     expect(ASSISTANT_WORKFLOW_ID).toBe('agent:assistant');
     expect(ASSISTANT_WORKFLOW_NAME).toBe('Assistant');
-    expect(WRAPPED_AGENT_KEYS).toEqual(['assistant', 'data-readiness']);
+    expect(sessionWorkflowId({ workflowId: 'agent:assistant' })).toBe(
+      'agent:assistant',
+    );
   });
 
   describe('drift (plan 4.2)', () => {
     it('reads the registered agents from mastra/index.ts', () => {
       const keys = registeredAgentKeys();
-      expect(keys).toContain('assistant');
       expect(keys).toContain('insights-analyst');
+      // Emily, Ryan and Rachel were removed (ADR-0059).
+      for (const key of ['assistant', 'visualization', 'sql-verifier']) {
+        expect(keys).not.toContain(key);
+      }
       // The RFP Builder was removed.
       expect(keys).not.toContain('rfp');
     });
@@ -446,8 +270,14 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       );
     });
 
-    it("wraps every registered Official agent, or runs it as a code workflow's primaryFor", () => {
-      const primary = CODE_WORKFLOWS.map((source) => source.primaryFor);
+    it("runs every registered Official agent as a code workflow's primaryFor, or talks to it in its own conversation", () => {
+      const primary = [
+        ...CODE_WORKFLOWS.map((source) => source.primaryFor),
+        // Elena, asked in her own conversation (plan Elena 1.2).
+        ...CONVERSATIONAL_BINDINGS.filter(
+          (binding) => binding.kind === 'solo',
+        ).map((binding) => binding.agentKey),
+      ];
       const registered = registeredAgentKeys().filter((key) =>
         OFFICIAL_AGENT_KEYS.includes(key),
       );
@@ -455,56 +285,60 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       for (const key of registered) {
         expect({
           key,
-          covered: WRAPPED_AGENT_KEYS.includes(key) || primary.includes(key),
+          covered: primary.includes(key),
         }).toEqual({ key, covered: true });
-      }
-    });
-
-    it('wraps no code workflow’s primaryFor agent but the Data Readiness Agent, and no System agent', () => {
-      // The Data Readiness Agent runs Assess Data Readiness's Explain report
-      // step and keeps its own agent turn for its sessions and its evals.
-      for (const source of CODE_WORKFLOWS) {
-        expect({
-          key: source.primaryFor,
-          wrapped: WRAPPED_AGENT_KEYS.includes(source.primaryFor),
-        }).toEqual({
-          key: source.primaryFor,
-          wrapped: source.primaryFor === 'data-readiness',
-        });
-      }
-      for (const key of SYSTEM_AGENT_KEYS) {
-        expect(WRAPPED_AGENT_KEYS).not.toContain(key);
       }
     });
   });
 
   describe('agentWorkflowId and parseWorkflowId (R2)', () => {
     it('prefixes a key or an id with agent:', () => {
-      expect(agentWorkflowId('data-readiness')).toBe('agent:data-readiness');
+      expect(agentWorkflowId('assistant')).toBe('agent:assistant');
       expect(agentWorkflowId('9b1c')).toBe('agent:9b1c');
     });
 
     it('parses a code workflow id', () => {
-      expect(parseWorkflowId('answer-business-question')).toEqual({
+      expect(parseWorkflowId('orchestrated-answer-michael')).toEqual({
         kind: 'code',
         source: CODE_WORKFLOWS[0],
       });
     });
 
-    it.each(['assistant', 'data-readiness'])(
-      'parses agent:%s as a wrapped built-in agent',
-      (key) => {
-        expect(parseWorkflowId(`agent:${key}`)).toEqual({
-          kind: 'builtin-agent',
-          agentKey: key,
-        });
-      },
-    );
+    it('parses the retired agent:assistant as nothing: no workflow, no user agent (ADR-0059)', () => {
+      expect(parseWorkflowId('agent:assistant')).toBeUndefined();
+    });
+
+    it("parses Elena's agent:insights-lead as a conversational binding, before the user-agent fallback", () => {
+      expect(parseWorkflowId('agent:insights-lead')).toEqual({
+        kind: 'conversation',
+        binding: conversationalBindingOf('agent:insights-lead'),
+      });
+    });
+
+    it("keeps Avery's conversational workflow a code workflow", () => {
+      expect(parseWorkflowId('orchestrated-answer-michael')?.kind).toBe('code');
+    });
+
+    it('keeps a host stored on agent:insights-lead on it', () => {
+      expect(
+        sessionWorkflowId({
+          workflowId: 'agent:insights-lead',
+          agentKey: 'insights-lead',
+        }),
+      ).toBe('agent:insights-lead');
+    });
 
     it('no longer wraps the removed RFP Builder: agent:rfp is a user agent id the caller will not find', () => {
       expect(parseWorkflowId('agent:rfp')).toEqual({
         kind: 'user-agent',
         agentId: 'rfp',
+      });
+    });
+
+    it('no longer wraps the removed Data Readiness Agent: agent:data-readiness is a user agent id the caller will not find', () => {
+      expect(parseWorkflowId('agent:data-readiness')).toEqual({
+        kind: 'user-agent',
+        agentId: 'data-readiness',
       });
     });
 
@@ -517,10 +351,10 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
 
     it.each([
       ['a System key', 'agent:sql-fixer'],
-      ['another System key', 'agent:visualization'],
+      ['another System key', 'agent:query-explainer'],
       ["a code workflow's primaryFor key", 'agent:insights-analyst'],
       ['an unknown id', 'nope'],
-      ['an unprefixed agent key', 'data-readiness'],
+      ['an unprefixed agent key', 'assistant'],
       ['an empty agent id', 'agent:'],
       ['the engine id', AGENT_TURN_WORKFLOW_ID],
       ['an empty id', ''],
@@ -540,8 +374,21 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
     it.each([
       [
         'a stored, resolvable workflowId',
-        { workflowId: 'answer-business-question' },
-        'answer-business-question',
+        { workflowId: 'orchestrated-answer-michael' },
+        'orchestrated-answer-michael',
+      ],
+      [
+        "an Avery + Michael run host's workflowId",
+        {
+          workflowId: 'orchestrated-answer-michael',
+          agentKey: 'insights-analyst',
+        },
+        'orchestrated-answer-michael',
+      ],
+      [
+        "a removed workflow's stored id (a past chat)",
+        { workflowId: 'orchestrated-answer', agentKey: 'insights-analyst' },
+        'orchestrated-answer',
       ],
       [
         "a stored user agent's workflowId",
@@ -549,7 +396,7 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         'agent:u-1',
       ],
       [
-        'agentKey insights-analyst',
+        "agentKey insights-analyst (Michael's past chat: the removed workflow it ran)",
         { agentKey: 'insights-analyst' },
         'answer-business-question',
       ],
@@ -559,11 +406,6 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         'agent:assistant',
       ],
       [
-        'agentKey data-readiness',
-        { agentKey: 'data-readiness' },
-        'agent:data-readiness',
-      ],
-      [
         'an agentId (the agent exists or was deleted)',
         { agentId: 'u-1' },
         'agent:u-1',
@@ -571,8 +413,8 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       ['neither', {}, 'agent:assistant'],
       [
         'an unresolvable stored id, falling back to agentKey',
-        { workflowId: 'old-removed-workflow', agentKey: 'data-readiness' },
-        'agent:data-readiness',
+        { workflowId: 'old-removed-workflow', agentKey: 'insights-analyst' },
+        'answer-business-question',
       ],
       [
         'an unresolvable stored id, falling back to agentId',
@@ -585,54 +427,35 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
         'agent:assistant',
       ],
       ['an unknown agentKey', { agentKey: 'benchmarking' }, 'agent:assistant'],
-      [
-        "the Data Readiness Agent's agentKey: its agent turn, not Assess Data Readiness",
-        { agentKey: 'data-readiness' },
-        'agent:data-readiness',
-      ],
-      [
-        'a stored Assess Data Readiness id',
-        { workflowId: 'data-readiness-assessment', agentKey: 'data-readiness' },
-        'data-readiness-assessment',
-      ],
     ])('derives from %s', (_label, session, expected) => {
       expect(sessionWorkflowId(session)).toBe(expected);
     });
   });
 
   describe('workflowsUsingAgent (api.md 34 usedInWorkflows)', () => {
-    it('insights-analyst is used in Insights Analyst', () => {
-      expect(workflowsUsingAgent('insights-analyst')).toEqual([
-        { id: 'answer-business-question', name: 'Answer a Business Question' },
-        {
-          id: 'orchestrated-answer',
-          name: 'Answer a Business Question (orchestrated)',
-        },
-        {
-          id: 'orchestrated-answer-michael',
-          name: 'Answer a Business Question (Avery + Michael)',
-        },
-      ]);
-    });
-
-    it('data-readiness is used in Assess Data Readiness only', () => {
-      expect(workflowsUsingAgent('data-readiness')).toEqual([
-        { id: 'data-readiness-assessment', name: 'Assess Data Readiness' },
-      ]);
-    });
-
-    it('visualization is used in Answer a Business Question (Build visual)', () => {
-      expect(workflowsUsingAgent('visualization')).toEqual([
-        { id: 'answer-business-question', name: 'Answer a Business Question' },
-      ]);
-    });
-
-    it.each(['assistant', 'rfp', 'sql-fixer', 'u-1'])(
-      '%s is used in none: agents are a library',
+    it.each(['insights-analyst', 'chief-of-staff'])(
+      '%s is used in Avery + Michael only',
       (key) => {
-        expect(workflowsUsingAgent(key)).toEqual([]);
+        expect(workflowsUsingAgent(key)).toEqual([
+          {
+            id: 'orchestrated-answer-michael',
+            name: 'Answer a Business Question (Avery + Michael)',
+          },
+        ]);
       },
     );
+
+    it.each([
+      'assistant',
+      'rfp',
+      'data-readiness',
+      'sql-fixer',
+      'u-1',
+      // Ryan was removed (ADR-0059).
+      'visualization',
+    ])('%s is used in none: agents are a library', (key) => {
+      expect(workflowsUsingAgent(key)).toEqual([]);
+    });
   });
 
   describe('the one-step workflow (agent-turn)', () => {
@@ -657,10 +480,10 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
     it('gives the step its agent', () => {
       expect(
         oneStepWorkflowSteps({
-          key: 'data-readiness',
-          name: 'Sarah',
-          role: 'Data Quality Analyst',
-          tools: ['assess_data_readiness'],
+          key: 'u-1',
+          name: 'Sketch',
+          role: 'Sales Analyst',
+          tools: ['run_readonly_sql'],
           maxSteps: 10,
         }),
       ).toEqual([
@@ -672,10 +495,10 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
           input: ['question', 'datasets'],
           output: ['calls', 'stopped'],
           agent: {
-            key: 'data-readiness',
-            name: 'Sarah',
-            role: 'Data Quality Analyst',
-            tools: ['assess_data_readiness'],
+            key: 'u-1',
+            name: 'Sketch',
+            role: 'Sales Analyst',
+            tools: ['run_readonly_sql'],
             maxSteps: 10,
           },
           exits: [
@@ -712,17 +535,6 @@ describe('the workflow catalogue (agents.md 5.12; workflows R1, R2)', () => {
       first.agent!.tools.push('b');
       expect(tools).toEqual(['a']);
       expect(AGENT_TURN_STEPS[0].input).toEqual(['question', 'datasets']);
-    });
-
-    it.each([
-      ['assistant', 15],
-      ['data-readiness', 10],
-    ])("%s's step allows %d tool steps", (key, steps) => {
-      expect(wrappedAgentMaxSteps(key)).toBe(steps);
-    });
-
-    it("a user agent's step allows the assistant's 15", () => {
-      expect(wrappedAgentMaxSteps('some-user-agent-id')).toBe(15);
     });
   });
 

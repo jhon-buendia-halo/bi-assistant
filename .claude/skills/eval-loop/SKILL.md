@@ -70,7 +70,7 @@ for set in world-cup finance marketing-analytics; do
   case "$set" in world-cup) dataset="World Cup" ;; finance) dataset="Finance" ;; *) dataset="Marketing Analytics" ;; esac
   APP_DATA_DIR="$LOOP/data/$set" EVAL_DATASETS="$dataset" EVAL_SET="$set" \
   EVAL_REPEATS=3 EVAL_JUDGE=off EVAL_RUN_FILE="$LOOP/runs/$R-$set.json" \
-    node "$SNAP/dist/mastra/evals/run-assistant-evals.js" </dev/null >"$LOOP/runs/$R-$set.log" 2>&1 &
+    node "$SNAP/dist/mastra/evals/run-evals.js" </dev/null >"$LOOP/runs/$R-$set.log" 2>&1 &
 done
 wait
 ```
@@ -116,7 +116,7 @@ Rebuild and snapshot as in step 1 (`build`, then the snapshot commands), then ru
 APP_DATA_DIR="$LOOP/data/finance" EVAL_DATASETS="Finance" EVAL_SET=finance \
 EVAL_SPLIT=dev EVAL_CATEGORY=<category> EVAL_REPEATS=3 EVAL_JUDGE=off \
 EVAL_RUN_FILE="$LOOP/runs/$R-slice-finance.json" \
-  node "$SNAP/dist/mastra/evals/run-assistant-evals.js" 2>&1 | tee "$LOOP/runs/$R-slice-finance.log"
+  node "$SNAP/dist/mastra/evals/run-evals.js" 2>&1 | tee "$LOOP/runs/$R-slice-finance.log"
 npm --prefix backend run --silent eval:diff -- --before "$LOOP/runs/$B-finance.json" --after "$LOOP/runs/$R-slice-finance.json"
 ```
 

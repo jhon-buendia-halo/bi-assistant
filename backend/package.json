@@ -1,6 +1,6 @@
 {
   "name": "@jhon-buendia-halo/questions-to-insights",
-  "version": "0.92.0",
+  "version": "4.0.0",
   "description": "Ask questions of your data in plain language and get answers, SQL and interactive visuals. Runs locally: npx @jhon-buendia-halo/questions-to-insights",
   "license": "UNLICENSED",
   "repository": {
@@ -53,8 +53,8 @@
     "fixtures:marketing-analytics": "ts-node -T -P tsconfig.json ../docker/postgres/generate/marketing-analytics.ts",
     "fixture:dump": "ts-node -T -P tsconfig.json scripts/dump-fixture.ts",
     "fixture:databricks": "ts-node -T -P tsconfig.json scripts/setup-fixture-databricks.ts",
-    "evals:assistant": "nest build && node dist/mastra/evals/run-assistant-evals.js",
-    "evals:assistant:run": "node dist/mastra/evals/run-assistant-evals.js",
+    "evals": "nest build && node dist/mastra/evals/run-evals.js",
+    "evals:run": "node dist/mastra/evals/run-evals.js",
     "eval:validate": "nest build && node dist/mastra/evals/validate-eval-sets.js",
     "eval:diff": "ts-node -T -P tsconfig.json scripts/eval-diff.ts",
     "eval:export-failures": "ts-node -T -P tsconfig.json scripts/eval-export-failures.ts",
@@ -90,7 +90,6 @@
     "@opentelemetry/sdk-logs": "0.222.0",
     "@opentelemetry/sdk-metrics": "2.11.0",
     "@opentelemetry/sdk-node": "0.222.0",
-    "axe-core": "4.13.0",
     "better-sqlite3": "13.0.3",
     "exceljs": "4.4.0",
     "fflate": "0.8.3",

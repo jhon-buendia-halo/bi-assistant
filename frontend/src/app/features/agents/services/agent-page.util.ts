@@ -43,9 +43,9 @@ export function hasChatTab(kind: AgentKind): boolean {
  */
 export function usedInEmptyText(kind: AgentKind): string {
   if (kind === 'system') {
-    return 'Not used in any user journey. The app calls this agent persona itself.';
+    return 'Not used in any workflow. The app calls this agent persona itself.';
   }
-  return 'Not used in any user journey.';
+  return 'Not used in any workflow.';
 }
 
 /** The tab ids shown for an agent kind, in order. */
@@ -116,7 +116,7 @@ export function skillLinked(instructions: string, name: string): boolean {
  * "included in every agent" (agents-evals R75). An Official agent's own
  * skills are not.
  */
-const EVERY_AGENT_SKILL_OWNERS = new Set(['assistant', 'visualization']);
+const EVERY_AGENT_SKILL_OWNERS = new Set(['insights-lead']);
 
 /** The built-in skills every agent gets (R75), out of `GET /skills/built-in`. */
 export function includedInEveryAgent<T extends { agents: string[] }>(

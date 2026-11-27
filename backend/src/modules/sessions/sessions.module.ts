@@ -7,10 +7,8 @@ import { VerifiedQueriesModule } from '../verified-queries/verified-queries.modu
 import { MetricsModule } from '../metrics/metrics.module';
 import { OntologyModule } from '../ontology/ontology.module';
 import { UserAgentsModule } from '../user-agents/user-agents.module';
-import { DataReadinessModule } from '../data-readiness/data-readiness.module';
-import { SyntheticDataModule } from '../synthetic-data/synthetic-data.module';
 import { ArtifactsModule } from '../artifacts/artifacts.module';
-import { SiteReviewModule } from '../site-review/site-review.module';
+import { ReadinessAssessorModule } from '../readiness-assessor/readiness-assessor.module';
 import { SessionsController } from './sessions.controller';
 import { SessionsService } from './sessions.service';
 import { SessionsRepository } from './repositories/sessions.repository';
@@ -30,10 +28,9 @@ import { SessionEvidenceService } from './session-evidence.service';
     MetricsModule,
     OntologyModule,
     UserAgentsModule,
-    DataReadinessModule,
-    SyntheticDataModule,
     ArtifactsModule,
-    SiteReviewModule,
+    // Dana's assessments, for assess_readiness's baselines.
+    ReadinessAssessorModule,
   ],
   controllers: [SessionsController],
   providers: [

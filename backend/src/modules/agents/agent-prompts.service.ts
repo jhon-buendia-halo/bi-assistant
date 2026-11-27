@@ -6,16 +6,20 @@ import {
 } from '@nestjs/common';
 import { isLibraryTool, parseLinks } from '../../mastra/agent-links';
 import { setAgentPromptOverrides } from '../../mastra/agent-prompt-overrides';
-import {
-  AGENT_SKILLS,
-  builtInOnDemandSkillNames,
-} from '../../mastra/app-skills';
-import { readinessTools } from '../../mastra/tools/readiness.tools';
+import { AGENT_SKILLS } from '../../mastra/app-skills';
 import {
   INSIGHTS_ANALYST_AGENT_KEY,
   INSIGHTS_ANALYST_IDENTITY_START,
   INSIGHTS_ANALYST_TOOL_NAMES,
 } from '../../mastra/agents/insights-analyst-catalog';
+import {
+  INSIGHTS_LEAD_AGENT_KEY,
+  INSIGHTS_LEAD_TOOL_NAMES,
+} from '../../mastra/agents/insights-lead-catalog';
+import {
+  DATA_READINESS_ASSESSOR_AGENT_KEY,
+  DATA_READINESS_ASSESSOR_TOOL_NAMES,
+} from '../../mastra/agents/data-readiness-assessor-catalog';
 import { MastraService } from '../../mastra/mastra.service';
 import { builtinAgentPersona } from '../../mastra/agent-personas';
 import {
@@ -32,28 +36,6 @@ import { AgentPromptOverridesRepository } from './repositories/agent-prompt-over
 
 /** The most characters a system prompt may have. */
 export const PROMPT_MAX_CHARS = 20000;
-
-/** Where the assistant's prompt must start (ADR-0008, kept by ADR-0026). */
-const ASSISTANT_IDENTITY_START = 'You are the Questions to Insights assistant';
-
-const ASSISTANT_KEY = 'assistant';
-
-/** Where the Data Readiness Agent's prompt must start (agents.md 2.10, D1). */
-const DATA_READINESS_IDENTITY_START = 'You are the Data Readiness Agent';
-
-const DATA_READINESS_KEY = 'data-readiness';
-
-/**
- * What the Data Readiness Agent's prompt may link (agents.md 2.10): its own
- * tools (the three readiness tools, `describe_entity`, `run_readonly_sql`,
- * `show_in_panel`, `ask_clarification`) and its own skills. Links are mentions; it keeps every tool.
- */
-function dataReadinessLinkTargets(): { tools: string[]; skills: string[] } {
-  return {
-    tools: Object.keys(readinessTools),
-    skills: [...(AGENT_SKILLS[DATA_READINESS_KEY] ?? [])],
-  };
-}
 
 /** Any `[[…]]` link. */
 const ANY_LINK = /\[\[.*?\]\]/;
@@ -145,9 +127,9 @@ export class AgentPromptsService implements OnModuleInit {
       builtInChanged:
         !!override && override.baseHash !== agentPromptHash(shipped),
       linksAllowed:
-        key === ASSISTANT_KEY ||
         key === INSIGHTS_ANALYST_AGENT_KEY ||
-        key === DATA_READINESS_KEY,
+        key === INSIGHTS_LEAD_AGENT_KEY ||
+        key === DATA_READINESS_ASSESSOR_AGENT_KEY,
       updatedAt: override?.updatedAt ?? null,
     };
   }
@@ -160,37 +142,7 @@ function validatePrompt(key: string, value: unknown): string {
   if (prompt.length > PROMPT_MAX_CHARS) {
     throw new BadRequestException('The prompt is at most 20,000 characters');
   }
-  if (key === ASSISTANT_KEY) {
-    if (!prompt.startsWith(ASSISTANT_IDENTITY_START)) {
-      throw new BadRequestException(
-        `The assistant's prompt must start with "${ASSISTANT_IDENTITY_START}"`,
-      );
-    }
-    const links = parseLinks(prompt);
-    const builtIn = builtInOnDemandSkillNames();
-    if (links.skills.some((name) => !builtIn.includes(name))) {
-      throw new BadRequestException(
-        'Only built-in skills can be linked here: this prompt is shared by every user',
-      );
-    }
-    const unknown = links.tools.find((name) => !isLibraryTool(name));
-    if (unknown) throw new BadRequestException(`Unknown tool "${unknown}"`);
-  } else if (key === DATA_READINESS_KEY) {
-    if (!prompt.startsWith(DATA_READINESS_IDENTITY_START)) {
-      throw new BadRequestException(
-        `The Data Readiness Agent's prompt must start with "${DATA_READINESS_IDENTITY_START}"`,
-      );
-    }
-    const links = parseLinks(prompt);
-    const allowed = dataReadinessLinkTargets();
-    if (links.skills.some((name) => !allowed.skills.includes(name))) {
-      throw new BadRequestException(
-        "Only the Data Readiness Agent's own skills can be linked here: this prompt is shared by every user",
-      );
-    }
-    const unknown = links.tools.find((name) => !allowed.tools.includes(name));
-    if (unknown) throw new BadRequestException(`Unknown tool "${unknown}"`);
-  } else if (key === INSIGHTS_ANALYST_AGENT_KEY) {
+  if (key === INSIGHTS_ANALYST_AGENT_KEY) {
     if (!prompt.startsWith(INSIGHTS_ANALYST_IDENTITY_START)) {
       throw new BadRequestException(
         `The Insights Analyst prompt must start with "${INSIGHTS_ANALYST_IDENTITY_START}"`,
@@ -206,6 +158,34 @@ function validatePrompt(key: string, value: unknown): string {
     }
     const unknown = links.tools.find(
       (name) => !INSIGHTS_ANALYST_TOOL_NAMES.includes(name),
+    );
+    if (unknown) throw new BadRequestException(`Unknown tool "${unknown}"`);
+  } else if (key === INSIGHTS_LEAD_AGENT_KEY) {
+    // Her own skills; her tools and the library's (she runs user agents,
+    // ADR-0059), a retired tool as a plain mention. Links are mentions.
+    const links = parseLinks(prompt);
+    const skills = AGENT_SKILLS[INSIGHTS_LEAD_AGENT_KEY] ?? [];
+    if (links.skills.some((name) => !skills.includes(name))) {
+      throw new BadRequestException(
+        "Only Elena's own skills can be linked here: this prompt is shared by every user",
+      );
+    }
+    const unknown = links.tools.find(
+      (name) =>
+        !INSIGHTS_LEAD_TOOL_NAMES.includes(name) && !isLibraryTool(name),
+    );
+    if (unknown) throw new BadRequestException(`Unknown tool "${unknown}"`);
+  } else if (key === DATA_READINESS_ASSESSOR_AGENT_KEY) {
+    // Her own skills and tools only (plan data-readiness-assessor 2).
+    const links = parseLinks(prompt);
+    const skills = AGENT_SKILLS[DATA_READINESS_ASSESSOR_AGENT_KEY] ?? [];
+    if (links.skills.some((name) => !skills.includes(name))) {
+      throw new BadRequestException(
+        "Only Dana's own skills can be linked here: this prompt is shared by every user",
+      );
+    }
+    const unknown = links.tools.find(
+      (name) => !DATA_READINESS_ASSESSOR_TOOL_NAMES.includes(name),
     );
     if (unknown) throw new BadRequestException(`Unknown tool "${unknown}"`);
   } else if (ANY_LINK.test(prompt)) {

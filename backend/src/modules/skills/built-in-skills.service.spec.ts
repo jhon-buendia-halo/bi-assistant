@@ -10,7 +10,7 @@ import {
   shippedBuiltIn,
 } from '../../mastra/app-skills';
 import { setSkillOverrides } from '../../mastra/skill-overrides';
-import { assistantSkillSources } from '../../mastra/assistant-skills';
+import { skillSourcesFor } from '../../mastra/agent-skill-sources';
 import { validateOverride } from './built-in-skill-rules';
 import { BuiltInSkillsService } from './built-in-skills.service';
 import type { SkillOverrideDoc } from './entities/skill-override.entity';
@@ -48,39 +48,51 @@ describe('BuiltInSkillsService', () => {
     const { service } = build();
     const list = await service.list();
     expect(list.map((skill) => skill.name)).toEqual([
+      'answer-playbooks',
       'avery-playbooks',
       'conversation-export',
       'curated-knowledge',
-      'data-readiness',
-      'interactive-visuals',
-      'readiness-drilldown',
+      'dashboard-building',
+      // Dana's (plan data-readiness-assessor 2).
+      'readiness-ai-fitness',
+      'readiness-freshness-reliability',
+      'readiness-gap-remediation',
+      'readiness-governance-privacy',
+      'readiness-quality-profiling',
+      'readiness-reporting',
+      'readiness-scoping',
+      'readiness-scoring',
+      'readiness-semantics-documentation',
+      'readiness-source-inventory',
       'result-validation',
       'sql-analysis',
     ]);
-    expect(list[0]).toMatchObject({
+    const named = (name: string) => list.find((skill) => skill.name === name);
+    // Elena's playbooks and dashboard rules (plan Elena 2.1).
+    for (const name of ['answer-playbooks', 'dashboard-building']) {
+      expect(named(name)).toMatchObject({
+        loading: 'on-demand',
+        agents: ['insights-lead'],
+      });
+    }
+    expect(named('avery-playbooks')).toMatchObject({
       loading: 'on-demand',
       agents: ['chief-of-staff'],
     });
-    // Avery's export rules: listed for her, offered only on an export.
-    expect(list[1]).toMatchObject({
+    // The export rules: listed for Avery and Elena, offered only on an export.
+    expect(named('conversation-export')).toMatchObject({
       loading: 'on-demand',
-      agents: ['chief-of-staff'],
+      agents: ['chief-of-staff', 'insights-lead'],
     });
-    expect(list[2]).toMatchObject({
+    expect(named('curated-knowledge')).toMatchObject({
       loading: 'on-demand',
-      agents: ['assistant', 'insights-analyst'],
+      agents: ['insights-analyst', 'insights-lead'],
       modified: false,
       builtInChanged: false,
       updatedAt: null,
     });
-    expect(list[3]).toMatchObject({
-      loading: 'on-demand',
-      agents: ['data-readiness'],
-    });
-    expect(list[4]).toMatchObject({
-      loading: 'harness',
-      agents: ['visualization'],
-    });
+    // The designer's interactive-visuals went with it (ADR-0059).
+    expect(named('interactive-visuals')).toBeUndefined();
   });
 
   it('no longer ships the deep-analysis skill (removed in 1.23.35)', async () => {
@@ -98,17 +110,16 @@ describe('BuiltInSkillsService', () => {
     const { service } = build();
     const list = await service.list();
     const byName = new Map(list.map((skill) => [skill.name, skill]));
-    expect(byName.get('data-readiness')).toMatchObject({
-      agents: ['data-readiness'],
+    expect(byName.get('avery-playbooks')).toMatchObject({
+      agents: ['chief-of-staff'],
       tools: [
-        'assess_data_readiness',
-        'get_readiness_report',
-        'list_readiness_reports',
+        'answer_from_data',
+        'build_dashboard',
+        'export_conversation',
+        'ask_clarification',
       ],
     });
-    for (const name of ['curated-knowledge', 'interactive-visuals']) {
-      expect(byName.get(name)).not.toHaveProperty('tools');
-    }
+    expect(byName.get('curated-knowledge')).not.toHaveProperty('tools');
   });
 
   it('answers an unknown built-in skill as not found, or as a refusal', async () => {
@@ -117,7 +128,7 @@ describe('BuiltInSkillsService', () => {
       'Unknown built-in skill "nope"',
     );
     await expect(
-      service.save('nope', edited('interactive-visuals')),
+      service.save('nope', edited('avery-playbooks')),
     ).rejects.toThrow('Unknown built-in skill "nope"');
     await expect(service.reset('nope')).rejects.toThrow(
       'Unknown built-in skill "nope"',
@@ -126,9 +137,9 @@ describe('BuiltInSkillsService', () => {
 
   it('refuses a save with the first failing check, in the documented order', async () => {
     const { service } = build();
-    const ok = edited('interactive-visuals');
+    const ok = edited('avery-playbooks');
     const refusal = (patch: object) =>
-      service.save('interactive-visuals', { ...ok, ...patch }).then(
+      service.save('avery-playbooks', { ...ok, ...patch }).then(
         () => 'saved',
         (err: Error) => err.message,
       );
@@ -207,11 +218,11 @@ describe('BuiltInSkillsService', () => {
         files: [{ path: 'reference/a.md', content: 'x' }],
       }),
     ).rejects.toThrow('reference/a.md is not a file of this skill');
-    const ok = edited('interactive-visuals');
+    const ok = edited('avery-playbooks');
     const plain = ok.files.find((file) => !file.content.includes('{{'));
     expect(plain).toBeDefined();
     await expect(
-      service.save('interactive-visuals', {
+      service.save('avery-playbooks', {
         ...ok,
         files: ok.files.map((file) =>
           file === plain ? { ...file, content: `${file.content} {{x}}` } : file,
@@ -222,9 +233,9 @@ describe('BuiltInSkillsService', () => {
 
   it('leaves everything unchanged when a save is refused', async () => {
     const { service, store } = build();
-    const ok = edited('interactive-visuals');
+    const ok = edited('avery-playbooks');
     await expect(
-      service.save('interactive-visuals', {
+      service.save('avery-playbooks', {
         ...ok,
         files: ok.files.map((file) => ({
           ...file,
@@ -233,51 +244,48 @@ describe('BuiltInSkillsService', () => {
       }),
     ).rejects.toThrow('must use no placeholders');
     expect(await store.find()).toEqual([]);
-    expect(appSkillBody('interactive-visuals')).toBe(
-      shippedBuiltIn('interactive-visuals')!.body,
+    expect(appSkillBody('avery-playbooks')).toBe(
+      shippedBuiltIn('avery-playbooks')!.body,
     );
     expect((await service.list()).every((skill) => !skill.modified)).toBe(true);
   });
 
   it('serves a saved override on the next call, and keeps the built-in layout', async () => {
     const { service, store } = build();
-    const input = edited('interactive-visuals');
-    const before = catalogSkills('visualization').map(
-      (skill) => skill.description,
-    );
+    const input = edited('avery-playbooks');
     const first = input.files[0];
 
-    const saved = await service.save('interactive-visuals', input);
+    const saved = await service.save('avery-playbooks', input);
     expect(saved).toMatchObject({
-      name: 'interactive-visuals',
+      name: 'avery-playbooks',
       modified: true,
       builtInChanged: false,
       description: DESCRIPTION,
       body: input.body,
-      loading: 'harness',
-      agents: ['visualization'],
+      loading: 'on-demand',
+      agents: ['chief-of-staff'],
     });
-    expect(saved.builtIn.body).toBe(
-      shippedBuiltIn('interactive-visuals')!.body,
-    );
-    expect(await store.findOne({ name: 'interactive-visuals' })).toMatchObject({
+    expect(saved.builtIn.body).toBe(shippedBuiltIn('avery-playbooks')!.body);
+    expect(await store.findOne({ name: 'avery-playbooks' })).toMatchObject({
       updatedBy: 'local',
       baseHash: expect.stringMatching(/^[0-9a-f]{64}$/) as string,
     });
 
-    // Harness reads: the body, the document and a file are the override's.
-    expect(appSkillBody('interactive-visuals')).toBe(input.body.trim());
-    expect(appSkillDocument('interactive-visuals')).toContain(
+    // Its reads: the body, the document and a file are the override's.
+    expect(appSkillBody('avery-playbooks')).toBe(input.body.trim());
+    expect(appSkillDocument('avery-playbooks')).toContain(
       `description: ${DESCRIPTION}`,
     );
-    expect(appSkillFile('interactive-visuals', first.path)).toBe(first.content);
+    expect(appSkillFile('avery-playbooks', first.path)).toBe(first.content);
 
-    // Not an on-demand skill: the agent's catalog is untouched.
+    // On demand: the agent's catalogue shows the override.
     expect(
-      catalogSkills('visualization').map((skill) => skill.description),
-    ).toEqual(before);
-    const view = agentSkillsView('visualization').skills.find(
-      (skill) => skill.name === 'interactive-visuals',
+      catalogSkills('chief-of-staff').find(
+        (skill) => skill.name === 'avery-playbooks',
+      )?.description,
+    ).toBe(DESCRIPTION);
+    const view = agentSkillsView('chief-of-staff').skills.find(
+      (skill) => skill.name === 'avery-playbooks',
     );
     expect(view).toMatchObject({
       modified: true,
@@ -287,36 +295,42 @@ describe('BuiltInSkillsService', () => {
     const file = view!.files.find((entry) => entry.path === first.path);
     expect(file!.size).toBe(Buffer.byteLength(first.content));
     expect(
-      agentSkillFile('visualization', 'interactive-visuals', first.path),
+      agentSkillFile('chief-of-staff', 'avery-playbooks', first.path),
     ).toMatchObject({ content: first.content });
     expect(
-      agentSkillsView('assistant').skills.find(
+      agentSkillsView('insights-analyst').skills.find(
         (s) => s.name === 'curated-knowledge',
       ),
     ).not.toHaveProperty('modified');
   });
 
-  it("shows an on-demand override in the assistant's skills", async () => {
+  it("shows an on-demand override in Michael's skills", async () => {
     const { service } = build();
-    const original = catalogSkills('assistant')[0];
+    const curated = (agent: string) =>
+      catalogSkills(agent).find((skill) => skill.name === 'curated-knowledge');
+    const original = curated('insights-analyst')!;
     await service.save('curated-knowledge', {
       description: DESCRIPTION,
       body: 'Edited curated knowledge.',
       files: [],
     });
-    const [skill] = catalogSkills('assistant');
+    const skill = curated('insights-analyst');
     expect(skill).toMatchObject({
       name: 'curated-knowledge',
       description: DESCRIPTION,
       dir: original.dir,
     });
-    expect(assistantSkillSources()).toEqual([
+    expect(
+      skillSourcesFor('insights-analyst').find(
+        (source) => source.name === 'curated-knowledge',
+      ),
+    ).toEqual(
       expect.objectContaining({
         name: 'curated-knowledge',
         description: DESCRIPTION,
         body: 'Edited curated knowledge.',
       }),
-    ]);
+    );
   });
 
   it('restores the built-in on reset, also when there was no override', async () => {
@@ -329,7 +343,11 @@ describe('BuiltInSkillsService', () => {
     });
     await service.reset('curated-knowledge');
     expect(await store.find()).toEqual([]);
-    expect(catalogSkills('assistant')[0].description).toBe(shipped.description);
+    expect(
+      catalogSkills('insights-analyst').find(
+        (skill) => skill.name === 'curated-knowledge',
+      )?.description,
+    ).toBe(shipped.description);
     expect(appSkillBody('curated-knowledge')).toBe(shipped.body);
     await expect(service.reset('curated-knowledge')).resolves.toBeUndefined();
   });
@@ -362,8 +380,10 @@ describe('BuiltInSkillsService', () => {
         baseHash: 'h',
       },
     ]);
-    expect(catalogSkills('assistant').map((s) => s.name)).toEqual([
+    expect(catalogSkills('insights-analyst').map((s) => s.name)).toEqual([
       'curated-knowledge',
+      'result-validation',
+      'sql-analysis',
     ]);
   });
 
@@ -392,7 +412,7 @@ describe('SkillsController built-in routes', () => {
   it('answers Style A: a refusal comes back as ok:false', async () => {
     const { service } = build();
     const controller = new SkillsController({} as never, service);
-    const refused = await controller.saveBuiltIn('interactive-visuals', {});
+    const refused = await controller.saveBuiltIn('avery-playbooks', {});
     expect(refused).toEqual({
       ok: false,
       message: 'The description must start with "Use when"',

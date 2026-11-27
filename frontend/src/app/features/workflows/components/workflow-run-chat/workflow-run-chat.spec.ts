@@ -15,10 +15,6 @@ import {
   RunStreamHandlers,
   WorkflowRunsApiService,
 } from '../../services/workflow-runs-api.service';
-import {
-  sampleReadinessPanelItem,
-  sampleReadinessReport,
-} from '../../../sessions/models/readiness.testing';
 import { WorkflowRunChat } from './workflow-run-chat';
 
 const STEP = (id: string, title: string, input: string[], output: string[]) => ({
@@ -38,6 +34,7 @@ const SEQ: WorkflowDetail = {
   description: 'A three-step example.',
   kind: 'code',
   owner: 'Official',
+  category: { id: 'data-analytics', name: 'Data Analytics' },
   agents: [],
   stepCount: 3,
   trigger: 'run',
@@ -443,7 +440,7 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
 
     function openAssistant(workflow: WorkflowDetail = ASSISTANT): void {
       open(workflow, () => {
-        if (workflow.input.some((f) => f.type === 'datasets' || f.type === 'dataset')) {
+        if (workflow.input.some((f) => f.type === 'datasets')) {
           http.expectOne((r) => r.url.endsWith('/datasets')).flush({ datasets: DATASETS });
         }
       });
@@ -641,134 +638,6 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect(q('run-composer-option-datasets-Sales')).toBeNull();
     });
 
-    it('a dataset field is asked as a single pick of its kinds, which continues at once and sends a string', () => {
-      openAssistant({
-        ...ASSISTANT,
-        input: [
-          {
-            name: 'question',
-            label: 'Question',
-            type: 'textarea',
-            required: false,
-            default: 'Assess it.',
-          },
-          {
-            name: 'dataset',
-            label: 'Dataset',
-            type: 'dataset',
-            required: true,
-            datasourceKinds: ['postgres', 'databricks'],
-          },
-        ],
-      });
-      // The question has a default: Send runs with it, nothing typed.
-      expect((q('run-composer-send') as HTMLButtonElement).disabled).toBeFalse();
-      send();
-      expect(runs.calls.length).toBe(0);
-      expect(q('run-intake-dataset')!.textContent).toContain(
-        'First, which dataset should I look at? Pick one.',
-      );
-      expect(q('run-intake-option-dataset-Sales')).toBeNull();
-      expect(q('run-intake-continue')).toBeNull();
-      click('run-intake-option-dataset-World Cup Core');
-      expect(runs.last.body).toEqual({
-        input: { question: 'Assess it.', dataset: 'World Cup Core' },
-      });
-    });
-
-    describe('a Data Readiness run (data-readiness R5)', () => {
-      const REPORT = sampleReadinessReport({ id: 'r1', datasourceName: 'World Cup DB' });
-      const READINESS: WorkflowDetail = {
-        ...ASSISTANT,
-        id: 'data-readiness-assessment',
-        name: 'Assess Data Readiness',
-        input: [
-          {
-            name: 'dataset',
-            label: 'Dataset',
-            type: 'dataset',
-            required: true,
-            datasourceKinds: ['postgres', 'databricks'],
-          },
-        ],
-      };
-
-      function readinessRun(overrides: Partial<WorkflowRun> = {}): WorkflowRun {
-        return assistantRun({
-          workflowId: 'data-readiness-assessment',
-          workflowName: 'Assess Data Readiness',
-          input: { dataset: 'World Cup Core' },
-          answer: {
-            role: 'assistant',
-            content: 'The dataset scored 82.',
-            at: 'x',
-            readinessReport: {
-              reportId: 'r1',
-              datasourceName: 'World Cup DB',
-              overallScore: 82,
-              maturity: 'Managed',
-              generatedAt: REPORT.generatedAt,
-            },
-          },
-          panelItems: [sampleReadinessPanelItem('r1')],
-          ...overrides,
-        });
-      }
-
-      function finishRun(run: WorkflowRun): void {
-        pickInMenu('dataset', 'World Cup Core');
-        send();
-        const h = runs.last.handlers;
-        h.onRun!({ runId: run.id, workflowId: run.workflowId });
-        h.onDone!(run);
-        fixture.detectChanges();
-      }
-
-      it('Run again on a run opened from Runs shows its dataset picked (R19)', () => {
-        designer.showRunOnLoad(readinessRun());
-        openAssistant(READINESS);
-        click('workflow-run-again');
-        expect(text('run-composer-chip-dataset')).toContain('World Cup Core');
-        openMenu('dataset');
-        expect(
-          q('run-composer-option-dataset-World Cup Core')!.getAttribute('aria-pressed'),
-        ).toBe('true');
-      });
-
-      it('Open scorecard on the readiness card shows the scorecard under the answer, and Close hides it', () => {
-        openAssistant(READINESS);
-        finishRun(readinessRun());
-        expect(q('workflow-run-scorecard')).toBeNull();
-        click('readiness-open-scorecard');
-        http
-          .expectOne((r) => r.url.endsWith('/data-readiness/assessments/r1'))
-          .flush(REPORT);
-        fixture.detectChanges();
-        const scorecard = q('workflow-run-scorecard')!;
-        expect(scorecard.getAttribute('aria-label')).toBe('Readiness scorecard');
-        expect(
-          scorecard.querySelector('[data-testid="readiness-scorecard"]')?.textContent,
-        ).toContain('World Cup DB');
-        expect(scorecard.textContent).toContain('Past assessments');
-        click('workflow-run-scorecard-close');
-        expect(q('workflow-run-scorecard')).toBeNull();
-      });
-
-      it('a new run closes the scorecard of the earlier one', () => {
-        openAssistant(READINESS);
-        finishRun(readinessRun());
-        click('readiness-open-scorecard');
-        http
-          .expectOne((r) => r.url.endsWith('/data-readiness/assessments/r1'))
-          .flush(REPORT);
-        fixture.detectChanges();
-        expect(q('workflow-run-scorecard')).not.toBeNull();
-        designer.runId.set('run-2');
-        fixture.detectChanges();
-        expect(q('workflow-run-scorecard')).toBeNull();
-      });
-    });
-
     it('example chips fill the message box and do not run', () => {
       openAssistant({ ...ASSISTANT, starterQuestions: ['Which team scored the most goals?'] });
       click('workflow-example-0');
@@ -785,15 +654,15 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect(text('workflow-run-requirement')).toBe("None of this agent's datasets exist");
     });
 
-    it("hides the input fields while a run is shown, and Run again brings them back with the run's input (agents.md 5.19)", () => {
+    it("hides the input fields while a run is shown, and Run again brings them back with the run's input", () => {
       const FIELDS: WorkflowDetail['input'] = [
         { name: 'url', label: 'Entry URL', type: 'text', required: true },
         { name: 'maxPages', label: 'Max pages', type: 'number', required: false, default: 50 },
         { name: 'mobile', label: 'Mobile (390 px)', type: 'boolean', required: false, default: true },
         { name: 'laptop', label: 'Laptop (1440 px)', type: 'boolean', required: false, default: true },
       ];
-      const REVIEW: WorkflowDetail = { ...ASSISTANT, id: 'review-website', name: 'Review a Website', input: FIELDS };
-      openAssistant(REVIEW);
+      const CUSTOM: WorkflowDetail = { ...ASSISTANT, id: 'custom-url', name: 'Custom URL workflow', input: FIELDS };
+      openAssistant(CUSTOM);
       // No question: the message box takes the required URL; the rest is behind +.
       expect(q('workflow-input-url')).toBeNull();
       openMenu();
@@ -806,13 +675,13 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
         jasmine.objectContaining({ url: 'https://shop.example.com/', maxPages: '50', mobile: true }),
       );
       const h = runs.last.handlers;
-      h.onRun!({ runId: 'run-1', workflowId: 'review-website' });
+      h.onRun!({ runId: 'run-1', workflowId: 'custom-url' });
       fixture.detectChanges();
       expect(q('run-composer')).toBeNull();
       h.onDone!(
         assistantRun({
-          workflowId: 'review-website',
-          workflowName: 'Review a Website',
+          workflowId: 'custom-url',
+          workflowName: 'Custom URL workflow',
           input: { url: 'https://shop.example.com/' },
         }),
       );
@@ -825,47 +694,6 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect((q('run-composer-input') as HTMLTextAreaElement).value).toBe(
         'https://shop.example.com/',
       );
-    });
-
-    it("shows a code step's own progress live, newest line first, and nothing once the run ends (agents.md 5.19)", () => {
-      const REVIEW: WorkflowDetail = {
-        ...ASSISTANT,
-        id: 'review-website',
-        name: 'Review a Website',
-        input: [{ name: 'url', label: 'Entry URL', type: 'text', required: true }],
-        steps: ASSISTANT.steps.map((step) => ({
-          ...step,
-          id: 'capture-and-check',
-          title: 'Capture and check',
-          kind: 'code' as const,
-        })),
-      };
-      openAssistant(REVIEW);
-      typeQuestion('https://shop.example.com/');
-      send();
-      const h = runs.last.handlers;
-      h.onRun!({ runId: 'run-1', workflowId: 'review-website' });
-      h.onStep!({ id: 'capture-and-check', title: 'Capture and check', status: 'running' });
-      fixture.detectChanges();
-      // No progress yet: no block.
-      expect(q('workflow-run-progress')).toBeNull();
-      h.onReasoning!('Checking 2 pages on Mobile\n');
-      h.onReasoning!('Checked 1 of 2 · / on Mobile · 3 findings\n');
-      h.onReasoning!('Checked 2 of 2 · /about on Mobile · 0 findings\n');
-      fixture.detectChanges();
-      const progress = q('workflow-run-progress')!;
-      expect(progress.textContent).toContain('Capture and check');
-      expect(text('workflow-run-progress-latest')).toBe(
-        'Checked 2 of 2 · /about on Mobile · 0 findings',
-      );
-      expect(
-        Array.from(progress.querySelectorAll('li')).map((li) => li.textContent?.trim()),
-      ).toEqual(['Checked 1 of 2 · / on Mobile · 3 findings', 'Checking 2 pages on Mobile']);
-      expect(q('workflow-run-live')).toBeNull();
-
-      h.onDone!(assistantRun({ workflowId: 'review-website', workflowName: 'Review a Website' }));
-      fixture.detectChanges();
-      expect(q('workflow-run-progress')).toBeNull();
     });
 
     it('shows the agent step live (Thinking, tool rows, the answer forming), then the answer with no follow-up', () => {
@@ -961,20 +789,6 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
         );
         fixture.detectChanges();
       }
-
-      it('a stored run that asked an agent reads Asked <agent>', () => {
-        showAnswer();
-        designer.run.set(
-          assistantRun({
-            id: 'run-2',
-            steps: ranSteps,
-            context: { fromRunId: 'run-1', askStep: 'write-answer' },
-            answer: { role: 'assistant', content: 'Short.', at: 'x' },
-          }),
-        );
-        fixture.detectChanges();
-        expect(text('workflow-run-context')).toContain('Asked Jessica');
-      });
 
       it('an answer that exported the conversation shows the export card; one that did not shows none', async () => {
         showAnswer();
@@ -1072,7 +886,6 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect(q('run-rfp-document')).toBeNull();
       expect(q('workflow-run-continue')).toBeNull();
       expect(q('workflow-run-files')).toBeNull();
-      expect(q('workflow-run-scorecard')).toBeNull();
       expect(q('workflow-run-phases')).toBeNull();
       expect(el.querySelector('[aria-label="Download report"]')).toBeNull();
     });
@@ -1613,6 +1426,80 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect(runs.unarchive).toHaveBeenCalledWith('run-1');
       expect(q('workflow-run-archived')).toBeNull();
       expect(q('workflow-avery-input')).not.toBeNull();
+    });
+
+    describe('the conversation variant (a chat with an agent outside any workflow; agents-evals R267)', () => {
+      const ELENA: WorkflowDetail = {
+        ...AVERY,
+        id: 'agent:insights-lead',
+        name: 'Insights Lead',
+        conversational: true,
+        agents: [{ key: 'insights-lead', name: 'Elena', role: 'Insights Lead' }],
+        steps: AVERY.steps.map((step) => ({
+          ...step,
+          agent: { key: 'insights-lead', name: 'Elena', role: 'Insights Lead', tools: [], maxSteps: 24 },
+        })),
+      };
+      const elenaRun = (overrides: Partial<WorkflowRun> = {}) =>
+        assistantRun({
+          workflowId: 'agent:insights-lead',
+          answer: { role: 'assistant', content: 'Brazil.', at: 'x' },
+          ...overrides,
+        });
+
+      function openConversation(run: WorkflowRun, workflow: WorkflowDetail = ELENA): void {
+        designer.showRunOnLoad(run);
+        designer.load(workflow.id);
+        http
+          .expectOne((r) => r.url.endsWith(`/workflows/${encodeURIComponent(workflow.id)}`))
+          .flush(workflow);
+        http.expectOne((r) => r.url.endsWith('/datasets')).flush({ datasets: DATASETS });
+        fixture = TestBed.createComponent(WorkflowRunChat);
+        fixture.componentRef.setInput('variant', 'conversation');
+        fixture.detectChanges();
+        el = fixture.nativeElement as HTMLElement;
+      }
+
+      it('shows Message Elena, Export, Archive and New conversation, and no Run again or Open in Builder', () => {
+        openConversation(elenaRun());
+        const box = q('workflow-avery-input') as HTMLTextAreaElement;
+        expect(box.placeholder).toBe('Message Elena');
+        expect(q('workflow-run-export')).not.toBeNull();
+        expect(q('workflow-run-archive')).not.toBeNull();
+        expect(text('workflow-run-new')).toBe('New conversation');
+        expect(q('workflow-run-again')).toBeNull();
+        expect(q('workflow-run-open-builder')).toBeNull();
+      });
+
+      it('shows the work summary above the answer instead of the team', () => {
+        openConversation(
+          elenaRun({
+            answer: {
+              role: 'assistant',
+              content: 'Brazil.',
+              at: 'x',
+              data: [{ tool: 'run_readonly_sql', input: 'select 1', rationale: 'Count goals', rowCount: 1 }],
+              checks: [{ check: 'Figures from queries', passed: true, detail: '' }],
+            },
+          }),
+        );
+        expect(text('run-work-summary-queries')).toBe('Ran 1 query');
+        expect(text('run-work-summary-checks')).toBe('1 of 1 checks passed');
+        expect(el.querySelector('app-workflow-run-team')).toBeNull();
+        click('run-work-summary');
+        expect(text('run-work-summary-query')).toContain('Count goals');
+      });
+
+      it('keeps Avery as she was: no work summary, Run again rules and Open in Builder unchanged', () => {
+        openStored(ended());
+        expect(q('run-work-summary')).toBeNull();
+        expect(text('workflow-run-new')).toBe('New question');
+      });
+
+      it('treats a workflow that says conversational as a conversation without Avery as its agent', () => {
+        openConversation(elenaRun());
+        expect(q('workflow-run-archive')).not.toBeNull();
+      });
     });
   });
 

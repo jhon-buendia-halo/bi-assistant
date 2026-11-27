@@ -63,8 +63,8 @@ Fallback
 
 Applying the settings
 - R26. Every agent SHALL resolve its model from the saved configuration at call time, on every call. A saved change SHALL therefore apply to the next call of every agent without restarting the app, including a turn already in a session.
-- R27. The model route SHALL be: `openai/<model>` for OpenAI; `anthropic/<model>` for Anthropic; for LenAI `lenai/<deployment>` with the gateway URL of R4 and the `X-Api-Key` header. For `custom` in the OpenAI style it SHALL be an OpenAI-compatible route `custom/<model>` aimed at the normalised base URL of R45 with the key, if any. For `custom` in the Anthropic style it SHALL be the Anthropic route `anthropic/<model>` aimed at `<root>/v1` (R46) with the key, if any; because the agent runtime's own routing cannot aim an Anthropic route at another base URL, this route SHALL be kept as plain data (style, model, base URL, key) and built into a model object only at call time. Callers that need the route as data (tuning, the visual designer) SHALL read the plain form; agents SHALL receive the built model.
-- R28. The configured reasoning effort SHALL be sent with chat turns, the SQL cross-check and the answer synthesised after a tool-only turn. Calls with their own need SHALL override it: SQL repair and visual generation use `low`, and the synthesised answer of a tool-only eval turn uses `medium`.
+- R27. The model route SHALL be: `openai/<model>` for OpenAI; `anthropic/<model>` for Anthropic; for LenAI `lenai/<deployment>` with the gateway URL of R4 and the `X-Api-Key` header. For `custom` in the OpenAI style it SHALL be an OpenAI-compatible route `custom/<model>` aimed at the normalised base URL of R45 with the key, if any. For `custom` in the Anthropic style it SHALL be the Anthropic route `anthropic/<model>` aimed at `<root>/v1` (R46) with the key, if any; because the agent runtime's own routing cannot aim an Anthropic route at another base URL, this route SHALL be kept as plain data (style, model, base URL, key) and built into a model object only at call time. Callers that need the route as data (tuning) SHALL read the plain form; agents SHALL receive the built model.
+- R28. The configured reasoning effort SHALL be sent with chat turns and the answer synthesised after a tool-only turn. Calls with their own need SHALL override it: SQL repair uses `low`, and the synthesised answer of a tool-only eval turn uses `medium`.
 - R29. Reasoning effort SHALL be filed under the provider option the target model actually reads: `reasoningEffort` for OpenAI and LenAI; `effort` for Anthropic, and for Anthropic SHALL be dropped entirely for models that reject it (Haiku, the Claude 3 line, Sonnet 4 and 4.5, Opus 4 and 4.1, including dated variants). A `custom` endpoint SHALL be tuned by its API style (R52): the OpenAI style as an OpenAI-compatible route, the Anthropic style as Anthropic.
 - R30. For OpenAI-compatible gateway routes (`lenai`, and `custom` in the OpenAI style) whose model belongs to a family that rejects `max_tokens`, an output cap SHALL be sent as `max_completion_tokens`. For Anthropic, including `custom` in the Anthropic style, that passthrough SHALL be dropped.
 - R31. Provider responses of 429, 500, 502, 503, 504, 520 to 524 or 529 SHALL be retried up to 3 times, waiting the `Retry-After` value when the response carries one (seconds or an HTTP date), else 1 s, 2 s, then 4 s; no wait SHALL be longer than 30 s, and a wait SHALL end at once when the request is aborted. Other statuses and network errors SHALL NOT be retried by this layer; a workflow step's model call SHALL instead be tried once more after a network error with no status or a 408 ([../workflows/spec.md](../workflows/spec.md) R43). Retrying SHALL apply to every model request the process makes, custom endpoints included, and SHALL be installed once.
@@ -111,7 +111,7 @@ GitHub Copilot
 - R64. When a chat turn fails on `copilot`, the session SHALL show `GitHub Copilot request failed — <message>`, or the not-signed-in or could-not-start text of R57, as the turn's error.
 - R65. `copilot` SHALL read "GitHub Copilot" wherever the app names the provider (the agent catalogue, the agent page's Model tab, Settings). The new-session composer SHALL show a `copilot` model as `<model> · GitHub Copilot`.
 - R66. When a Copilot model ends a step that offers tools by writing, as its whole message, a JSON object that fits exactly one of those tools' arguments (every required argument, no unknown key), instead of calling the tool, the system SHALL NOT show that message. It SHALL ask the model once, in the same Copilot session, to call that tool, and continue with its answer. Text that only starts like JSON SHALL be held until it is clearly not such a message, then shown unchanged. Structured-output requests SHALL be left alone.
-- R67. An image in a request to a `copilot` model (Read dashboard's and Read images' calls, agents.md 5.17 and 2.15) SHALL reach the model: Copilot takes the prompt as text, so each image of the users' messages SHALL be sent beside it as a blob attachment (its base64 data and media type), never dropped. When the chosen model is not `auto` and Copilot reports that it cannot read images, the request SHALL fail before any Copilot session with `GitHub Copilot request failed — the model <model> cannot read images; choose a model that can, or leave the model as auto`; when Copilot does not say, the image SHALL be sent.
+- R67. An image in a request to a `copilot` model (a rule of the provider: no workflow step has sent one since 2026-11-26, when Read dashboard and Read images were removed, agents.md 5.17 and 2.15) SHALL reach the model: Copilot takes the prompt as text, so each image of the users' messages SHALL be sent beside it as a blob attachment (its base64 data and media type), never dropped. When the chosen model is not `auto` and Copilot reports that it cannot read images, the request SHALL fail before any Copilot session with `GitHub Copilot request failed — the model <model> cannot read images; choose a model that can, or leave the model as auto`; when Copilot does not say, the image SHALL be sent.
 
 Availability
 - R43. There SHALL be one LLM configuration for the whole server. Reading it, saving it, testing a connection and changing the reasoning effort SHALL all be available to the user: the LLM Configuration section and the composer's Reasoning effort control are always shown, and the settings view always carries the masked key (never the key itself).
@@ -145,7 +145,7 @@ Availability
 
 - Endpoints `GET /llm/settings`, `PUT /llm/settings`, `PUT /llm/reasoning`, `POST /llm/test-connection`, `POST /llm/models`, `GET /llm/copilot/status`: [../../system/api.md](../../system/api.md).
 - Persisted single settings document (key `llm`; provider, API style, model, base URL, encrypted key (optional for `custom`), reasoning effort, timestamps): [../../system/data-model.md](../../system/data-model.md).
-- Model routing per agent (including the plain-data and built-model forms of a custom route), tuning per provider, the visual-designer exception, the connection-probe prompt and the eval runner's custom-endpoint settings: [../../system/agents.md](../../system/agents.md).
+- Model routing per agent (including the plain-data and built-model forms of a custom route), tuning per provider, Elena's model routing for a user agent's Try it, the connection-probe prompt and the eval runner's custom-endpoint settings: [../../system/agents.md](../../system/agents.md).
 - Why Anthropic-compatible endpoints are built outside the runtime's router, and keyless endpoints: [../../system/architecture.md](../../system/architecture.md) ADR-0032.
 - Why GitHub Copilot runs through the official Copilot SDK with the app keeping the tool loop: [../../system/architecture.md](../../system/architecture.md) ADR-0037.
 - App secret handling, key-at-rest policy and redaction: [../../product/non-functional.md](../../product/non-functional.md).
@@ -297,9 +297,9 @@ Feature: Custom endpoint connection
 
   Scenario: a run of Answer a Business Question runs on the custom endpoint
     Given a custom endpoint configuration with the model "qwen3-8b" at "http://127.0.0.1:8317/v1" is saved
-    When I run the Assistant on a question
-    Then the server received a request to "/v1/chat/completions" for the model "qwen3-8b"
-    And I see the assistant's answer
+    When I run "Answer a Business Question (Avery + Michael)" on a question
+    Then the server received Michael's request to "/v1/chat/completions" for the model "qwen3-8b"
+    And I see his answer
 
   Scenario: Uses an endpoint that needs no key
     Given an OpenAI-compatible server that accepts requests without a credential
@@ -405,8 +405,8 @@ Feature: GitHub Copilot connection
 
   Scenario: a run of Answer a Business Question runs on GitHub Copilot
     Given GitHub Copilot is saved as the provider with the model "auto"
-    When I run the Assistant on the "World Cup Core" dataset and ask "Who won the 2018 World Cup final and what was the score?"
-    Then the answer streams in as it is written
+    When I run "Answer a Business Question (Avery + Michael)" on the "World Cup Core" dataset and ask "Who won the 2018 World Cup final and what was the score?"
+    Then Avery briefs Michael, and his reply comes back to her and becomes the run's answer
     And the thinking steps show the app's own tool calls, such as "run_readonly_sql"
     And the answer names France and the score 4–2
 

@@ -1,9 +1,3 @@
-// The data-readiness service loads the Databricks driver (ESM-only deps)
-// at import time; the session specs never call it for real.
-jest.mock('../data-readiness/data-readiness.service', () => ({
-  DataReadinessService: class {},
-}));
-
 // Sessions bound to a workflow (ADR-0040; workflows R4; past-chats R65):
 // every creation path stores the workflow its agent fields derive, `POST
 // /sessions { workflowId }` resolves and refuses as api.md 3 says, and every
@@ -29,12 +23,6 @@ jest.mock('../../mastra/tool-services', () => ({
 jest.mock('../../mastra/tools/dataset.tools', () => ({
   DATASETS_CONTEXT_KEY: 'datasets',
 }));
-jest.mock('../../mastra/tools/visual.tools', () => ({
-  ACTIVE_VISUAL_CONTEXT_KEY: 'active-visual-id',
-  SESSION_ID_CONTEXT_KEY: 'session-id',
-  TURN_QUESTION_CONTEXT_KEY: 'turn-question',
-  TURN_RECORDS_CONTEXT_KEY: 'turn-data-records',
-}));
 jest.mock('../../mastra/session-workspaces', () => ({
   SESSION_WORKSPACE_CONTEXT_KEY: 'session-workspace-id',
 }));
@@ -56,11 +44,6 @@ jest.mock('../../mastra/agents/sql-fixer.agent', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { z } = require('zod') as typeof import('zod');
   return { sqlFixOutputSchema: z.object({ sql: z.string() }) };
-});
-jest.mock('../../mastra/agents/sql-verifier.agent', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { z } = require('zod') as typeof import('zod');
-  return { sqlVerifyOutputSchema: z.object({ sql: z.string() }) };
 });
 jest.mock('./repositories/sessions.repository', () => ({
   SessionsRepository: class {},
@@ -112,7 +95,6 @@ function build() {
   const registry: Record<string, unknown> = {
     assistant: agent('Questions to Insights Assistant'),
     'insights-analyst': agent('Insights Analyst'),
-    'data-readiness': agent('Data Readiness Agent'),
     'sql-fixer': agent('SQL Fixer'),
   };
   const mastra = {
@@ -134,10 +116,6 @@ function build() {
     datasetNames: jest
       .fn()
       .mockResolvedValue(new Set(['World Cup', 'Orders API'])),
-    datasetKinds: jest.fn().mockResolvedValue([
-      { name: 'World Cup', datasourceKind: 'postgres' },
-      { name: 'Orders API', datasourceKind: 'rest' },
-    ]),
   };
   const service = new SessionsService(
     repository as never,
@@ -196,16 +174,30 @@ describe('SessionsService sessions bound to a workflow (ADR-0040)', () => {
         },
       ],
       [
-        'a Data Readiness session',
+        'a session of the removed Data Readiness Agent, read as a plain one',
         {
           agentKey: 'data-readiness',
           agentName: 'Data Readiness Agent',
           workflowId: 'agent:data-readiness',
         },
         {
-          id: 'agent:data-readiness',
-          name: 'Data Readiness Agent',
+          id: 'agent:assistant',
+          name: 'Assistant',
           kind: 'agent',
+          deleted: false,
+        },
+      ],
+      [
+        'a past chat of the removed Assess Data Readiness: its name on the chip',
+        {
+          agentKey: 'data-readiness',
+          agentName: 'Data Readiness Agent',
+          workflowId: 'data-readiness-assessment',
+        },
+        {
+          id: 'data-readiness-assessment',
+          name: 'Assess Data Readiness',
+          kind: 'code',
           deleted: false,
         },
       ],
@@ -240,6 +232,29 @@ describe('SessionsService sessions bound to a workflow (ADR-0040)', () => {
         },
       ],
       [
+        'a past chat of a removed workflow: its name on the chip (M18)',
+        { workflowId: 'orchestrated-answer', agentKey: 'insights-analyst' },
+        {
+          id: 'orchestrated-answer',
+          name: 'Answer a Business Question (orchestrated)',
+          kind: 'code',
+          deleted: false,
+        },
+      ],
+      [
+        "an Avery + Michael run host's",
+        {
+          workflowId: 'orchestrated-answer-michael',
+          agentKey: 'insights-analyst',
+        },
+        {
+          id: 'orchestrated-answer-michael',
+          name: 'Answer a Business Question (Avery + Michael)',
+          kind: 'code',
+          deleted: false,
+        },
+      ],
+      [
         'an unresolvable stored workflowId',
         { workflowId: 'removed-workflow', agentKey: 'insights-analyst' },
         {
@@ -260,12 +275,14 @@ describe('SessionsService sessions bound to a workflow (ADR-0040)', () => {
       }
     });
 
-    it('never stores workflowRef, and leaves `workflow` (the bar) as it was', async () => {
+    it('never stores workflowRef, and shows no bar for a past chat of a removed workflow', async () => {
       const { service } = build();
       const session = doc({ agentKey: 'insights-analyst' });
       const view = await service.toView(session);
       expect(session).not.toHaveProperty('workflowRef');
-      expect(view.workflow?.source).toBe('workflow');
+      // Its steps went with the workflow: no fixed steps, no bar.
+      expect(service.effectiveWorkflowFor(session)).toEqual([]);
+      expect(view.workflow).toBeUndefined();
     });
   });
 });

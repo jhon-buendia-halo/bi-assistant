@@ -1,9 +1,8 @@
 // The real Mastra instance and the services around the controller pull in
 // ESM-only packages Jest cannot require; these tests only need the shapes.
 jest.mock('../../mastra/mastra.service', () => ({ MastraService: class {} }));
-jest.mock('../../mastra/evals/assistant.evals', () => ({
-  ASSISTANT_EVAL_SETS: [],
-}));
+// The eval runner pulls in ESM-only packages: an empty stand-in.
+jest.mock('../../mastra/evals/assistant.evals', () => ({}));
 jest.mock('../../mastra/evals/eval-sets', () => ({ evalSetsFor: () => [] }));
 jest.mock('../llm/llm.service', () => ({ LlmService: class {} }));
 jest.mock('../datasources/datasources.service', () => ({
@@ -35,13 +34,8 @@ import { AgentsController } from './agents.controller';
 import type { AgentPromptOverrideDoc } from './entities/agent-prompt-override.entity';
 import { AgentPromptOverridesRepository } from './repositories/agent-prompt-overrides.repository';
 
-const IDENTITY = 'You are the Questions to Insights assistant';
 const REGISTRY = {
-  assistant: { name: 'Questions to Insights Assistant' },
-  visualization: { name: 'Interactive Visual Designer' },
   'sql-fixer': { name: 'SQL Fixer' },
-  'sql-verifier': { name: 'SQL Verifier' },
-  'knowledge-bootstrap': { name: 'Knowledge Bootstrap' },
   'assistant-eval-judge': { name: 'Assistant Eval Judge' },
 };
 
@@ -73,18 +67,10 @@ describe('AgentPromptsService (ADR-0026)', () => {
         shipped: shippedAgentPrompt(key),
         modified: false,
         builtInChanged: false,
-        linksAllowed: key === 'assistant',
+        linksAllowed: false,
         updatedAt: null,
       });
     }
-    // The Data Readiness Agent, another Official agent, links too (agents.md 2.10).
-    expect(await service.view('data-readiness')).toMatchObject({
-      editable: shippedAgentPrompt('data-readiness'),
-      linksAllowed: true,
-    });
-    expect((await service.view('data-readiness'))?.editable).toContain(
-      '[[skill:data-readiness]]',
-    );
     expect(await service.view('user-1')).toBeUndefined();
   });
 
@@ -105,21 +91,33 @@ describe('AgentPromptsService (ADR-0026)', () => {
     expect(await service.view('sql-fixer')).toMatchObject({ modified: false });
   });
 
-  it('ignores a prompt override saved for the removed RFP Builder', async () => {
+  it.each([
+    // Emily and Rachel went with ADR-0059.
+    [
+      'the removed assistant',
+      'assistant',
+      'You are the Questions to Insights assistant. Old text.',
+    ],
+    ['the removed SQL verifier', 'sql-verifier', 'Old verifier text.'],
+    ['the removed visual designer', 'visualization', 'Old designer text.'],
+    ['the removed RFP Builder', 'rfp', 'You are the RFP Builder. Old text.'],
+    [
+      'the removed Data Readiness Agent',
+      'data-readiness',
+      'You are the Data Readiness Agent. Old text.',
+    ],
+  ])('ignores a prompt override saved for %s', async (_label, key, prompt) => {
     const { service, store } = build();
-    await store.insert({
-      key: 'rfp',
-      prompt: 'You are the RFP Builder. Old text.',
-      baseHash: 'x',
-      updatedBy: 'u',
-    });
+    await store.insert({ key, prompt, baseHash: 'x', updatedBy: 'u' });
     await expect(service.onModuleInit()).resolves.toBeUndefined();
-    expect(shippedAgentPrompt('rfp')).toBeUndefined();
-    expect(await service.view('rfp')).toBeUndefined();
-    await expect(service.save('rfp', { prompt: 'x' })).rejects.toThrow(
-      'Agent "rfp" not found',
+    expect(shippedAgentPrompt(key)).toBeUndefined();
+    expect(await service.view(key)).toBeUndefined();
+    await expect(service.save(key, { prompt: 'x' })).rejects.toThrow(
+      `Agent "${key}" not found`,
     );
-    await expect(service.reset('rfp')).rejects.toThrow('Agent "rfp" not found');
+    await expect(service.reset(key)).rejects.toThrow(
+      `Agent "${key}" not found`,
+    );
     expect(await service.view('sql-fixer')).toMatchObject({ modified: false });
   });
 
@@ -155,21 +153,21 @@ describe('AgentPromptsService (ADR-0026)', () => {
 
   it('resets, also when there was no override', async () => {
     const { service } = build();
-    await service.save('visualization', { prompt: 'Edited.' });
-    expect(await service.reset('visualization')).toBe('Ryan');
-    expect(agentPromptOverrideFor('visualization')).toBeUndefined();
-    expect(await service.view('visualization')).toMatchObject({
+    await service.save('sql-fixer', { prompt: 'Edited.' });
+    expect(await service.reset('sql-fixer')).toBe('David');
+    expect(agentPromptOverrideFor('sql-fixer')).toBeUndefined();
+    expect(await service.view('sql-fixer')).toMatchObject({
       modified: false,
     });
-    await expect(service.reset('visualization')).resolves.toBe('Ryan');
+    await expect(service.reset('sql-fixer')).resolves.toBe('David');
   });
 
   it('loads the stored overrides into the bridge on init', async () => {
     const { service, store } = build();
     await store.update(
-      { key: 'sql-verifier' },
+      { key: 'sql-fixer' },
       {
-        key: 'sql-verifier',
+        key: 'sql-fixer',
         prompt: 'Stored.',
         baseHash: 'h',
         updatedBy: 'x',
@@ -177,7 +175,7 @@ describe('AgentPromptsService (ADR-0026)', () => {
       { upsert: true },
     );
     await service.onModuleInit();
-    expect(agentPromptOverrideFor('sql-verifier')?.prompt).toBe('Stored.');
+    expect(agentPromptOverrideFor('sql-fixer')?.prompt).toBe('Stored.');
   });
 
   describe('refusals, first that applies', () => {
@@ -205,62 +203,21 @@ describe('AgentPromptsService (ADR-0026)', () => {
       );
     });
 
-    it("the Data Readiness Agent's identity, then skill links, then tools not its own", async () => {
-      const identity = 'You are the Data Readiness Agent';
-      expect(await refusal('data-readiness', 'Be brief.')).toBe(
-        `The Data Readiness Agent's prompt must start with "${identity}"`,
-      );
-      const skillRefusal =
-        "Only the Data Readiness Agent's own skills can be linked here: this prompt is shared by every user";
-      expect(
-        await refusal('data-readiness', `${identity}. [[skill:x]] [[tool:x]]`),
-      ).toBe(skillRefusal);
-      // Another agent's skills are not its own.
-      for (const skill of ['curated-knowledge', 'rfp-carriers']) {
-        expect(
-          await refusal('data-readiness', `${identity}. [[skill:${skill}]]`),
-        ).toBe(skillRefusal);
-      }
-      // Neither an assistant-only tool, a removed RFP tool nor update_workflow.
-      for (const tool of ['x', 'sample_rows', 'get_rfp', 'update_workflow']) {
-        expect(
-          await refusal(
-            'data-readiness',
-            `${identity}. [[skill:data-readiness]] [[tool:${tool}]]`,
-          ),
-        ).toBe(`Unknown tool "${tool}"`);
-      }
-    });
-
-    it("accepts the Data Readiness Agent's own tools and skills in its prompt", async () => {
-      const { service } = build();
-      await service.save('data-readiness', {
-        prompt:
-          'You are the Data Readiness Agent. Load [[skill:data-readiness]], then call [[tool:assess_data_readiness]], [[tool:get_readiness_report]], [[tool:list_readiness_reports]], [[tool:show_in_panel]] and [[tool:ask_clarification]]. To drill in, load [[skill:readiness-drilldown]] and call [[tool:describe_entity]] and [[tool:run_readonly_sql]] (ADR-0035).',
-      });
-      expect(agentPromptOverrideFor('data-readiness')?.prompt).toContain(
-        '[[skill:readiness-drilldown]]',
-      );
-      // Its shipped prompt, links and all, saves as an override.
-      await expect(
-        service.save('data-readiness', {
-          prompt: shippedAgentPrompt('data-readiness'),
-        }),
-      ).resolves.toBe('Sarah');
-    });
-
     it("Insights Analyst's identity, then skills not its own, then tools not its own (BA-320)", async () => {
       const identity = 'You are Questions to Insights';
       expect(await refusal('insights-analyst', 'Be brief.')).toBe(
         `The Insights Analyst prompt must start with "${identity}"`,
       );
-      // The assistant's identity is not v2's.
-      expect(await refusal('insights-analyst', `${IDENTITY}.`)).toBe(
-        `The Insights Analyst prompt must start with "${identity}"`,
-      );
+      // Another identity is not v2's.
+      expect(
+        await refusal(
+          'insights-analyst',
+          'You are the Questions to Insights assistant.',
+        ),
+      ).toBe(`The Insights Analyst prompt must start with "${identity}"`);
       const skillRefusal =
         "Only Insights Analyst's own skills can be linked here: this prompt is shared by every user";
-      for (const skill of ['x', 'data-readiness', 'readiness-drilldown']) {
+      for (const skill of ['x', 'avery-playbooks', 'dashboard-building']) {
         expect(
           await refusal(
             'insights-analyst',
@@ -275,7 +232,7 @@ describe('AgentPromptsService (ADR-0026)', () => {
         'update_visual',
         'show_in_panel',
         'update_workflow',
-        'assess_data_readiness',
+        'answer_from_data',
         'get_rfp',
       ]) {
         expect(
@@ -311,23 +268,40 @@ describe('AgentPromptsService (ADR-0026)', () => {
       ).resolves.toBe('Michael');
     });
 
-    it("refuses the Data Readiness Agent's tools and skill in other agents' prompts", async () => {
-      expect(
-        await refusal('assistant', `${IDENTITY}. [[skill:data-readiness]]`),
-      ).toBe(
-        'Only built-in skills can be linked here: this prompt is shared by every user',
-      );
+    it("Elena's prompt with its shipped tool links saves, and Reset restores it", async () => {
+      const { service } = build();
+      expect(await service.view('insights-lead')).toMatchObject({
+        shipped: shippedAgentPrompt('insights-lead'),
+        linksAllowed: true,
+      });
+      const shipped = shippedAgentPrompt('insights-lead');
+      const edited = `${shipped}\n- Also see [[tool:create_visual]] (retired).`;
+      await expect(
+        service.save('insights-lead', { prompt: edited }),
+      ).resolves.toBe('Elena');
+      expect(agentPromptOverrideFor('insights-lead')?.prompt).toBe(edited);
+      await expect(service.reset('insights-lead')).resolves.toBe('Elena');
+      expect(agentPromptOverrideFor('insights-lead')).toBeUndefined();
+      expect(await service.view('insights-lead')).toMatchObject({
+        editable: shipped,
+        modified: false,
+      });
     });
 
-    it("refuses the removed RFP Builder's tools and skill in the assistant prompt", async () => {
-      expect(
-        await refusal('assistant', `${IDENTITY}. [[skill:rfp-timeline]]`),
-      ).toBe(
-        'Only built-in skills can be linked here: this prompt is shared by every user',
+    it("refuses a tool or skill in Elena's prompt that is not hers", async () => {
+      const { service } = build();
+      await expect(
+        service.save('insights-lead', {
+          prompt: 'You are Elena. Load [[skill:avery-playbooks]].',
+        }),
+      ).rejects.toThrow(
+        "Only Elena's own skills can be linked here: this prompt is shared by every user",
       );
-      expect(
-        await refusal('assistant', `${IDENTITY}. [[tool:list_clients]]`),
-      ).toBe('Unknown tool "list_clients"');
+      await expect(
+        service.save('insights-lead', {
+          prompt: 'You are Elena. Call [[tool:answer_from_data]].',
+        }),
+      ).rejects.toThrow('Unknown tool "answer_from_data"');
     });
 
     it('an empty prompt, then one over 20,000 characters', async () => {
@@ -342,51 +316,12 @@ describe('AgentPromptsService (ADR-0026)', () => {
       ).resolves.toBe('David');
     });
 
-    it("the assistant's identity, then skill links, then unknown tools", async () => {
-      expect(await refusal('assistant', 'Be brief.')).toBe(
-        `The assistant's prompt must start with "${IDENTITY}"`,
-      );
-      expect(
-        await refusal('assistant', `${IDENTITY}. [[skill:x]] [[tool:nope]]`),
-      ).toBe(
-        'Only built-in skills can be linked here: this prompt is shared by every user',
-      );
-      expect(
-        await refusal(
-          'assistant',
-          `${IDENTITY}. [[skill:curated-knowledge]] [[tool:nope]]`,
-        ),
-      ).toBe('Unknown tool "nope"');
-      expect(await refusal('assistant', `${IDENTITY}. [[tool:nope]]`)).toBe(
-        'Unknown tool "nope"',
-      );
-    });
-
-    it('accepts a built-in on-demand skill link in the assistant prompt', async () => {
-      const { service } = build();
-      await expect(
-        service.save('assistant', {
-          prompt: `${IDENTITY}. See [[skill:curated-knowledge]] and [[tool:sample_rows]].`,
-        }),
-      ).resolves.toBe('Emily');
-    });
-
     it('any link in a System agent prompt', async () => {
       expect(await refusal('sql-fixer', 'See [[tool:run_readonly_sql]].')).toBe(
         "This agent's prompt can't contain links",
       );
-      expect(await refusal('visualization', 'a [[x]] b')).toBe(
+      expect(await refusal('assistant-eval-judge', 'a [[x]] b')).toBe(
         "This agent's prompt can't contain links",
-      );
-    });
-
-    it('accepts library tool links in the assistant prompt', async () => {
-      const { service } = build();
-      await service.save('assistant', {
-        prompt: `${IDENTITY}.\n\nPrefer [[tool:sample_rows]].`,
-      });
-      expect(agentPromptOverrideFor('assistant')?.prompt).toContain(
-        '[[tool:sample_rows]]',
       );
     });
   });

@@ -77,16 +77,15 @@ export const AGENTS_STORE = 'DOC_STORE_agents';
 export const SKILLS_STORE = 'DOC_STORE_skills';
 export const SKILL_OVERRIDES_STORE = 'DOC_STORE_skill_overrides';
 export const AGENT_PROMPT_OVERRIDES_STORE = 'DOC_STORE_agent_prompt_overrides';
-export const READINESS_REPORTS_STORE = 'DOC_STORE_readiness_reports';
 export const WORKFLOW_RUNS_STORE = 'DOC_STORE_workflow_runs';
 export const WORKFLOW_RUN_NODE_CHATS_STORE =
   'DOC_STORE_workflow_run_node_chats';
 /** The stored artifacts (data-model 3.18). */
 export const ARTIFACTS_STORE = 'DOC_STORE_artifacts';
-/** The saved website sign-ins, encrypted (data-model 3.19). */
-export const SITE_SIGNINS_STORE = 'DOC_STORE_site_signins';
 /** The conversation exports, PDF and PowerPoint (data-model 3.20). */
 export const CONVERSATION_EXPORTS_STORE = 'DOC_STORE_conversation_exports';
+/** Dana's readiness assessments, each the baseline of the next (data-model). */
+export const READINESS_ASSESSMENTS_STORE = 'DOC_STORE_readiness_assessments';
 
 export function isExistsCondition(v: FilterValue): v is ExistsCondition {
   return typeof v === 'object' && v !== null && '$exists' in v;

@@ -7,27 +7,12 @@ import {
   exchangeMessages,
   type AgentExchange,
 } from './agent-threads';
+import { MEMORY_HANDLE_AGENT_KEY } from './agent-constants';
 import { mastra } from './index';
 import type { Workspace } from '@mastra/core/workspace';
 import type { RequestContext } from '@mastra/core/request-context';
 import { explainQueryWithModel } from './agents/query-explainer.agent';
 import { interpretResultWithModel } from './agents/result-explorer.agent';
-import {
-  planWithModel,
-  writeAnswerWithModel,
-} from './workflows/answer-business-question.agents';
-import {
-  mapDataWithModel,
-  readDashboardWithModel,
-} from './workflows/recreate-dashboard.agents';
-import { readImagesWithModel } from './workflows/read-images.agents';
-import {
-  deriveRequirementsWithModel,
-  mapRequirementsWithModel,
-  recommendFixesWithModel,
-  reviseRequirementsWithModel,
-} from './workflows/consumption-gap-analysis.agents';
-import { reviewTemplateWithModel } from './workflows/review-website.agents';
 import {
   createSessionWorkspace,
   deleteSessionWorkspaceDirectory,
@@ -94,26 +79,6 @@ export class MastraService {
   }
 
   /**
-   * Insights Analyst's Plan step model call (agents.md 5.11): the
-   * agent's model, no tools, the plan read from its reply.
-   */
-  planAnalysis(
-    ...args: Parameters<typeof planWithModel>
-  ): ReturnType<typeof planWithModel> {
-    return planWithModel(...args);
-  }
-
-  /**
-   * Insights Analyst's Write answer step model call (agents.md
-   * 5.11): the agent's model, no tools, the answer streamed to `onText`.
-   */
-  writeAnswer(
-    ...args: Parameters<typeof writeAnswerWithModel>
-  ): ReturnType<typeof writeAnswerWithModel> {
-    return writeAnswerWithModel(...args);
-  }
-
-  /**
    * The query inspector's explanation of one stored query (api.md 140): the
    * `query-explainer` agent's model, no tools, the steps read from her reply.
    */
@@ -132,81 +97,6 @@ export class MastraService {
     ...args: Parameters<typeof interpretResultWithModel>
   ): ReturnType<typeof interpretResultWithModel> {
     return interpretResultWithModel(...args);
-  }
-
-  /**
-   * Dashboard Image to Artifact's Read dashboard step model call (agents.md
-   * 5.17): the Dashboard Reader over the image, the blueprint read from
-   * its reply.
-   */
-  readDashboard(
-    ...args: Parameters<typeof readDashboardWithModel>
-  ): ReturnType<typeof readDashboardWithModel> {
-    return readDashboardWithModel(...args);
-  }
-
-  /**
-   * The Read images step model call of Answer a Business Question, Assess
-   * Data Readiness and Map a Dashboard to Data (agents.md 2.15; workflows
-   * R35): Zoe, the Image Reader, over every reference image of the run in
-   * one call, her notes rendered from the reply. A model error rejects.
-   */
-  readImages(
-    ...args: Parameters<typeof readImagesWithModel>
-  ): ReturnType<typeof readImagesWithModel> {
-    return readImagesWithModel(...args);
-  }
-
-  /**
-   * The Review templates step model call of Review a Website (agents.md
-   * 2.16, 5.19): Iris over one page template's screenshots, clean and
-   * marked, in one call. A model error rejects.
-   */
-  reviewTemplate(
-    ...args: Parameters<typeof reviewTemplateWithModel>
-  ): ReturnType<typeof reviewTemplateWithModel> {
-    return reviewTemplateWithModel(...args);
-  }
-
-  /**
-   * Dashboard Image to Artifact's Map data step model call (agents.md 5.17): the
-   * Data Mapper over the blueprint and the catalog, the mapping read from
-   * its reply and checked against the catalog.
-   */
-  mapData(
-    ...args: Parameters<typeof mapDataWithModel>
-  ): ReturnType<typeof mapDataWithModel> {
-    return mapDataWithModel(...args);
-  }
-
-  /**
-   * Consumption Gap Analysis's model calls (agents.md 2.18 to 2.20, 5.20):
-   * the Requirements Analyst (Derive and Confirm requirements), the Layer
-   * Mapper (Map requirements) and the Gap Advisor (Recommend fixes), each
-   * reply read leniently and checked in code.
-   */
-  deriveRequirements(
-    ...args: Parameters<typeof deriveRequirementsWithModel>
-  ): ReturnType<typeof deriveRequirementsWithModel> {
-    return deriveRequirementsWithModel(...args);
-  }
-
-  reviseRequirements(
-    ...args: Parameters<typeof reviseRequirementsWithModel>
-  ): ReturnType<typeof reviseRequirementsWithModel> {
-    return reviseRequirementsWithModel(...args);
-  }
-
-  mapRequirements(
-    ...args: Parameters<typeof mapRequirementsWithModel>
-  ): ReturnType<typeof mapRequirementsWithModel> {
-    return mapRequirementsWithModel(...args);
-  }
-
-  recommendFixes(
-    ...args: Parameters<typeof recommendFixesWithModel>
-  ): ReturnType<typeof recommendFixesWithModel> {
-    return recommendFixesWithModel(...args);
   }
 
   /** Every registered agent, keyed by its registry name. */
@@ -390,18 +280,23 @@ export class MastraService {
   }
 
   /**
-   * Delete one agent memory thread (a run host's, agents.md 5.14). Every
-   * agent shares the app's one memory store, so the assistant's handle
-   * reaches any agent's thread.
+   * The app's one memory store, through the agent `MEMORY_HANDLE_AGENT_KEY`:
+   * every agent shares it, so that agent's handle reaches any agent's
+   * thread.
    */
+  private memoryHandle() {
+    return this.getAgent(MEMORY_HANDLE_AGENT_KEY).getMemory();
+  }
+
+  /** Delete one agent memory thread (a run host's, agents.md 5.14). */
   async deleteMemoryThread(threadId: string): Promise<void> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     await memory?.deleteThread(threadId);
   }
 
   /** The ids of every memory thread whose resource is `resourceId`. */
   private async threadIdsOf(resourceId: string): Promise<string[]> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     if (!memory) return [];
     const listed = await memory.listThreads({
       filter: { resourceId },
@@ -416,7 +311,7 @@ export class MastraService {
    * their resource.
    */
   async deleteMemoryResource(resourceId: string): Promise<void> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     if (!memory) return;
     const ids = new Set([resourceId, ...(await this.threadIdsOf(resourceId))]);
     for (const id of ids) await memory.deleteThread(id);
@@ -429,7 +324,7 @@ export class MastraService {
    * Returns how many threads were copied.
    */
   async copyMemoryResource(from: string, to: string): Promise<number> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     if (!memory) return 0;
     let copied = 0;
     for (const sourceThreadId of await this.threadIdsOf(from)) {
@@ -451,7 +346,7 @@ export class MastraService {
     sourceThreadId: string,
     newThreadId: string,
   ): Promise<boolean> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     if (!memory) return false;
     if (!(await memory.getThreadById({ threadId: sourceThreadId }))) {
       return false;
@@ -471,7 +366,7 @@ export class MastraService {
    * host (`agentThreadId`): the request and the reply as two text messages.
    * The call itself is unchanged; the thread is created on first use.
    * Exchanges of one thread are written one after the other, in the order
-   * they finish (Grace's image reads run together, agents.md 5.20): two
+   * they finish (calls of one agent may run together): two
    * first exchanges never both create the thread. A failed write rejects
    * its own call only; the next one still goes.
    */
@@ -505,7 +400,7 @@ export class MastraService {
     threadId: string,
     exchange: AgentExchange,
   ): Promise<void> {
-    const memory = await this.getAgent('assistant').getMemory();
+    const memory = await this.memoryHandle();
     if (!memory) return;
     if (!(await memory.getThreadById({ threadId }))) {
       await memory.createThread({

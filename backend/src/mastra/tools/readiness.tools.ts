@@ -1,286 +1,400 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
-import type { ReadinessProgressListener } from '../../modules/data-readiness/progress';
-import { dimensions } from '../../modules/data-readiness/engine/dimensions';
+import { assessReadiness } from '../../modules/readiness-assessor/assess-readiness';
 import type {
-  Dimension,
-  ReadinessReport,
-} from '../../modules/data-readiness/engine/types';
+  ReadinessAssessment,
+  ReadinessPort,
+  ReadinessScope,
+} from '../../modules/readiness-assessor/readiness.types';
+import type { QueryFacts } from '../../modules/sessions/query-evidence/query-evidence.types';
+import { QUERY_RECORDS_RESULT_KEY } from '../../modules/sessions/turn-data';
+import { getReadinessToolServices } from '../readiness-tool-services';
 import {
-  ASSESSED_REPORT_CONTEXT_KEY,
-  alreadyAssessed,
-  getReadinessToolServices,
-  type ReadinessReportList,
-  type ReadinessToolReport,
-} from '../readiness-tool-services';
-import { askClarificationTool } from './clarification.tool';
-import { describeEntityTool, runReadOnlySqlTool } from './dataset.tools';
-import { exploreResultTool } from './explore-result.tool';
-import { showInPanelTool } from './panel.tool';
+  getDatasetToolServices,
+  QUERY_FACTS_CONTEXT_KEY,
+  queryFactsKey,
+  type DatasetSnapshot,
+} from '../tool-services';
 import {
-  generateSyntheticDataTool,
-  profileDataSampleTool,
-} from './synthetic-data.tools';
-import { SESSION_ID_CONTEXT_KEY } from './visual.tools';
+  DATASETS_CONTEXT_KEY,
+  RATIONALE_DESCRIPTION,
+} from './dataset-tool-context';
+import { SESSION_ID_CONTEXT_KEY } from './turn-context';
 
 /**
- * The Data Readiness Agent's tools (agents.md 3.13, ADR-0031). They call the
- * readiness tool-services bridge, which profiles the dataset's datasource and
- * runs the deterministic engine on the server; none of them runs SQL, and
- * none throws to the model: every failure comes back as `{ error }`, its text
- * the bridge's Error message.
- *
- * Result shape (what the orchestrator sees vs. what the model sees):
- * - `assess_data_readiness` and `get_readiness_report` return the bridge's
- *   `{ summary, report }` (`ReadinessToolReport`) as the tool's raw result.
- *   That raw result is what the stream's `tool-result` chunk carries
- *   (`chunk.payload.result`), so the session orchestrator reads the full
- *   report from it with `readinessReportFromToolResult` (stream event and
- *   panel item, agents.md 2.10).
- * - The model never sees `report`: each tool's `toModelOutput` hands it only
- *   the `summary` (`ReadinessSummary`, agents.md 3.13). Mastra stores that
- *   projection with the message (`providerMetadata.mastra.modelOutput`), so
- *   memory replay on later turns sends the summary too, never the full
- *   report. `get_readiness_report` with `dimension` adds one page of that
- *   dimension's findings to the summary (story 1.28.12).
- * - Anything else that shows a tool result to a model (the tool-only
- *   synthesis pass, an eval judge) uses `readinessModelOutput` to get the
- *   same projection.
- * - `list_readiness_reports` returns the list as is; `{ error }` is unchanged.
+ * Dana's `assess_readiness` (plan data-readiness-assessor 1, 3): the
+ * scoping card she built with the requester goes to the readiness engine
+ * (`assessReadiness`), which measures D1..D6 over the conversation's
+ * datasets, decides the gates, the levels and the verdict in code, and
+ * stores the assessment as the next one's baseline. The model sees a
+ * compact projection of it (no rows); the SQL the engine ran rides beside
+ * it under `queryRecords` for the query inspector, never to the model.
  */
 
-/** The ids of the tools whose raw result carries a full report. */
-export const READINESS_REPORT_TOOLS: ReadonlySet<string> = new Set([
-  'assess_data_readiness',
-  'get_readiness_report',
-]);
+/** Row cap of one engine statement: its aggregates return a few rows (a 30-day series at most). */
+export const READINESS_SQL_ROW_LIMIT = 100;
 
-type Failure = { error: string };
-type Context = { get: (key: string) => unknown };
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+/** A request context, as the tool reads it. */
+interface ContextLike {
+  get(key: string): unknown;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+const criticalFieldSchema = z.object({
+  entity: z
+    .string()
+    .describe('The entity as list_entities names it (schema.table)'),
+  column: z.string(),
+  indispensable: z
+    .boolean()
+    .describe('The use case cannot do without it: level <= 1 fails G5'),
+  maxNullRate: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe('Tolerated share of null or empty values, 0..1 (default 0.05)'),
+});
+
+/** The scoping card (skill readiness-scoping), as `ReadinessScope`. */
+export const readinessScopeSchema = z.object({
+  useCase: z
+    .string()
+    .trim()
+    .min(1)
+    .describe("What the data will be used for, in the requester's words"),
+  useType: z
+    .enum(['analytics', 'dashboard', 'ml', 'rag-agent'])
+    .describe(
+      'analytics: ad hoc analysis; dashboard: a recurring report; ml: a model; rag-agent: an AI agent or RAG over the data',
+    ),
+  risk: z
+    .enum(['low', 'medium', 'high'])
+    .describe(
+      'low: exploratory, internal, reversible; medium: recurring report, operational decision; high: regulatory, financial, automated decisions about people, customer-facing',
+    ),
+  consumer: z.string().optional().describe('Who or what consumes the data'),
+  decision: z.string().optional().describe('The decisions taken with it'),
+  entities: z
+    .array(z.string())
+    .describe(
+      'The critical entities (schema.table); empty for every entity of the datasets',
+    ),
+  criticalFields: z.array(criticalFieldSchema),
+  grainKeys: z
+    .array(
+      z.object({ entity: z.string(), columns: z.array(z.string()).min(1) }),
+    )
+    .optional()
+    .describe("Each entity's grain key, for the duplicates check"),
+  requiredFreshnessHours: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      'Maximum tolerated age of the newest row, in hours; omit when unknown (G6 is then not evaluated)',
+    ),
+  maxDuplicateRate: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe('Tolerated share of duplicate grain keys, 0..1 (default 0.02)'),
+  personalDataNeeded: z
+    .boolean()
+    .describe('Whether the use case needs personal data at all'),
+  legalBasis: z
+    .string()
+    .optional()
+    .describe('The legal basis or purpose the requester documented, if any'),
+  owners: z
+    .array(z.object({ dataset: z.string(), owner: z.string() }))
+    .optional()
+    .describe('The owner of each dataset, when the requester named one'),
+  assumptions: z
+    .array(z.string())
+    .describe('Every assumption you made instead of asking'),
+});
+
+const inputSchema = z.object({
+  scope: readinessScopeSchema,
+  rationale: z.string().describe(RATIONALE_DESCRIPTION),
+});
+
+/** One statement the engine ran, as the query inspector gets it. */
+interface ReadinessQueryRun {
+  asked: string;
+  sql: string;
+  datasourceId: string;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  truncated?: boolean;
+  totalRows?: number;
 }
 
-/** The session id on the requestContext, or undefined. */
-function sessionIdOf(context: Context | undefined): string | undefined {
-  const value = context?.get(SESSION_ID_CONTEXT_KEY);
-  return typeof value === 'string' && value ? value : undefined;
+function sessionDatasetNames(requestContext: ContextLike): string[] {
+  const value = requestContext.get(DATASETS_CONTEXT_KEY);
+  return Array.isArray(value) ? value.map((v) => String(v)) : [];
 }
 
-/** An optional scalar input: trimmed, and undefined when blank. */
-function optional(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
-}
-
+/** The first entity of the scope that is not one of the datasets', or undefined. */
 /**
- * Run one bridge call for the session in context; a missing session, an
- * uninstalled bridge and every thrown Error become `{ error }`.
+ * The scope with each entity a short name gives (`matches`, `public.orders`)
+ * replaced by the one dataset table it ends with; a name that matches no
+ * table or several stays as given, for `unknownEntity` to report.
  */
-async function withSession<T>(
-  context: Context | undefined,
-  call: (sessionId: string) => Promise<T>,
-): Promise<T | Failure> {
-  const sessionId = sessionIdOf(context);
-  if (!sessionId) return { error: 'No session in context' };
-  try {
-    return await call(sessionId);
-  } catch (err) {
-    // An aborted turn is not a tool failure: let the abort propagate.
-    if (err instanceof Error && err.name === 'AbortError') throw err;
-    return { error: message(err) };
-  }
-}
-
-/**
- * The full report a successful `assess_data_readiness` or
- * `get_readiness_report` call produced, from its raw tool result; undefined
- * for an error or any other shape. The session orchestrator calls it on the
- * `tool-result` chunk (unit 10, BA-261).
- */
-export function readinessReportFromToolResult(
-  result: unknown,
-): ReadinessReport | undefined {
-  if (!isObject(result) || 'error' in result) return undefined;
-  const report = result['report'];
-  if (!isObject(report) || typeof report['id'] !== 'string') return undefined;
-  return report as unknown as ReadinessReport;
-}
-
-/**
- * What the model sees of a readiness tool's raw result: the `summary` of a
- * report result, anything else (a list, `{ error }`) unchanged.
- */
-export function readinessModelOutput(result: unknown): unknown {
-  if (
-    isObject(result) &&
-    !('error' in result) &&
-    isObject(result['summary']) &&
-    'report' in result
-  ) {
-    return result['summary'];
-  }
-  return result;
-}
-
-/** `toModelOutput` in the AI SDK's tool-result output shape. */
-function toModelJson(result: unknown): { type: 'json'; value: unknown } {
-  return { type: 'json', value: readinessModelOutput(result) };
-}
-
-/** The stream chunk type of an assessment's live progress (BA-324). */
-export const READINESS_PROGRESS_CHUNK = 'data-readiness-progress';
-
-type ProgressWriter = {
-  custom?: (chunk: {
-    type: string;
-    data: unknown;
-    transient?: boolean;
-  }) => Promise<void> | void;
-};
-
-/**
- * A progress listener that writes to the tool's stream writer as a transient
- * data chunk (streamed, not stored with the message). A failing writer never
- * fails the assessment.
- */
-function progressListener(
-  writer: ProgressWriter | undefined,
-): ReadinessProgressListener | undefined {
-  if (!writer || typeof writer.custom !== 'function') return undefined;
-  return (progress) => {
-    try {
-      void Promise.resolve(
-        writer.custom?.({
-          type: READINESS_PROGRESS_CHUNK,
-          data: progress,
-          transient: true,
-        }),
-      ).catch(() => undefined);
-    } catch {
-      // Progress is best effort.
-    }
+export function withFullEntityNames(
+  scope: ReadinessScope,
+  datasets: readonly DatasetSnapshot[],
+): ReadinessScope {
+  const tables = datasets.flatMap((dataset) => dataset.tables);
+  const full = (entity: string): string => {
+    if (tables.includes(entity)) return entity;
+    const matches = tables.filter((table) => table.endsWith(`.${entity}`));
+    return matches.length === 1 ? matches[0] : entity;
+  };
+  return {
+    ...scope,
+    entities: scope.entities.map(full),
+    criticalFields: scope.criticalFields.map((field) => ({
+      ...field,
+      entity: full(field.entity),
+    })),
+    ...(scope.grainKeys
+      ? {
+          grainKeys: scope.grainKeys.map((key) => ({
+            ...key,
+            entity: full(key.entity),
+          })),
+        }
+      : {}),
   };
 }
 
-const datasetInput = () =>
-  z
-    .string()
-    .optional()
-    .describe(
-      "Name of one of this session's datasets; leave it out when the session has only one",
-    );
-
-export const assessDataReadinessTool = createTool({
-  id: 'assess_data_readiness',
-  description:
-    "Run a new data-readiness assessment of one of this session's datasets and store the report. It profiles the dataset's tables and scores them on the DMBOK dimensions with the deterministic engine; it returns the overall score and band, every dimension's score and the most severe findings.",
-  inputSchema: z.object({ dataset: datasetInput() }),
-  execute: ({ dataset }, ctx) => {
-    // The Assess Data Readiness workflow has assessed the dataset already
-    // (agents.md 5.13): its Explain report step never runs a second one.
-    const assessed = ctx.requestContext?.get(ASSESSED_REPORT_CONTEXT_KEY);
-    if (typeof assessed === 'string' && assessed) {
-      return Promise.resolve({ error: alreadyAssessed(assessed) });
-    }
-    return withSession<ReadinessToolReport>(ctx.requestContext, (sessionId) =>
-      getReadinessToolServices().assessReadiness({
-        sessionId,
-        datasetName: optional(dataset),
-        signal: ctx.abortSignal,
-        onProgress: progressListener(ctx.writer),
-      }),
-    );
-  },
-  toModelOutput: toModelJson,
-});
-
-/** The engine's dimension ids, in display order (data-readiness R12). */
-const DIMENSION_IDS = dimensions().map((d) => d.id) as [
-  Dimension,
-  ...Dimension[],
-];
-
-export const getReadinessReportTool = createTool({
-  id: 'get_readiness_report',
-  description:
-    "Read a stored readiness report: the newest for a dataset's datasource, or one by id. Pass reportId from list_readiness_reports for an earlier report; it returns the same summary as assess_data_readiness and runs nothing. When the user asks for all, every or the full list of a dimension's findings or issues, pass that dimension: the result adds findings, every finding of that dimension from the stored report (total, page, pageCount, items, 50 a page, most severe first); call it again with page 2 up to pageCount.",
-  inputSchema: z.object({
-    reportId: z
-      .string()
-      .optional()
-      .describe(
-        'Id of a stored report, from list_readiness_reports; leave it out for the newest',
-      ),
-    dataset: datasetInput(),
-    dimension: z
-      .enum(DIMENSION_IDS)
-      .optional()
-      .describe(
-        'A dimension whose every finding the result should list, from the stored report; leave it out for the summary only',
-      ),
-    page: z
-      .number()
-      .int()
-      .min(1)
-      .optional()
-      .describe(
-        'Page of those findings, from 1 up to the pageCount the first page gave; leave it out for the first',
-      ),
-  }),
-  execute: ({ reportId, dataset, dimension, page }, { requestContext }) =>
-    withSession<ReadinessToolReport>(requestContext, (sessionId) =>
-      getReadinessToolServices().getReadinessReport({
-        sessionId,
-        reportId: optional(reportId),
-        datasetName: optional(dataset),
-        // Left out when absent, so the call is as before (story 1.28.12).
-        ...(dimension ? { dimension } : {}),
-        ...(dimension && page !== undefined ? { page } : {}),
-      }),
-    ),
-  toModelOutput: toModelJson,
-});
-
-export const listReadinessReportsTool = createTool({
-  id: 'list_readiness_reports',
-  description:
-    "List the stored readiness reports of a dataset's datasource, newest first. Each row has the report id, when it ran, its overall score, band and entity count.",
-  inputSchema: z.object({ dataset: datasetInput() }),
-  execute: ({ dataset }, { requestContext }) =>
-    withSession<ReadinessReportList>(requestContext, (sessionId) =>
-      getReadinessToolServices().listReadinessReports({
-        sessionId,
-        datasetName: optional(dataset),
-      }),
-    ),
-});
+function unknownEntity(
+  scope: ReadinessScope,
+  datasets: readonly DatasetSnapshot[],
+): string | undefined {
+  const known = new Set(datasets.flatMap((dataset) => dataset.tables));
+  const named = [
+    ...scope.entities,
+    ...scope.criticalFields.map((field) => field.entity),
+    ...(scope.grainKeys ?? []).map((key) => key.entity),
+  ];
+  return named.find((entity) => !known.has(entity));
+}
 
 /**
- * Every tool the Data Readiness Agent is given, in the order of agents.md
- * 2.10: the three readiness tools, the two synthetic-data tools (3.14),
- * the shared `describe_entity`, `run_readonly_sql` and `explore_result`, then `show_in_panel`
- * and `ask_clarification`.
+ * The engine's port over the conversation's datasets (plan 3): its datasets
+ * only, each statement on one of their datasources with a small row cap
+ * and the turn's stop, every successful statement kept in `runs`.
  */
-export const readinessTools = {
-  assess_data_readiness: assessDataReadinessTool,
-  get_readiness_report: getReadinessReportTool,
-  list_readiness_reports: listReadinessReportsTool,
-  // Sampled profile and synthetic script (ADR-0039): approximate numbers,
-  // never a score; the script is never run against the datasource.
-  profile_data_sample: profileDataSampleTool,
-  generate_synthetic_data: generateSyntheticDataTool,
-  // Drill-down into findings (ADR-0035): the shared, session-scoped,
-  // read-only dataset tools. They never touch a score.
-  describe_entity: describeEntityTool,
-  run_readonly_sql: runReadOnlySqlTool,
-  // Another page, a filter or an order over a drill-down result (agents.md 3.15).
-  explore_result: exploreResultTool,
-  show_in_panel: showInPanelTool,
-  ask_clarification: askClarificationTool,
-};
+export function readinessPort(input: {
+  datasets: readonly string[];
+  snapshots: readonly DatasetSnapshot[];
+  runs: ReadinessQueryRun[];
+}): ReadinessPort {
+  const services = getDatasetToolServices();
+  const readiness = getReadinessToolServices();
+  const names = [...input.datasets];
+  const datasources = new Set(
+    input.snapshots.flatMap((dataset) =>
+      dataset.datasourceId ? [dataset.datasourceId] : [],
+    ),
+  );
+  const requireDatasource = (datasourceId: string) => {
+    if (!datasources.has(datasourceId)) {
+      throw new Error(
+        `Datasource "${datasourceId}" is not used by this conversation's datasets`,
+      );
+    }
+  };
+  return {
+    datasets: (wanted) =>
+      services.getDatasets(wanted.filter((name) => names.includes(name))),
+    runSql: async (datasourceId, sql, signal) => {
+      requireDatasource(datasourceId);
+      const result = await (signal
+        ? services.runReadOnlySql(
+            datasourceId,
+            sql,
+            READINESS_SQL_ROW_LIMIT,
+            names,
+            { signal },
+          )
+        : services.runReadOnlySql(
+            datasourceId,
+            sql,
+            READINESS_SQL_ROW_LIMIT,
+            names,
+          ));
+      input.runs.push({
+        asked: sql,
+        sql: result.correctedSql ?? sql,
+        datasourceId,
+        columns: result.columns,
+        rows: result.rows,
+        ...(result.truncated ? { truncated: true } : {}),
+        ...(typeof result.totalRows === 'number'
+          ? { totalRows: result.totalRows }
+          : {}),
+      });
+      return { columns: result.columns, rows: result.rows };
+    },
+    // Samples stay inside the engine: no sampled value is ever recorded.
+    sampleRows: (datasourceId, entity, limit, signal) => {
+      requireDatasource(datasourceId);
+      return signal
+        ? services.sampleRows(datasourceId, entity, limit, { signal })
+        : services.sampleRows(datasourceId, entity, limit);
+    },
+    previous: (useCaseKey) => readiness.previous(useCaseKey),
+    save: (assessment) => readiness.save(assessment),
+  };
+}
+
+/**
+ * What the model reads of an assessment: the verdict and everything the
+ * report quotes, each piece of evidence with its id, description, SQL and
+ * aggregate result. No rows, no datasource ids.
+ */
+export function readinessModelView(assessment: ReadinessAssessment) {
+  const { scope } = assessment;
+  return {
+    assessmentId: assessment.id,
+    createdAt: assessment.createdAt,
+    rubricVersion: assessment.rubricVersion,
+    datasets: assessment.datasets,
+    useCase: scope.useCase,
+    useType: scope.useType,
+    risk: scope.risk,
+    verdict: assessment.verdict,
+    weightedScore: assessment.weightedScore,
+    ...(assessment.weightedScoreNote
+      ? { weightedScoreNote: assessment.weightedScoreNote }
+      : {}),
+    conditions: assessment.conditions,
+    gates: assessment.gates,
+    dimensions: assessment.dimensions,
+    findings: assessment.findings,
+    notEvaluated: assessment.notEvaluated,
+    escalations: assessment.escalations,
+    assumptions: scope.assumptions,
+    ...(assessment.previous ? { previous: assessment.previous } : {}),
+    evidence: assessment.evidence.map((evidence) => ({
+      id: evidence.id,
+      dimension: evidence.dimension,
+      description: evidence.description,
+      source: evidence.source,
+      coverage: evidence.coverage,
+      ...(evidence.entity ? { entity: evidence.entity } : {}),
+      ...(evidence.sampleSize !== undefined
+        ? { sampleSize: evidence.sampleSize }
+        : {}),
+      ...(evidence.sql ? { sql: evidence.sql } : {}),
+      result: evidence.result,
+    })),
+  };
+}
+
+/**
+ * The engine's statements as query records (turn-data
+ * `QUERY_RECORDS_RESULT_KEY`): each with the evidence that cites it as
+ * its rationale, in business words.
+ */
+function queryRecordsOf(
+  assessment: ReadinessAssessment,
+  runs: readonly ReadinessQueryRun[],
+) {
+  return runs.map((run) => {
+    const cited = assessment.evidence.filter(
+      (evidence) => evidence.sql === run.asked || evidence.sql === run.sql,
+    );
+    const rationale = cited.length
+      ? cited
+          .map((evidence) => `${evidence.id}: ${evidence.description}`)
+          .join(' ')
+      : 'A measurement of the readiness assessment.';
+    return {
+      sql: run.sql,
+      columns: run.columns,
+      rows: run.rows,
+      rationale,
+      ...(run.truncated ? { truncated: true } : {}),
+    };
+  });
+}
+
+/** What the engine's statements are known to have run on, beside the result. */
+function writeFacts(
+  requestContext: ContextLike,
+  runs: readonly ReadinessQueryRun[],
+): void {
+  const map = requestContext.get(QUERY_FACTS_CONTEXT_KEY);
+  if (!(map instanceof Map)) return;
+  for (const run of runs) {
+    const facts: QueryFacts = {
+      datasourceId: run.datasourceId,
+      rowLimit: READINESS_SQL_ROW_LIMIT,
+      ...(run.totalRows !== undefined ? { totalRows: run.totalRows } : {}),
+    };
+    map.set(queryFactsKey('run_readonly_sql', run.sql), facts);
+  }
+}
+
+/** The model's view of the tool's output: the projection, or the error. */
+export function readinessModelOutput(output: unknown): unknown {
+  if (!output || typeof output !== 'object') return output;
+  const shown = { ...(output as Record<string, unknown>) };
+  delete shown[QUERY_RECORDS_RESULT_KEY];
+  return shown;
+}
+
+export const assessReadinessTool = createTool({
+  id: 'assess_readiness',
+  description: [
+    "Assess whether the conversation's datasets are ready for one use case, from the scoping card you built with the requester.",
+    'It measures the six dimensions over the data in code, decides the gates, the levels and the verdict with the rubric, compares with the previous assessment of the same use case and saves this one as the next baseline.',
+    'Quote what it returns: never recompute, round or change the verdict, a level or a gate.',
+  ].join(' '),
+  inputSchema,
+  toModelOutput: (output: unknown) => ({
+    type: 'json' as const,
+    value: readinessModelOutput(output),
+  }),
+  execute: async ({ scope: given, rationale: _rationale }, context) => {
+    void _rationale;
+    const { requestContext, abortSignal } = context;
+    const datasets = sessionDatasetNames(requestContext);
+    if (!datasets.length) {
+      return { error: 'This conversation has no dataset to assess' };
+    }
+    try {
+      const snapshots = await getDatasetToolServices().getDatasets(datasets);
+      const scope = withFullEntityNames(given, snapshots);
+      const unknown = unknownEntity(scope, snapshots);
+      if (unknown !== undefined) {
+        const known = snapshots.flatMap((dataset) => dataset.tables);
+        return {
+          error: `Entity "${unknown}" is not part of this conversation's datasets. Entities: ${known.slice(0, 30).join(', ')}`,
+        };
+      }
+      const runs: ReadinessQueryRun[] = [];
+      const port = readinessPort({ datasets, snapshots, runs });
+      const sessionId = requestContext.get(SESSION_ID_CONTEXT_KEY);
+      const assessment = await assessReadiness(scope, port, {
+        datasets,
+        ...(typeof sessionId === 'string' ? { sessionId } : {}),
+        ...(abortSignal ? { signal: abortSignal } : {}),
+      });
+      writeFacts(requestContext, runs);
+      return {
+        ...readinessModelView(assessment),
+        [QUERY_RECORDS_RESULT_KEY]: queryRecordsOf(assessment, runs),
+      };
+    } catch (err) {
+      // An assessment the stop cut short is no failed one: the call ends.
+      if (abortSignal?.aborted) throw err;
+      return { error: err instanceof Error ? err.message : String(err) };
+    }
+  },
+});

@@ -4,27 +4,27 @@ Every domain term, defined once, in alphabetical order. Other specs link here in
 
 Names in `code font` are the identifiers used in persisted documents and the API. Plain names are what the UI shows.
 
-**Active visual.** The visual currently open in the right-hand panel. The assistant tailors it by default when the user asks for a change. See *Visual*.
+**Active visual.** The visual currently open in the right-hand panel. It is the visual a stored session or run shows; nothing tailors it any more (the visual designer was removed on 2026-11-26). See *Visual*.
 
-**Agent.** A configured LLM role with its own instructions, optional tools and optional memory. The product ships eight built-in agents (the assistant, *Insights Analyst*, the *Data Readiness Agent*, the visual designer, the SQL fixer, the SQL verifier, the Ontology Bootstrap agent and the eval judge), and users can build their own (*user agent*). See [../system/agents.md](../system/agents.md). The *Agent Hub* lists them all. An agent is a building block that the steps of a *workflow* call (ADR-0040).
+**Agent.** A configured LLM role with its own instructions, optional tools and optional memory. The product ships built-in agents (*Elena* and *Insights Analyst* among the Official agents, the SQL fixer and the eval judge among the helpers, and the others of the catalogue), and users can build their own (*user agent*). See [../system/agents.md](../system/agents.md). The *Agent Hub* lists them all. An agent is a building block that the steps of a *workflow* call (ADR-0040).
 
-**Agent Hub.** The Agents screen. It shows every agent as a card, grouped in sections (Official, which holds the *Official agents*: the assistant, the *Data Readiness Agent* and *Insights Analyst*; Mine; and System; pinned cards first), with a search over name and description, filter pills (All, Pinned, Official and Mine) and a *pin* on each card. A card opens the agent's detail view. See [../capabilities/agents-evals/spec.md](../capabilities/agents-evals/spec.md).
+**Agent Hub.** The Agents screen. It shows every agent as a card, grouped in sections (Official, which holds the *Official agents*: *Insights Analyst* and Elena; Mine; and System; pinned cards first), with a search over name and description, filter pills (All, Pinned, Official and Mine) and a *pin* on each card. A card opens the agent's detail view. See [../capabilities/agents-evals/spec.md](../capabilities/agents-evals/spec.md).
 
 **Angle.** One sub-question of a *deep analysis* (removed 2026-11-12).
 
 **Answer.** The assistant's final message in a *turn*, together with the evidence stored with it: result rows, SQL, entities, interpretation, reasoning trail, knowledge used and any badges.
 
-**Answer a Business Question.** The *code-defined workflow* `answer-business-question`, its steps run by three agents: `insights-analyst` (Michael, Analyse), `analysis-planner` (Olivia, Plan) and `answer-writer` (Jessica, Write answer); formerly shown as "Questions to Insights v2", the agent's name until 2026-11-15 (since then *Insights Analyst*, key `insights-analyst`, formerly `assistant-v2`; the workflow's id was `qti-v2-turn`). A stored run keeps the name it ran under.
+**Answer a Business Question.** The *code-defined workflow* `orchestrated-answer-michael`, shown as Answer a Business Question (Avery + Michael): one step, run by Avery, the Chief of Staff (`chief-of-staff`), who briefs Michael (`insights-analyst`, the Insights Analyst), who plans, queries the data and writes the answer, and Clara (`bi-analyst`) for dashboards. Since 2026-11-23 it is the only one: the user removed `answer-business-question` (Michael, Olivia and Jessica as its Analyse, Plan and Write answer steps; formerly "Questions to Insights v2", the agent's name until 2026-11-15, workflow id `qti-v2-turn`) and its orchestrated version `orchestrated-answer`, and their stored runs were deleted. A stored run keeps the name it ran under.
 
 **API style.** Which API a *custom endpoint* speaks: `openai` (shown "OpenAI-compatible"; the base URL includes the version path, e.g. `http://127.0.0.1:8317/v1`, and the key is sent as `Authorization: Bearer`) or `anthropic` (shown "Anthropic-compatible"; the base URL is the server root, e.g. `http://127.0.0.1:8317`, and the key is sent as `x-api-key`). Required for a custom endpoint, ignored for the other providers. See [../capabilities/llm-settings/spec.md](../capabilities/llm-settings/spec.md).
 
 **App secret.** The key material from which the key that encrypts stored LLM API keys is derived. On desktop it is generated once and kept in a file in the data directory. See [non-functional.md](non-functional.md).
 
-**Arm.** The configuration an *eval run* measures, recorded on the run. Its memory part selects the assistant's cross-session memory: `none` (the default, and what every run did before arms), `mastra` ("Mastra only") or `hindsight-mastra` ("Hindsight + Mastra"). See [../capabilities/agents-evals/spec.md](../capabilities/agents-evals/spec.md) R231 to R246.
+**Arm.** The configuration an *eval run* measures, recorded on the run. Its memory part selected the removed assistant's cross-session memory: `none` (the default, and what every run did before arms), `mastra` ("Mastra only") or `hindsight-mastra` ("Hindsight + Mastra"). See [../capabilities/agents-evals/spec.md](../capabilities/agents-evals/spec.md) R231 to R246.
 
-**Assistant.** The main agent. It answers business questions over a session's datasets, runs SQL, calls the visual tools and asks clarifying questions.
+**Assistant.** The name of the removed main agent (Emily, `assistant`; removed 2026-11-26), kept as a chip on old sessions whose workflow id is `agent:assistant`. Its work moved to *Elena*, the Insights Lead, who answers business questions over a conversation's datasets and is also the engine of every *user agent*. Where the specs say "the assistant" for an agent that answers, they mean the answering agent.
 
-**Careful mode.** An opt-in per-turn setting in the chat. After the assistant answers, a second agent (the *SQL verifier*) re-derives the SQL independently, runs it, and compares its result set with the answer's. The answer gets an agree, disagree or error badge. Slower per answer. See *Cross-check*.
+**Careful mode.** Removed on 2026-11-26. It was an opt-in per-turn setting that had a second agent (the *SQL verifier*) re-derive the SQL independently and compare its result set with the answer's. Only a stored `crossCheck` of an old answer remains. See *Cross-check*.
 
 **Carrier.** An insurer that writes one or more *lines of coverage*. A carrier is the *incumbent* on a client's line when it carries the client's live policy for that line.
 
@@ -34,7 +34,7 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Clarification.** A question the assistant asks the user, with 2 to 4 options, when interpretations diverge materially. The turn ends; the user's pick (or typed answer) arrives as the next message. At most one per user question.
 
-**Code-defined workflow.** A *workflow* written in code with its own steps, some deterministic and some calling an agent, and shipped with the app; today only *Answer a Business Question*'s four-step turn (2026-11-12). It drives the *workflow bar* from its steps. See [../system/architecture.md](../system/architecture.md) ADR-0034 and ADR-0040.
+**Code-defined workflow.** A *workflow* written in code with its own steps, some deterministic and some calling an agent, and shipped with the app; today the six of the catalogue, *Answer a Business Question (Avery + Michael)* first. It drives the *workflow bar* from its steps. See [../system/architecture.md](../system/architecture.md) ADR-0034 and ADR-0040.
 
 **Concept.** An *ontology item* of kind `concept`: a business term with a name, a definition, optional synonyms and optional **mappings** that say where it lives in the data (an entity, and optionally a column and/or a SQL expression). Rendered to the assistant as a `[term]` line. Replaces the former knowledge entry of kind `term`.
 
@@ -42,17 +42,13 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Copilot runtime.** The local process that GitHub's official Copilot SDK starts and drives for the *LLM provider* `copilot`. It signs in with the GitHub login already on the machine (the GitHub CLI, the GitHub Copilot CLI or the GitHub Copilot app) and talks to GitHub Copilot; the app keeps its own tools and tool loop and never enables the runtime's built-in tools. See ADR-0037 in [../system/architecture.md](../system/architecture.md).
 
-**Cross-check.** The result of *careful mode* on one answer: status `agree` (same results), `disagree` (results differ) or `error` (the check could not finish), plus a short note.
+**Cross-check.** The result of the removed *careful mode* on one old answer: status `agree` (same results), `disagree` (results differ) or `error` (the check could not finish), plus a short note. Stored data only; nothing writes or shows it any more.
 
 **Context window box.** One of the seven parts the Monitoring call page sorts an LLM call's input into: System prompt, Skill injection and Tools injection (owner **US Health**, what the app ships), and Chat history, Dataset, User prompt and Tool calls and results (owner **Custom**, what comes from the user's data and conversation). Each box shows an estimated token count and its exact text. See [monitoring](../capabilities/monitoring/spec.md) R17–R22.
 
 **Custom endpoint.** The *LLM provider* `custom`: a model server the user chooses, such as a self-hosted model (Ollama, LM Studio, vLLM), a gateway (LiteLLM) or a relay, that speaks the OpenAI or Anthropic API. It is set by an *API style*, a base URL, an optional API key and a model, which the user can pick from the server's own model list. See [../capabilities/llm-settings/spec.md](../capabilities/llm-settings/spec.md).
 
 **Data directory.** The folder holding all app data: application database, agent memory, observability data, per-session *workspaces* and the *app secret* file. Desktop and web mode use different data directories on purpose.
-
-**Data readiness.** How fit the data behind a *dataset* is for analysis, measured by the *Data Readiness Agent* on the DMBOK data-quality *readiness dimensions*. It is expressed as a score per dimension, an overall score from 0 to 100 and a *maturity band*. A deterministic engine computes every number from aggregate statistics of the data, never a model. See [../capabilities/data-readiness/spec.md](../capabilities/data-readiness/spec.md).
-
-**Data Readiness Agent.** The built-in Official agent (`data-readiness`) that runs *data readiness* assessments of a session's PostgreSQL or Databricks datasets and explains the stored reports. It can run read-only SQL to show the records behind a finding, but never computes or changes a score. See [../system/agents.md](../system/agents.md) 2.10.
 
 **Developer observability.** An opt-in developer setting, off by default. When it is on, the backend exports agent traces to Arize Phoenix and backend traces, metrics and logs to an OpenTelemetry (OTLP) endpoint, in addition to the local observability store. It takes effect when the backend restarts. See [../capabilities/developer-settings/spec.md](../capabilities/developer-settings/spec.md).
 
@@ -132,8 +128,6 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **LLM provider.** The service the agents call. `openai`, `anthropic`, `lenai` (Halo's OpenAI-compatible gateway, which needs a base URL; the "model" field is then the deployment name) `custom` (a *custom endpoint*, which needs an *API style* and a base URL, and whose API key is optional) or `copilot` (*GitHub Copilot*, which needs no key or base URL and uses the machine's GitHub login). One global setting: provider, model, API key (stored encrypted, shown masked), *reasoning effort* and, for `lenai` and `custom`, the base URL (and for `custom` the API style).
 
-**Maturity band.** The DMBOK maturity level of an overall *data readiness* score: Optimised (95 and above), Managed (85 and above), Defined (70 and above), Repeatable (50 and above) or Initial.
-
 **Memory case.** An *eval case* of a memory set (`memory.json`) that has two parts: a *teach* step of one to three signals stored first, and a *probe*, the question actually asked and scored. Six categories (`memory-reuse`, `memory-correction`, `memory-update`, `memory-rejected`, `memory-abstain`, `memory-vs-curated`). See agents-evals R233 to R236.
 
 **Memory scope.** The key under which an eval attempt's memory is kept, `eval-<run id>-<case id>-<attempt>`: empty when the attempt starts, deleted when it ends, never a datasource's own memory. See agents-evals R238.
@@ -142,19 +136,19 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Metric.** A governed, named SQL aggregation expression over one entity (for example `denial_rate`), with a label, description and dimensions. The assistant reuses its expression verbatim instead of re-deriving it. Metrics are the app's lightweight semantic layer. A metric can be promoted from a *verified query*; the draft is a *metric candidate*.
 
-**Mined item.** An *ontology item* with source `mined`: drafted by the *ontology bootstrap*, saved disabled until a human accepts it.
+**Mined item.** An *ontology item* with source `mined`: drafted by the *ontology bootstrap* (removed 2026-11-26; items already stored stay), saved disabled until a human accepts it.
 
 **Not scored.** The verdict of an eval check that was not run because the *judge option* was off for its question, and of an eval question none of whose checks was scored. It is never counted as a pass. See [../capabilities/agents-evals/spec.md](../capabilities/agents-evals/spec.md) R145 to R147.
 
-**Official agent.** One of the app's own agents shown in the agent hub with the owner `Official` (the hub groups agents by domain, not by owner): the *assistant*, *Insights Analyst* and the *Data Readiness Agent*.
+**Official agent.** One of the app's own agents shown in the agent hub with the owner `Official` (the hub groups agents by domain, not by owner): *Insights Analyst* and Elena.
 
-**One-step workflow.** Retired (2026-11-12). It was the *workflow* the app made for every agent (id `agent:<agent key or id>`), one step that ran the agent. Agents are no longer workflows: only *Answer a Business Question* is. Stored runs and sessions of one-step workflows stay readable as legacy runs and plain past chats. See [../system/architecture.md](../system/architecture.md) ADR-0040 (partly superseded) and ADR-0042.
+**One-step workflow.** Retired (2026-11-12). It was the *workflow* the app made for every agent (id `agent:<agent key or id>`), one step that ran the agent. Agents are no longer workflows: the workflows are the six of the catalogue. Stored runs and sessions of one-step workflows stay readable as legacy runs and plain past chats. See [../system/architecture.md](../system/architecture.md) ADR-0040 (partly superseded) and ADR-0042.
 
 **Ontology.** What a dataset means, written down for the assistant: the *ontology items* (concepts, relations, constraints and instructions) that belong to the dataset, plus the *shared items*. Edited in the dataset's Ontology tab. Only enabled items reach the assistant, within a size budget per turn. Replaces the knowledge library, whose entries became ontology items (ADR-0036). See [dataset-ontology](../capabilities/dataset-ontology/spec.md).
 
-**Ontology bootstrap.** The action that has an agent (Ontology Bootstrap, registry key `knowledge-bootstrap`) draft up to 15 ontology items for a dataset from its schema, sample rows, column references and governed metrics. Drafts arrive as "Pending suggestions", disabled. Replaces the *knowledge bootstrap*.
+**Ontology bootstrap.** (Removed 2026-11-26.) The action that had an agent (Ontology Bootstrap, registry key `knowledge-bootstrap`) draft ontology items for a dataset; drafts arrived as "Pending suggestions", disabled. Items it created stay as *mined items*.
 
-**Ontology item.** One entry of an ontology: a *concept*, *relation*, *constraint* or *instruction*, with a name, a description, an enabled flag and a source (`user`, or `mined` when drafted by the bootstrap). It belongs to one dataset, or is a *shared item*. Code and the former UI called the same thing a *knowledge snippet*.
+**Ontology item.** One entry of an ontology: a *concept*, *relation*, *constraint* or *instruction*, with a name, a description, an enabled flag and a source (`user`, or `mined` when drafted by the removed bootstrap). It belongs to one dataset, or is a *shared item*. Code and the former UI called the same thing a *knowledge snippet*.
 
 **Panel item.** One thing an agent showed in the right panel with `show_in_panel`, saved on the *session* with the time it was shown: a workspace file, a Markdown document, a query result table or a *visual*. The latest one is what the panel opens on; every one is listed in the *session panel*'s shown-items menu. See [agent-panel](../capabilities/agent-panel/spec.md).
 
@@ -162,7 +156,7 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Past chat.** A *session* saved before chats were retired. It stays on disk and opens read-only under Runs: its transcript, visuals and files, and Delete. No chat can continue (ADR-0041).
 
-**Persona (agent).** The human identity of an agent in the Agents catalogue: a first name and a job title (`name` and `role` in `GET /agents`). Every built-in agent has one (the assistant is Emily, Data Analyst; the table is in [../system/agents.md](../system/agents.md) 1.1); a user agent has the name it was given and an optional job title. Presentation only: traces, monitoring, workflow steps and chat sessions keep the agent's technical name, and the model never sees it. Not a *User persona*, which profiles a person who asks questions.
+**Persona (agent).** The human identity of an agent in the Agents catalogue: a first name and a job title (`name` and `role` in `GET /agents`). Every built-in agent has one (Elena is the Insights Lead, Michael the Insights Analyst; the table is in [../system/agents.md](../system/agents.md) 1.1); a user agent has the name it was given and an optional job title. Presentation only: traces, monitoring, workflow steps and chat sessions keep the agent's technical name, and the model never sees it. Not a *User persona*, which profiles a person who asks questions.
 
 **Pin.** A user's mark on an agent, built-in or user-built, so it can be found quickly. Pins are stored locally and survive a restart.
 
@@ -171,10 +165,6 @@ Names in `code font` are the identifiers used in persisted documents and the API
 **Preview chat.** Retired in 1.23.27 (the agent editor's Try it is a draft run, a run on a temporary run host, agents.md 5.14).
 
 **Probe.** The second part of a *memory case*: the question asked after the *teach* step as the first turn of a new session, with its reference SQL, its trap SQL and its checks. See agents-evals R234.
-
-**Readiness dimension.** One of the ten DMBOK data-quality dimensions a readiness report lists. Eight are assessed: completeness, validity, consistency, uniqueness, integrity, accessibility, timeliness and reasonability. Two are listed but not assessed, because they need reference data: accuracy and currency.
-
-**Readiness finding.** One problem a *data readiness* check found: its *readiness dimension*, the table and column, a severity (info, low, medium or high), what was measured, a description and a recommendation. Findings lower their dimension's score by weight: low 0.1, medium 0.4, high 1.0 per check run.
 
 **Reasoning effort.** How hard a model reasons before answering: one of `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, of which each model accepts its own subset (its *effort levels*; default `high` when offered). A global setting chosen in Settings → LLM, passed to models that support it, mapped to the nearest level a model accepts, and dropped for models that reject it.
 
@@ -201,7 +191,7 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Sample values.** Up to 5 distinct real values per column, captured when a dataset is saved, so the assistant can match the user's wording to stored values.
 
-**Sampled profile.** An approximate profile of a *dataset*'s tables read from up to 1,000 sampled rows per table: types, null rates, distinct counts, ranges, categorical values and text patterns, plus how each column would be synthesized. It is kept in memory for 60 minutes and never stored, it is separate from *data readiness* (whose statistics are exact), and a sampled number never feeds a readiness score. See [../capabilities/synthetic-data/spec.md](../capabilities/synthetic-data/spec.md).
+**Sampled profile.** An approximate profile of a *dataset*'s tables read from up to 1,000 sampled rows per table: types, null rates, distinct counts, ranges, categorical values and text patterns, plus how each column would be synthesized. It is kept in memory for 60 minutes and never stored and a sampled number is approximate. See [../capabilities/synthetic-data/spec.md](../capabilities/synthetic-data/spec.md).
 
 **Synthetic data script.** A `.sql` file (or, as CSV in a zip or an Excel workbook, the same rows) of generated data that copies a *dataset*'s tables: each column's distribution, null rate and format, with keys consistent, and no real identifier, name or free-text value. It is generated by a seeded, deterministic generator from a *sampled profile*, written in the datasource's dialect, downloaded by the user and never run by the app. See [../capabilities/synthetic-data/spec.md](../capabilities/synthetic-data/spec.md).
 
@@ -227,9 +217,9 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **SQL repair.** When a statement fails with an engine error, the *SQL fixer* agent rewrites it and it is re-run, up to 2 repair attempts. The corrected SQL is what gets cited. Guard rejections and transport or auth failures are not repaired.
 
-**SQL verifier.** The agent behind *careful mode*.
+**SQL verifier.** Removed on 2026-11-26 with *careful mode* (Rachel, `sql-verifier`).
 
-**System agent.** One of the built-in helper agents (the visual designer, the SQL fixer, the SQL verifier, the Ontology Bootstrap agent, the eval judge, and Olivia and Jessica, who run Answer a Business Question's Plan and Write answer steps). It is read-only, runs inside the app's own flows and cannot start a chat.
+**System agent.** One of the built-in helper agents (the SQL fixer and the eval judge, among others of the catalogue). It is read-only, runs inside the app's own flows and cannot start a chat.
 
 **System logs.** The UI name for *diagnostics*.
 
@@ -241,13 +231,13 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Teach (signal).** The first part of a *memory case*: a signal (an approval, a reviewer's correction or a rejection, each with the question and SQL it concerns) stored in the attempt's *memory scope* before the *probe*. See agents-evals R234 and R239.
 
-**Tool call.** One invocation of a capability by the assistant during a turn. Data tools: `list_entities`, `describe_entity`, `sample_rows`, `run_readonly_sql`. Visual tools: `create_visual`, `update_visual`. UI tool: `ask_clarification`. Calls to the data tools are captured as *data records*.
+**Tool call.** One invocation of a capability by an agent during a turn. Data tools: `list_entities`, `describe_entity`, `sample_rows`, `run_readonly_sql`, `explore_result`. UI tool: `ask_clarification`. (The visual, panel and workflow tools were removed on 2026-11-26.) Calls to the data tools are captured as *data records*.
 
-**Tool selection.** The optional *tool calls* a *user agent* lets the assistant make: any of `sample_rows`, `ask_clarification` and the visual tools. The data tools that list, describe and query the datasets are always on. A tool left out is not offered to the model, and the working rules that name it are replaced. See [../system/agents.md](../system/agents.md) 2.1 and ADR-0022.
+**Tool selection.** The optional *tool calls* a *user agent* lets Elena make: `sample_rows` and `ask_clarification` (a stored `visuals` is ignored). The data tools that list, describe, query and explore the datasets are always on. A tool left out is not offered to the model, and the working rules that name it are replaced. See [../system/agents.md](../system/agents.md) 2.23 and ADR-0022.
 
 **Turn.** One user message and everything the assistant does in response, up to its final answer or a clarification. Includes streamed reasoning, tool calls and their results.
 
-**User agent.** An agent a user builds: a name, a description, instructions, the datasets it may query, starter questions and an optional model or reasoning-effort override. It runs on the *assistant* with the same guards and the tools its *tool selection* gives it, and it has a *draft* and, once published, a *Live* version.
+**User agent.** An agent a user builds: a name, a description, instructions, the datasets it may query, starter questions and an optional model or reasoning-effort override. It runs on *Elena* (ADR-0059) with the same guards and the tools its *tool selection* gives her, only as its draft preview (*Try it*), and it has a *draft* and, once published, a *Live* version.
 
 **Verified answer.** An answer whose final SQL matches a stored *verified query*, or that the user thumbed up. Shown with a "Verified" badge.
 
@@ -267,7 +257,7 @@ Names in `code font` are the identifiers used in persisted documents and the API
 
 **Warning.** A fault note from a *result guard*, shown with the data record and returned to the assistant so it re-runs before answering.
 
-**Workflow.** A fixed sequence of steps defined in code, each one deterministic code or a call to an *agent*, run once on a typed input. The workflows are *Answer a Business Question* and, since 2026-11-13, *Assess Data Readiness*. Workflows are listed in the Workflows area and never edited in the app; agents are a separate library the steps call. The hierarchy is workflows → agents → skills → tools. See [../system/architecture.md](../system/architecture.md) ADR-0040 and ADR-0042.
+**Workflow.** A fixed sequence of steps defined in code, each one deterministic code or a call to an *agent*, run once on a typed input. The workflows are the six of the catalogue, *Answer a Business Question (Avery + Michael)* first. Workflows are listed in the Workflows area, one section per category (workflows R5), and never edited in the app; the app's copy calls them *workflows* (it said *user journeys* from 2026-11-17 to 2026-11-23, a UX term for the path a person takes through a product, not something the app runs); agents are a separate library the steps call. The hierarchy is workflows → agents → skills → tools. See [../system/architecture.md](../system/architecture.md) ADR-0040 and ADR-0042.
 
 **Workflow bar.** The strip pinned under the page header, above the chat, that shows the steps of the process an agent is guiding the user through, the status of each (done, current, waiting for the user, skipped), and what the agent needs now. The agent drives it with `update_workflow`; its steps come from the agent's *workflow section*, or from the agent itself when it has none. See [agent-panel](../capabilities/agent-panel/spec.md) R13 to R20.
 

@@ -1,8 +1,5 @@
 // The real Mastra instance pulls in ESM-only packages Jest cannot require.
 jest.mock('../../mastra/mastra.service', () => ({ MastraService: class {} }));
-jest.mock('../../mastra/evals/assistant.evals', () => ({
-  ASSISTANT_EVAL_SETS: [],
-}));
 jest.mock('../../mastra/evals/eval-sets', () => ({
   evalSetsFor: () => [],
 }));
@@ -57,8 +54,8 @@ const ANSWER: ChatMessage = {
 function runDoc(patch: Partial<WorkflowRunDoc> = {}): WorkflowRunDoc {
   return {
     id: RUN_ID,
-    workflowId: 'answer-business-question',
-    workflowName: 'Answer a Business Question',
+    workflowId: 'orchestrated-answer-michael',
+    workflowName: 'Answer a Business Question (Avery + Michael)',
     input: {},
     status: 'success',
     steps: [],

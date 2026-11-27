@@ -24,17 +24,11 @@ export type SkillLoading = 'on-demand' | 'harness';
 
 /** Built-in on-demand skills each agent's catalog lists, by registry key. */
 export const AGENT_SKILLS: Readonly<Record<string, readonly string[]>> = {
-  // How to apply the curated-knowledge block: the model loads it with
-  // Mastra's skill tool when a call carries the block (ADR-0025).
-  assistant: ['curated-knowledge'],
   // Avery's router and playbooks: which playbook fits the request, each
   // with the steps for its case and how to close (agents.md 2.21, 7.4);
   // and the format rules of her conversation export, offered only while
   // the export gate is open (chief-of-staff.agent.ts).
   'chief-of-staff': ['avery-playbooks', 'conversation-export'],
-  // The Data Readiness Agent's skills: assessing and explaining, then
-  // drilling into findings with read-only SQL (agents.md 7.4, ADR-0035).
-  'data-readiness': ['data-readiness', 'readiness-drilldown'],
   // Insights Analyst's skills: the curated-knowledge rules it shares
   // with the assistant, its SQL patterns and the checks it runs on a result
   // before answering (agents.md 7.4).
@@ -43,12 +37,39 @@ export const AGENT_SKILLS: Readonly<Record<string, readonly string[]>> = {
     'sql-analysis',
     'result-validation',
   ],
+  // Elena's skills (plan Elena 2.1): Michael's three, her playbooks, and
+  // the dashboard and export rules, each offered only while its gate is
+  // open (insights-lead.agent.ts).
+  'insights-lead': [
+    'curated-knowledge',
+    'sql-analysis',
+    'result-validation',
+    'answer-playbooks',
+    'dashboard-building',
+    'conversation-export',
+  ],
+  // Dana's skills (plan data-readiness-assessor 2): one per step of her
+  // flow, scoping first and reporting last; the measurement itself is
+  // assess_readiness's, so the dimension skills read its results.
+  'data-readiness-assessor': [
+    'readiness-scoping',
+    'readiness-source-inventory',
+    'readiness-quality-profiling',
+    'readiness-freshness-reliability',
+    'readiness-semantics-documentation',
+    'readiness-governance-privacy',
+    'readiness-ai-fitness',
+    'readiness-scoring',
+    'readiness-gap-remediation',
+    'readiness-reporting',
+  ],
 };
 
-/** Built-in skills code sends to each agent itself (agents.md 7.4). */
-export const HARNESS_SKILLS: Readonly<Record<string, readonly string[]>> = {
-  visualization: ['interactive-visuals'],
-};
+/**
+ * Built-in skills code sends to each agent itself (agents.md 7.4): none
+ * since the visual designer and its `interactive-visuals` went (ADR-0059).
+ */
+export const HARNESS_SKILLS: Readonly<Record<string, readonly string[]>> = {};
 
 /** Files over this size, or holding a NUL byte, are listed but not shown. */
 const MAX_SHOWN_FILE_BYTES = 256 * 1024;
@@ -437,16 +458,16 @@ export function builtInSkillNames(): string[] {
 }
 
 /**
- * The built-in on-demand skills a prompt may link as mentions (BA-224):
- * the assistant's, which every agent running on it gets, so a link names one
- * without gating anything. Another agent's skills (the Data Readiness
- * Agent's) are not among them.
+ * The built-in on-demand skills a user agent's instructions may link as
+ * mentions (BA-224): Elena's, which every user agent running on her gets
+ * (ADR-0059), so a link names one without gating anything. Another agent's
+ * skills (Avery's) are not among them.
  */
 export function builtInOnDemandSkillNames(): string[] {
   return [...shippedSkills().values()]
     .filter(
       (skill) =>
-        skill.loading === 'on-demand' && skill.agents.includes('assistant'),
+        skill.loading === 'on-demand' && skill.agents.includes('insights-lead'),
     )
     .map((skill) => skill.name);
 }

@@ -3,7 +3,6 @@ import {
   IMAGE_MAX_BYTES,
   IMAGES_MAX_COUNT,
   inputFieldsWithUsage,
-  revisionImagesOf,
   validateWorkflowInput,
   withStoredImages,
   type InputWorkflowShape,
@@ -14,18 +13,15 @@ import {
 // data contract's check: workflow-contract.spec.ts (`missing`).
 
 describe('usedBy: the steps that read a field from the input (api.md 116)', () => {
-  it("answer-business-question's question and datasets are read by Receive question only, and buildVisual and approveSteps by no step (they pick a branch, or make the run interactive)", () => {
+  it("Avery + Michael's question and datasets are read by Orchestrate, its one step", () => {
     expect(
       inputFieldsWithUsage(CODE_WORKFLOWS[0]).map(({ name, usedBy }) => ({
         name,
         usedBy,
       })),
     ).toEqual([
-      { name: 'question', usedBy: ['read-images', 'receive-question'] },
-      { name: 'images', usedBy: ['read-images'] },
-      { name: 'datasets', usedBy: ['receive-question'] },
-      { name: 'buildVisual', usedBy: [] },
-      { name: 'approveSteps', usedBy: [] },
+      { name: 'question', usedBy: ['orchestrate'] },
+      { name: 'datasets', usedBy: ['orchestrate'] },
     ]);
   });
 
@@ -53,15 +49,15 @@ describe('usedBy: the steps that read a field from the input (api.md 116)', () =
 
   it('keeps every field property and returns copies', () => {
     const field: WorkflowInputField = {
-      name: 'dataset',
-      label: 'Dataset',
-      type: 'dataset',
+      name: 'datasets',
+      label: 'Datasets',
+      type: 'datasets',
       required: true,
       datasourceKinds: ['postgres'],
     };
     const workflow = {
       input: [field],
-      steps: [{ id: 'x', input: ['dataset'], output: [] }],
+      steps: [{ id: 'x', input: ['datasets'], output: [] }],
     };
     const [detail] = inputFieldsWithUsage(workflow);
     expect(detail).toEqual({ ...field, usedBy: ['x'] });
@@ -212,7 +208,7 @@ describe('validateWorkflowInput (api.md 118, 119)', () => {
     });
   });
 
-  describe('boolean, datasets and dataset (plan 4.1)', () => {
+  describe('boolean and datasets (plan 4.1)', () => {
     const datasets = [
       { name: 'World Cup Core', datasourceKind: 'postgres' },
       { name: 'Claims', datasourceKind: 'databricks' },
@@ -230,11 +226,11 @@ describe('validateWorkflowInput (api.md 118, 119)', () => {
         default: false,
       },
     ];
-    const readiness: WorkflowInputField[] = [
+    const kinded: WorkflowInputField[] = [
       {
-        name: 'dataset',
-        label: 'Dataset',
-        type: 'dataset',
+        name: 'datasets',
+        label: 'Datasets',
+        type: 'datasets',
         required: true,
         datasourceKinds: ['postgres', 'databricks'],
       },
@@ -243,7 +239,7 @@ describe('validateWorkflowInput (api.md 118, 119)', () => {
         label: 'Question',
         type: 'textarea',
         required: false,
-        default: 'Assess the readiness of this dataset',
+        default: 'Describe these datasets',
       },
     ];
 
@@ -277,12 +273,12 @@ describe('validateWorkflowInput (api.md 118, 119)', () => {
       });
       for (const question of ['', '  ']) {
         expect(
-          check({ dataset: 'Claims', question }, readiness, datasets),
+          check({ datasets: ['Claims'], question }, kinded, datasets),
         ).toEqual({
           ok: true,
           input: {
-            dataset: 'Claims',
-            question: 'Assess the readiness of this dataset',
+            datasets: ['Claims'],
+            question: 'Describe these datasets',
           },
         });
       }
@@ -339,34 +335,44 @@ describe('validateWorkflowInput (api.md 118, 119)', () => {
     });
 
     it.each([
-      [{}, 'Dataset is required'],
-      [{ dataset: '' }, 'Dataset is required'],
-      [{ dataset: '  ' }, 'Dataset is required'],
-      [{ dataset: 'Nope' }, 'Dataset "Nope" not found'],
+      [{}, 'Select at least one dataset'],
+      [{ datasets: ['Nope'] }, 'Dataset "Nope" not found'],
       [
-        { dataset: 'Orders API' },
+        { datasets: ['Orders API'] },
         'Dataset "Orders API" is not a PostgreSQL or Databricks dataset',
       ],
       [
-        { dataset: 'Unbound' },
+        { datasets: ['Claims', 'Unbound'] },
         'Dataset "Unbound" is not a PostgreSQL or Databricks dataset',
       ],
-    ])('refuses the readiness input %p with %p', (input, message) => {
-      expect(check(input, readiness, datasets)).toEqual({
+    ])('refuses the kind-limited input %p with %p', (input, message) => {
+      expect(check(input, kinded, datasets)).toEqual({
         ok: false,
-        errors: [{ field: 'dataset', message }],
+        errors: [{ field: 'datasets', message }],
+      });
+    });
+
+    it('accepts datasets of the kinds a field is limited to', () => {
+      expect(
+        check({ datasets: ['World Cup Core', 'Claims'] }, kinded, datasets),
+      ).toEqual({
+        ok: true,
+        input: {
+          datasets: ['World Cup Core', 'Claims'],
+          question: 'Describe these datasets',
+        },
       });
     });
 
     it('names one, two or three kinds in the kind refusal', () => {
       const of = (kinds: ('postgres' | 'databricks' | 'rest')[]) =>
         first(
-          { dataset: 'Unbound' },
+          { datasets: ['Unbound'] },
           [
             {
-              name: 'dataset',
-              label: 'Dataset',
-              type: 'dataset',
+              name: 'datasets',
+              label: 'Datasets',
+              type: 'datasets',
               required: true,
               datasourceKinds: kinds,
             },
@@ -412,7 +418,7 @@ describe("answer-business-question's input rules", () => {
   });
 });
 
-describe('an image field (agents.md 5.17)', () => {
+describe('an image field (api.md 151)', () => {
   const workflow = {
     input: [
       {
@@ -498,7 +504,7 @@ describe('an image field (agents.md 5.17)', () => {
   });
 });
 
-describe('one of an image or an artifact (agents.md 5.17)', () => {
+describe('one of an image or an artifact (api.md 151)', () => {
   const workflow = {
     input: [
       {
@@ -727,47 +733,5 @@ describe('an images field (workflows R35)', () => {
       'inputs/image.webp',
       'inputs/images/1.png',
     ]);
-  });
-});
-
-describe("revisionImagesOf: reference images with a change to Ryan's visual (workflows R44)", () => {
-  const PNG = Buffer.concat([
-    Buffer.from('89504e470d0a1a0a', 'hex'),
-    Buffer.from('rest of the file'),
-  ]);
-  const png = `data:image/png;base64,${PNG.toString('base64')}`;
-
-  it('is no image when absent, and drops blank entries', () => {
-    expect(revisionImagesOf(undefined, 7)).toEqual({ ok: true, images: [] });
-    expect(revisionImagesOf([' '], 7)).toEqual({ ok: true, images: [] });
-  });
-
-  it("gives each image its path in the run's workspace, by round and order", () => {
-    const read = revisionImagesOf([png, png], 7);
-    expect(read.ok).toBe(true);
-    expect(read.ok && read.images.map((image) => image.path)).toEqual([
-      'inputs/revisions/7-1.png',
-      'inputs/revisions/7-2.png',
-    ]);
-    expect(read.ok && read.images[0].data.equals(PNG)).toBe(true);
-  });
-
-  it('refuses anything but PNG, JPEG or WebP, too many images, or one too large', () => {
-    expect(revisionImagesOf('nope', 1)).toEqual({
-      ok: false,
-      error: 'Images must be PNG, JPEG or WebP images',
-    });
-    expect(revisionImagesOf(['data:text/plain;base64,aGk='], 1)).toEqual({
-      ok: false,
-      error: 'Images must be PNG, JPEG or WebP images',
-    });
-    expect(revisionImagesOf(Array(IMAGES_MAX_COUNT + 1).fill(png), 1)).toEqual({
-      ok: false,
-      error: `Images must be at most ${IMAGES_MAX_COUNT} images`,
-    });
-    const big = Buffer.concat([PNG, Buffer.alloc(IMAGE_MAX_BYTES)]);
-    expect(
-      revisionImagesOf([`data:image/png;base64,${big.toString('base64')}`], 1),
-    ).toEqual({ ok: false, error: 'Images must be at most 5 MB each' });
   });
 });

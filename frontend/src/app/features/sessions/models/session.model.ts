@@ -1,5 +1,4 @@
 import { ConversationExportRef } from '../../runs/models/conversation-export.model';
-import type { ReadinessMaturity } from './readiness.model';
 import type { QueryEvidence } from '../../../shared/query-evidence/query-evidence.model';
 
 export interface ClarificationOption {
@@ -100,22 +99,17 @@ export interface ChatMessage {
   verified?: boolean;
   /** Deterministic one-line provenance summary, built server-side. */
   interpretation?: string;
-  /**
-   * Careful mode only: an independent query re-derived from the question was
-   * run and its results compared with this answer's.
-   */
-  crossCheck?: CrossCheck;
   /** How the assistant worked its way from the question to this answer. */
   reasoning?: ReasoningStep[];
   /** The query inspector's facts about each data-gathering call of `data`, in `data` order. */
   evidence?: QueryEvidence[];
+  /**
+   * A conversational agent's last attempt: each check and whether it held; a
+   * warning is a check whose name ends "(warning only)" (data-model 3.4.1).
+   */
+  checks?: { check: string; passed: boolean; detail: string }[];
   /** Curated knowledge snippets this answer's context carried. */
   knowledge?: KnowledgeUse[];
-  /**
-   * The last readiness report this turn produced (Data Readiness Agent
-   * sessions; data-model 3.4.1). Drives the readiness card.
-   */
-  readinessReport?: ReadinessReportRef;
   /**
    * Set on a client-only bubble rendered when a turn's stream failed
    * (provider error, dropped connection, backend crash mid-turn). Never
@@ -126,22 +120,7 @@ export interface ChatMessage {
   error?: boolean;
 }
 
-/** `ChatMessage.readinessReport` (data-model 3.4.1): a reference, not the report. */
-export interface ReadinessReportRef {
-  reportId: string;
-  datasourceName: string;
-  overallScore: number;
-  maturity: ReadinessMaturity;
-  generatedAt: string;
-}
-
 export type MessageFeedback = 'up' | 'down';
-
-export interface CrossCheck {
-  status: 'agree' | 'disagree' | 'error';
-  /** Short human-readable line shown as the chip's tooltip. */
-  note?: string;
-}
 
 export interface VisualEvent {
   visualId: string;
@@ -150,8 +129,7 @@ export interface VisualEvent {
   action: 'created' | 'updated' | 'reverted';
 }
 
-export type PanelItemKind =
-  'file' | 'document' | 'table' | 'visual' | 'readiness';
+export type PanelItemKind = 'file' | 'document' | 'table' | 'visual';
 
 interface PanelItemBase {
   id: string;
@@ -187,19 +165,28 @@ export interface VisualPanelItem extends PanelItemBase {
   visualId: string;
 }
 
-/** A data-readiness report; id `readiness:<reportId>` (data-model 3.4.4). */
-export interface ReadinessPanelItem extends PanelItemBase {
-  kind: 'readiness';
-  reportId: string;
-}
-
 /** Something an agent showed in the right panel (data-model 3.4.4). */
 export type PanelItem =
   | FilePanelItem
   | DocumentPanelItem
   | TablePanelItem
-  | VisualPanelItem
-  | ReadinessPanelItem;
+  | VisualPanelItem;
+
+const PANEL_ITEM_KINDS: readonly string[] = [
+  'file',
+  'document',
+  'table',
+  'visual',
+];
+
+/**
+ * The panel items this app can show. A stored session may carry a kind that
+ * no longer exists (the `readiness` items of old Data Readiness chats): the
+ * UI skips those instead of rendering a blank entry.
+ */
+export function shownPanelItems(items: PanelItem[] | undefined): PanelItem[] {
+  return (items ?? []).filter((item) => PANEL_ITEM_KINDS.includes(item.kind));
+}
 
 export interface WorkflowPhase {
   number: number;

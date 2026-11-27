@@ -16,8 +16,6 @@ export type WorkflowInputFieldType =
   | 'boolean'
   /** One or more dataset names. */
   | 'datasets'
-  /** Exactly one dataset name. */
-  | 'dataset'
   /**
    * One image, sent as a `data:` URL (PNG, JPEG or WebP, at most
    * `IMAGE_MAX_BYTES`). A run stores it as a file of its workspace and
@@ -82,7 +80,7 @@ export function imageOfDataUrl(
     : undefined;
 }
 
-/** The datasource kinds a `dataset` or `datasets` field can be limited to. */
+/** The datasource kinds a `datasets` field can be limited to. */
 export type InputDatasourceKind = 'postgres' | 'databricks' | 'rest' | 'file';
 
 /** One field of a workflow's input, defined in code (api.md 116). */
@@ -96,7 +94,7 @@ export interface WorkflowInputField {
   help?: string;
   /** The value of a field that is missing or empty. */
   default?: string | number | boolean;
-  /** `dataset` / `datasets`: only datasets bound to these kinds. */
+  /** `datasets`: only datasets bound to these kinds. */
   datasourceKinds?: InputDatasourceKind[];
   /** `artifact`: only artifacts of these kinds. */
   artifactKinds?: string[];
@@ -174,7 +172,7 @@ export type WorkflowInputValue = string | number | boolean | string[];
 /** A run's input values, by field name. */
 export type WorkflowInputValues = Record<string, WorkflowInputValue>;
 
-/** A dataset a `dataset` or `datasets` field is checked against. */
+/** A dataset a `datasets` field is checked against. */
 export interface InputDataset {
   name: string;
   datasourceKind?: string;
@@ -367,11 +365,6 @@ function checkField(
       ? numberCheck(field, number)
       : { ok: false, error: `${field.label} must be a number` };
   }
-  if (field.type === 'dataset') {
-    const name = String(value).trim();
-    const error = datasetError(field, name, datasets);
-    return error ? { ok: false, error } : { ok: true, value: name };
-  }
   const text = String(value);
   if (field.maxLength !== undefined && text.trim().length > field.maxLength) {
     return {
@@ -510,50 +503,4 @@ export function withStoredImages(
     images.push({ field: field.name, path, ...image });
   }
   return { input: stored, images };
-}
-
-/**
- * The reference images sent with a change on Build visual's approval gate
- * (workflows R44, api.md 138): a list of at most `IMAGES_MAX_COUNT` PNG,
- * JPEG or WebP `data:` URLs of at most `IMAGE_MAX_BYTES` each, blank entries
- * dropped. Each gets its path in the run's workspace,
- * `inputs/revisions/<round>-<n>.<ext>` (`n` from 1). Absent or empty is no
- * image; anything else is refused with the reason.
- */
-export function revisionImagesOf(
-  value: unknown,
-  round: number,
-):
-  | { ok: true; images: { path: string; mediaType: string; data: Buffer }[] }
-  | { ok: false; error: string } {
-  if (value === undefined || value === null) return { ok: true, images: [] };
-  const wrongType = {
-    ok: false as const,
-    error: 'Images must be PNG, JPEG or WebP images',
-  };
-  if (!Array.isArray(value)) return wrongType;
-  const given = value.filter(
-    (entry) => !(typeof entry === 'string' && entry.trim() === ''),
-  );
-  if (given.length > IMAGES_MAX_COUNT) {
-    return {
-      ok: false,
-      error: `Images must be at most ${IMAGES_MAX_COUNT} images`,
-    };
-  }
-  const images = given.map((entry) => imageOfDataUrl(entry));
-  if (images.some((image) => !image)) return wrongType;
-  if (images.some((image) => image!.data.byteLength > IMAGE_MAX_BYTES)) {
-    return {
-      ok: false,
-      error: `Images must be at most ${IMAGE_MAX_BYTES / (1024 * 1024)} MB each`,
-    };
-  }
-  return {
-    ok: true,
-    images: images.map((image, index) => ({
-      path: `inputs/revisions/${round}-${index + 1}.${IMAGE_EXTENSIONS[image!.mediaType]}`,
-      ...image!,
-    })),
-  };
 }

@@ -283,13 +283,12 @@ flowchart LR
 
   subgraph mastra["mastra/"]
     mastrasvc["MastraService<br/>(getAgent, streamWorkflow, ensureSessionWorkspace)"]
-    turnwf["workflows/<br/>(qti-v2-turn, data-readiness-assessment; ADR-0034, ADR-0040, ADR-0042)"]
+    turnwf["workflows/<br/>(qti-v2-turn; ADR-0034, ADR-0040, ADR-0042)"]
     toolsvc["tool-services<br/>(setDatasetToolServices bridge)"]
     resolver["model-resolver<br/>(setAgentModelResolver)"]
     assistant["assistant agent"]
     designer["visualization agent"]
     sqlagents["sql-fixer, sql-verifier agents"]
-    bootstrap["knowledge-bootstrap agent<br/>(Ontology Bootstrap)"]
     tools["tools/<br/>(dataset, create/update_visual, ask_clarification)"]
     skills["skills/<br/>(built-in only; declared per agent; ADR-0018, ADR-0021)"]
     evals["evals/<br/>(assistant evals, eval-judge agent)"]
@@ -315,8 +314,6 @@ flowchart LR
   deep --> sessions
   deep -->|"assistant"| mastrasvc
   ontology --> datasets
-  ontology --> datasources
-  ontology -->|"knowledge-bootstrap"| mastrasvc
   datasets --> datasources
   testing --> datasources
   testing --> datasets
@@ -330,7 +327,6 @@ flowchart LR
   mastrasvc --> assistant
   mastrasvc --> designer
   mastrasvc --> sqlagents
-  mastrasvc --> bootstrap
   mastrasvc --> turnwf
   turnwf -.->|"agent step calls back into the session turn"| sessions
   assistant --> tools
@@ -341,7 +337,7 @@ flowchart LR
   assistant -.->|"model: async resolveAgentModel()"| resolver
 ```
 
-*Backend components: NestJS feature modules and their constructor-level dependencies, the `DocStore` behind every repository, and the `mastra/` harness reached only through `MastraService` plus the two DI bridges (`tool-services`, `model-resolver`) installed on module init. Every streamed chat turn is one run of a registered turn workflow ([agents.md](agents.md) 5.1): `qti-v2-turn` for a Answer a Business Question session, `agent-turn` (one `answer` step) for every other session. `SessionsService` starts the run through `MastraService.streamWorkflow` and hands it the turn's agent call on the run's `RequestContext`; the agent step calls back into it, so the agent, its context and its tools are chosen by the session code, never per registered workflow (ADR-0040).*
+*Since 2026-11-26 (ADR-0059) the `assistant`, `visualization` and `sql-verifier` nodes below are historical: user agents run on Elena (`insights-lead`).* *Backend components: NestJS feature modules and their constructor-level dependencies, the `DocStore` behind every repository, and the `mastra/` harness reached only through `MastraService` plus the two DI bridges (`tool-services`, `model-resolver`) installed on module init. Every streamed chat turn is one run of a registered turn workflow ([agents.md](agents.md) 5.1): `agent-turn` (one `answer` step) for every other session; the turn workflow of Answer a Business Question (`qti-v2-turn`, then `answer-business-question`) was removed on 2026-11-23, and Avery + Michael's own workflow `orchestrated-answer-michael` (agents.md 5.23) runs the turns of the run host. `SessionsService` starts the run through `MastraService.streamWorkflow` and hands it the turn's agent call on the run's `RequestContext`; the agent step calls back into it, so the agent, its context and its tools are chosen by the session code, never per registered workflow (ADR-0040).*
 
 **Frontend**
 
@@ -419,7 +415,7 @@ flowchart LR
 - **Consequences:** The rest of the backend stays Mastra-agnostic; provider quirks are handled in `model-compat.ts`.
 
 #### ADR-0005 — Visuals as versioned conversation participants *(retroactive)*
-- **Status:** Accepted; amended by ADR-0041 (visuals are created by runs)
+- **Status:** Accepted; amended by ADR-0041 (visuals are created by runs); amended by ADR-0059 (2026-11-26: nothing creates or tailors a visual any more; stored visuals are viewed, reverted and refreshed)
 - **Date:** 2026-10-01
 - **Context:** Users tailor visuals iteratively from the chat.
 - **Decision:** `create_visual` / `update_visual` tools drive a designer sub-agent; each edit writes a new `v<N>` directory; revert moves a pointer; a fixed, transcript-derived frame provides readable context.
@@ -444,7 +440,7 @@ flowchart LR
   - The theme is per renderer origin, so the desktop app and the npm CLI's browser tab can hold different preferences.
 
 #### ADR-0008 — User-built agents are stored configurations of the assistant
-- **Status:** Accepted; which tools and skills a user agent gets is narrowed by ADR-0022; the core prompt it layers on becomes editable by ADR-0026; narrowed by ADR-0028 (sessions may bind to a built-in agent); amended by ADR-0040 (a user agent's sessions run its one-step workflow, removed by ADR-0042); amended by ADR-0041 (user agents run as one-step run workflows; the preview becomes a draft run)
+- **Status:** Accepted; which tools and skills a user agent gets is narrowed by ADR-0022; the core prompt it layers on becomes editable by ADR-0026; narrowed by ADR-0028 (sessions may bind to a built-in agent); amended by ADR-0040 (a user agent's sessions run its one-step workflow, removed by ADR-0042); amended by ADR-0041 (user agents run as one-step run workflows; the preview becomes a draft run); amended by ADR-0059 (2026-11-26): a user agent no longer runs on the `assistant` (removed) but on Elena's conversation engine; the stored configuration, the Live/draft split and the Try it draft are unchanged
 - **Date:** 2026-10-09
 - **Context:**
   - The Agent Hub ([BA-150](https://halo-powered.atlassian.net/browse/BA-150)) lets users build their own agents: a name, a description, instructions, datasets, starter questions and an optional model override. Each one is drafted, published and chatted with.
@@ -593,7 +589,7 @@ flowchart LR
   - Bringing user or project skills back later needs a new ADR.
 
 #### ADR-0022 — User agents choose their tools from the assistant's set and get skills written in the app, stored per user and copied into the Live version
-- **Status:** Accepted; how tools and skills are chosen (checkboxes) is superseded by ADR-0024 (links); ownership and the Platform-admin restriction removed by ADR-0030
+- **Status:** Accepted; how tools and skills are chosen (checkboxes) is superseded by ADR-0024 (links); ownership and the Platform-admin restriction removed by ADR-0030; amended by ADR-0059 (2026-11-26): the tool selection is chosen from Elena's optional tools (`sample_rows`, `ask_clarification`); `visuals` is retired and ignored
 - **Date:** 2026-10-14
 - **Context:**
   - ADR-0008 made a user agent a stored configuration of the `assistant`. It "can't add tools or relax the guard", and in practice it gets all of the assistant's tools and skills. Its only lever is a block of instructions.
@@ -654,7 +650,7 @@ flowchart LR
   - A new frontend dependency (Tiptap and ProseMirror, about 350 kB, lazy).
 
 #### ADR-0025 — On-demand skills reach the assistant through Mastra's agent skills, as in the agent-poc reference
-- **Status:** Accepted
+- **Status:** Accepted; amended by ADR-0059 (2026-11-26): the agent whose on-demand skills the framework carries is Elena; a user agent's in-app skills are appended after hers
 - **Date:** 2026-10-14
 - **Context:**
   - ADR-0020 replaced Mastra's skill catalog and tools with the app's own `## Skills` section, `read_file` and `run_skill_script`, so the app owned the wording.
@@ -707,7 +703,7 @@ flowchart LR
 - **Amendment, 2026-11-09 (BA-320):** a bound built-in agent may also take **user-picked datasets**. Questions to Insights v2 (`assistant-v2`, [agents.md](agents.md) 2.11) is bound like `rfp` and `data-readiness` (`agentKey`, every turn runs it, the assistant-only passes do not apply), but it declares no dataset of its own: Start chat opens the New conversation screen with it preselected, and `POST /sessions` with `agentId: "assistant-v2"` takes `name` and `datasets` from the body like a plain session ([api.md](api.md) 3). The decision above is otherwise unchanged. The rule "the assistant keeps the composer" now reads "an agent that declares no dataset keeps the composer". The session code's per-agent branches grow by one.
 
 #### ADR-0029 — One built-in panel tool for every agent; panel items persisted on the session; a `## Workflow` prompt convention; a workflow status bar with its own tool
-- **Status:** Accepted; amended by ADR-0040 (a one-step workflow never writes the bar); amended by ADR-0041 (the bar and the panel belong to a run)
+- **Status:** Accepted; amended by ADR-0040 (a one-step workflow never writes the bar); amended by ADR-0041 (the bar and the panel belong to a run); amended by ADR-0059 (2026-11-26): `show_in_panel` and `update_workflow` leave with the `assistant`, so no agent has them; stored panel items and workflow states stay readable, and a `## Workflow` section of a user agent's instructions is plain text
 - **Date:** 2026-10-14
 - **Context:**
   - Only `create_visual` and `update_visual` reach the right panel (the `visual-updated` event). The RFP Builder writes the RFP document into the session workspace, but the consultant has to download it to read it; no agent can put a document, a file, a table or its progress beside the chat.
@@ -750,7 +746,7 @@ flowchart LR
   - Re-introducing multi-user access later needs a new ADR; ADR-0010 to ADR-0012 stay as the record of the design that was removed.
 
 #### ADR-0031 — A deterministic DMBOK readiness engine owns every score; the Data Readiness Agent only presents stored reports; profiling is a connector capability
-- **Status:** Accepted; "the agent has no SQL" amended by ADR-0035 (2026-11-09): it may run read-only SQL to drill into findings, and scores stay engine-only. Note (ADR-0039, 2026-11-11): "profiling reads no row values" holds for readiness profiling; row samples are read only by the separate sampler of ADR-0039, and no sampled statistic feeds a score.
+- **Status:** Superseded (2026-11-26): the user removed the Data Readiness Agent (Sarah), Assess Data Readiness, the readiness engine, saved reports and the `data-readiness` module (workflows R50). The text below is kept as history. Earlier amendment: "the agent has no SQL" amended by ADR-0035 (2026-11-09): it may run read-only SQL to drill into findings, and scores stay engine-only. Note (ADR-0039, 2026-11-11): "profiling reads no row values" holds for readiness profiling; row samples are read only by the separate sampler of ADR-0039, and no sampled statistic feeds a score.
 - **Date:** 2026-11-03
 - **Context:**
   - The user asked on 2026-11-03 for a Data Readiness Agent that uses only the deterministic DMBOK metrics of the separate `data-readiness-agent` project ([BA-251](https://halo-powered.atlassian.net/browse/BA-251)).
@@ -818,7 +814,7 @@ flowchart LR
   - Stack-neutral: any rebuild needs a resolver that yields plain data for tuning, plus a way to build an Anthropic-protocol model at an arbitrary base URL.
 
 #### ADR-0033 — Long tools stream progress through Mastra's tool writer as `tool-progress` events; readiness profiling uses one session per assessment, a row-count gate and the turn's abort signal
-- **Status:** Accepted
+- **Status:** Partly superseded (2026-11-26): the `tool-progress` event and readiness profiling went with the Data Readiness Agent (workflows R50); no tool emits progress now. The text below is kept as history.
 - **Date:** 2026-11-09
 - **Context:**
   - A Data Readiness assessment of the 125-table Databricks `samples` catalog took 296 s, of which the model was about 13 s ([BA-323](https://halo-powered.atlassian.net/browse/BA-323), measured 2026-11-09). The chat showed only a spinner for the whole tool call, and the session stream sends nothing during a tool call (no keepalive).
@@ -843,7 +839,7 @@ flowchart LR
   - The `data-readiness` eval set re-runs once: no prompt or tool description changes, but the tool's behaviour does.
   - Stack-neutral: a rebuild needs a way for a tool to push progress to the client during a call, and connection reuse in its profiling layer.
 #### ADR-0034 — Questions to Insights v2 runs each turn as a code-defined Mastra workflow; the workflow bar shows the run's steps
-- **Status:** Accepted; amended by ADR-0040 (its second turn path becomes the only one); amended by ADR-0041 (v2 runs on an input). Renamed 2026-11-15: the agent `assistant-v2` is `insights-analyst` (Insights Analyst) and the workflow `qti-v2-turn` is `answer-business-question` (Answer a Business Question), with their files; stored ids are rewritten by data-model M16. This ADR keeps the names of its time.
+- **Status:** Accepted; amended by ADR-0040 (its second turn path becomes the only one); amended by ADR-0041 (v2 runs on an input). Renamed 2026-11-15: the agent `assistant-v2` is `insights-analyst` (Insights Analyst) and the workflow `qti-v2-turn` is `answer-business-question` (Answer a Business Question), with their files; stored ids are rewritten by data-model M16. This ADR keeps the names of its time. Removed 2026-11-23: the workflow `answer-business-question` this ADR made the turn path was deleted by the user (workflows R48); `orchestrated-answer-michael` is the one Answer a Business Question left.
 - **Date:** 2026-11-09
 - **Context:**
   - Every agent today runs a turn as one agent call; the order of the work lives in the prompt (the assistant's method rules), and the workflow bar is driven by the model calling `update_workflow` under the prompt's `## Workflow` convention (ADR-0029). The model can skip, reorder or misreport steps.
@@ -862,7 +858,7 @@ flowchart LR
   - Stack-neutral: any rebuild needs an engine that runs typed steps in a fixed order and reports each step's start and end.
 
 #### ADR-0035 — The Data Readiness Agent may run read-only SQL to drill into findings; scores stay engine-only
-- **Status:** Accepted
+- **Status:** Superseded (2026-11-26) with ADR-0031: the Data Readiness Agent and its `readiness-drilldown` skill were removed (workflows R50). Kept as history.
 - **Date:** 2026-11-09
 - **Context:**
   - ADR-0031 gave the Data Readiness Agent three tools and no SQL: it only presented stored reports. A finding says "12 % of `driver.second_nationality_country_id` is null", and the user's next question is which rows. The agent could not answer it.
@@ -965,7 +961,7 @@ flowchart LR
   - Token counts per box are estimates ("≈" in the UI). Only the total is real.
   - Stack-neutral: a rebuild needs a trace store that records, per model call, its usage, its tool definitions, its input messages and its tool calls, a read path inside the process that owns the store, and a price table.
 #### ADR-0039 — Sampled profiling and synthetic data: a separate, approximate profile read from row samples, and a deterministic generator that writes a SQL script; the app stays read-only on datasources
-- **Status:** Accepted (2026-11-11, with the M1-22 epic spec)
+- **Status:** Accepted (2026-11-11, with the M1-22 epic spec). Amended 2026-11-26: the Data Readiness Agent and its two chat tools were removed (workflows R50); the dataset editor's Profile & synthesize tab, the sampler and the generator stay, and the shared profiling helpers live in `backend/src/modules/synthetic-data/profile/`.
 - **Date:** 2026-11-11
 - **Context:**
   - The user asked on 2026-11-11 to profile data by sampling and to generate synthetic data exported in the datasource's dialect.
@@ -1012,7 +1008,7 @@ flowchart LR
   - Consequences: the privacy rules of the capability gain the raw-export rule; the new endpoints are 112 (with `format`), 113 and 114 ([api.md](api.md) 2.18); the stack gains the two packages ([tech-stack.md](tech-stack.md)).
 
 #### ADR-0040 — Workflow-first: a session runs a workflow defined in code; agents are the steps' building blocks; an agent without a workflow gets a one-step workflow, never registered per agent
-- **Status:** Accepted (2026-11-11, with the widened M1-23 epic spec); partly superseded by ADR-0041 (sessions no longer bind to workflows; workflows run on an input) and by ADR-0042 (2026-11-12: agents are no longer workflows; the one-step workflow is gone and the catalogue is `qti-v2-turn` only). Plan: [docs/plans/m1-23-workflow-first.md](../../docs/plans/m1-23-workflow-first.md)
+- **Status:** Accepted (2026-11-11, with the widened M1-23 epic spec); partly superseded by ADR-0041 (sessions no longer bind to workflows; workflows run on an input) and by ADR-0042 (2026-11-12: agents are no longer workflows; the one-step workflow is gone and the catalogue is `qti-v2-turn` only). Plan: [docs/plans/m1-23-workflow-first.md](../../docs/plans/m1-23-workflow-first.md); amended by ADR-0059 (2026-11-26): the `agent-turn` workflow is the turn of node chats only; Try it runs on Elena's engine
 - **Date:** 2026-11-11
 - **Context:**
   - A session is bound to an agent. A user agent is bound by `agentId` and runs the `assistant` with its configuration (ADR-0008). A built-in agent is bound by `agentKey` and runs that agent (ADR-0028).
@@ -1066,7 +1062,7 @@ flowchart LR
   - **Stack-neutral:** a rebuild needs the same engine to run a workflow once, synchronously, on an input validated against fields declared in code, and to report each step's status, output and error.
 
 #### ADR-0041 — Chats retired: every workflow runs once on a typed input; runs are stored; existing sessions become read-only past chats
-- **Status:** Accepted (2026-11-11, with the M1-23 amendment that keeps every phase in this epic). Plan: [docs/plans/m1-23-retire-chats.md](../../docs/plans/m1-23-retire-chats.md)
+- **Status:** Accepted (2026-11-11, with the M1-23 amendment that keeps every phase in this epic). Plan: [docs/plans/m1-23-retire-chats.md](../../docs/plans/m1-23-retire-chats.md); amended by ADR-0059 (2026-11-26): a user agent's draft run (Try it) is a run of Elena's engine that can suspend and resume and is still never stored (its stored `workflow_runs` rule is unchanged); the `careful` flag and the visual endpoints 130, 131 and 134 are gone
 - **Date:** 2026-11-11
 - **Context:**
   - ADR-0040 bound every session to a workflow and started chats from workflows. Its amendment (1.23.9) added run workflows: a workflow with typed input fields defined in code runs once and shows each step's result.
@@ -1105,7 +1101,7 @@ flowchart LR
   - **Stack-neutral:** a rebuild needs typed inputs per workflow, a streamed run that reports step starts and ends and the agent's events, a stored run with its files, and a read-only view of the conversations stored before.
 
 #### ADR-0042 — Workflows and agents are separate; only Questions to Insights v2 is a workflow
-- **Status:** Accepted (2026-11-12). Partly supersedes ADR-0040 (the one-step workflow of every agent) and amends ADR-0041. Amended 2026-11-13: the catalogue gains a second code workflow, **Assess Data Readiness** (`data-readiness-assessment`, agents.md 5.13), with real steps (four code steps run the deterministic engine, one step runs the Data Readiness Agent); agents stay a library and no one-step workflow comes back. The Data Readiness Agent's sessions and evals keep its agent turn.
+- **Status:** Accepted (2026-11-12). Partly supersedes ADR-0040 (the one-step workflow of every agent) and amends ADR-0041. Amended 2026-11-13: the catalogue gains a second code workflow, **Assess Data Readiness** (`data-readiness-assessment`, agents.md 5.13), with real steps (four code steps run the deterministic engine, one step runs the Data Readiness Agent); agents stay a library and no one-step workflow comes back. The Data Readiness Agent's sessions and evals keep its agent turn. Amended 2026-11-26: **Assess Data Readiness** and its agent Sarah were removed (workflows R50); the Data Readiness Agent's past chats read as plain Assistant sessions, and its evals went with her.; amended by ADR-0059 (2026-11-26): the internal `agent-turn` workflow serves node chats only; a user agent's Try it and the eval runner use `insights-lead-conversation`; the turn engine answers `Agent "<key>" not found` for an unregistered key instead of falling back to the assistant
 - **Date:** 2026-11-12
 - **Context:**
   - ADR-0040 gave every agent without a workflow of its own an automatic one-step workflow (`agent:<key or id>`), so the Workflows area listed the assistant, the Data Readiness Agent and every Live user agent next to Questions to Insights v2. The agent page also ran that workflow (**Run**).
@@ -1127,7 +1123,7 @@ flowchart LR
   - **Stack-neutral:** a rebuild needs one stored, streamed run workflow, an agent library with a draft preview, and read-only legacy runs.
 
 #### ADR-0043 — Human in the loop: a run that needs the user is suspended with Mastra's suspend/resume and continued in place; its runtime stays in memory, with a snapshot only while it waits
-- **Status:** Accepted (2026-11-13); amended by ADR-0048 (a running run's runtime is held in memory too, detached from its connection).
+- **Status:** Accepted (2026-11-13); amended by ADR-0048 (a running run's runtime is held in memory too, detached from its connection).; amended by ADR-0059 (2026-11-26): a Try it draft run suspends and resumes too, held in server memory for 30 minutes, at most 20, and never stored (api.md 129, 169)
 - **Date:** 2026-11-13
 - **Context:**
   - Questions to Insights v2 asks the user in two places: Clarify (Plan decided the question is ambiguous) and Analyse (the agent called `ask_clarification` because the data was). Until now both **ended** the run with the question, and the user's pick started a **new** run with the old one as context: two runs, the steps run twice, and the run page lost the thread.
@@ -1263,7 +1259,7 @@ flowchart LR
   - **C — Keep the stream open from a root frontend service:** rejected; a reload or closed window still stops the run, and each background run holds one of 6 connections per origin.
 
 #### ADR-0049 — Review a Website drives the computer's own browser from the backend, measures before it asks a model, and keeps site sign-ins encrypted
-- **Status:** Accepted
+- **Status:** Superseded (2026-11-26): the user removed Review a Website, its agent Iris, the site-review module and the saved site sign-ins (workflows R49). The text below is kept as history; only the headless-browser launcher survives, as the one the conversation export draws with (ADR-0056).
 - **Date:** 2026-11-16
 - **Context:**
   - The `site-mapping-agent` prototype crawls a site with Playwright, screenshots every page per screen size and sends each full-page screenshot to a vision model for QA. The user asked to bring its goal into the app as a workflow (roadmap 1.27).
@@ -1271,9 +1267,9 @@ flowchart LR
   - A vision model is costly per page and screen and imprecise on what can be measured (contrast ratios, overlap, sizes); its coordinates drift.
   - Many sites to review need a sign-in, often SSO with MFA.
 - **Decision:**
-  - **Browser:** `playwright-core` (no bundled browser) in the backend launches the machine's Microsoft Edge (`channel: 'msedge'`), else Google Chrome; `SITE_REVIEW_BROWSER_PATH` names another executable (tests, CI). `playwright-core` and `axe-core` stay outside the backend bundle (they read their own files). No `sharp`: crops and thumbnails come from Playwright's own screenshots.
-  - **Measure first:** phase 1 has no model call; findings come from axe and a DOM snapshot read by pure rules, each with its element, measured value, rule and crop. A vision review per page template comes in phase 2, on top of these.
-  - **Sign-in:** captured by the user in a visible browser window the run opens while it waits (suspend, ADR-0043); the window's storage state is saved per origin in `site_signins`, encrypted with `CryptoService` (data-model 2.3, 3.19). The browser handle lives in the service, never in a snapshot.
+  - **Browser:** `playwright-core` (no bundled browser) in the backend launches the machine's Microsoft Edge (`channel: 'msedge'`), else Google Chrome; `EXPORT_BROWSER_PATH` (until 2026-11-26 `SITE_REVIEW_BROWSER_PATH`) names another executable (tests, CI). The launcher now lives in `modules/conversation-export/export-render.ts` and serves the conversation export only (ADR-0056). `playwright-core` stays outside the backend bundle (it reads its own files); `axe-core` was removed from the backend with Review a Website. No `sharp`.
+  - **Measure first (removed 2026-11-26):** the measuring of a page by axe and a DOM snapshot, and the vision review per template, went with Review a Website.
+  - **Sign-in (removed 2026-11-26):** the saved site sign-ins (`site_signins`, data-model 3.19) went with the workflow.
 - **Consequences:**
   - A machine with neither Edge nor Chrome cannot run the workflow; the step says so.
   - The backend now starts a browser process per step of a run; GET navigation only, same origin, an exclusion pattern for sign-out and delete links.
@@ -1308,7 +1304,7 @@ flowchart LR
   - **Page only on the client:** rejected; limited to the 200 stored rows.
 
 #### ADR-0051 — Inferred column lineage for the Consumption Gap Analysis
-- **Status:** Accepted; amended 2026-11-17 (the value checks run four at a time, committed in query order, and a stop cancels the running ones; [agents.md](agents.md) 5.20)
+- **Status:** Superseded (2026-11-26): the user removed Consumption Gap Analysis with its agents Rosa, Leo and Nora (workflows R50, [agents.md](agents.md) 5.20), and with it the inferred lineage. The text below is kept as history (amended 2026-11-17: the value checks ran four at a time, committed in query order, and a stop cancelled the running ones).
 - **Date:** 2026-11-16
 - **Context:**
   - Consumption Gap Analysis ([agents.md](agents.md) 5.20; workflows R37) must say, for every gap of the Consumption layer, whether the data sits in Normalized or Landing, so the fix starts in the right layer (roadmap 1.30).
@@ -1346,7 +1342,7 @@ flowchart LR
   - **A sandboxed, read-only engine:** after the attach the connection sets `enable_external_access = false` (DuckDB refuses to turn it back on while running) and `lock_configuration = true`, and extension autoinstall and autoload are off. A statement can read only the attached tables; a write is refused by the read-only attach. The R33 guard still runs first.
   - **The `excel` extension ships with the app:** the build fetches the extension for the exact DuckDB version in the lockfile and platform (`windows_amd64` for the installer, the host's for development and the CLI), places it under the backend's resources, and the importer `LOAD`s it from that path. A build check fails when the two versions differ. No request to `extensions.duckdb.org` at runtime.
   - **A new SQL dialect, `duckdb`,** for the paged reader, the dialect named to the agents, the SQL fixer and verifier, and the `sql-analysis` skill.
-  - **Out of the first version:** Data Readiness, synthetic data and the Consumption Gap Analysis refuse the kind with a clear message, as they refuse REST today; `.xls`, password-protected workbooks, live links to the original file and writing back to a workbook.
+  - **Out of the first version:** Data Readiness and synthetic data refuse the kind with a clear message, as they refuse REST today; `.xls`, password-protected workbooks, live links to the original file and writing back to a workbook.
 - **Consequences:**
   - Queries read a columnar database instead of parsing a file: an aggregate over 200,000 rows answers in milliseconds, and the query inspector's pages (ADR-0050) cost one query each.
   - The data dir grows by the files and their DuckDB copy; deleting the datasource deletes both. A change to the original file reaches the app only through Replace file.
@@ -1360,7 +1356,7 @@ flowchart LR
   - **Query the original file in place (`read_xlsx` on each query):** rejected; the file can move or change under a saved dataset, and the browser build has no file path.
 
 #### ADR-0053 — A follow-up can ask one agent of Answer a Business Question alone, on a second engine
-- **Status:** Accepted
+- **Status:** Accepted. **Removed 2026-11-23:** the user removed Answer a Business Question, the only workflow it served, together with the `ask-agent` engine, `ask-agent-context.ts` and the `context.askStep` follow-up (agents.md 5.21; workflows R40, R48); a request that names `context.askStep` is now refused with 400 for every workflow. Avery + Michael stays. The text below stays as history.
 - **Date:** 2026-11-17
 - **Context:**
   - Every follow-up of Answer a Business Question ran the whole workflow again (Load catalog, Plan, Analyse, Validate, Write answer), so "shorter", "as a table" or "next page" cost about as much as the first question.
@@ -1489,6 +1485,80 @@ flowchart LR
   - **Inngest or Temporal sidecars:** rejected; a separate server process for one local app.
   - **Mastra `restart()`:** rejected for now; it needs workflow snapshots the app disables, and the agent turns' state is not in them (ADR-0043 approach C, deferred).
 
+#### ADR-0058 — A conversation with a built-in agent outside any workflow
+- **Status:** Accepted. Amends ADR-0041 and ADR-0042 (for built-in conversational agents) and agents-evals R53/R90.; amended by ADR-0059 (2026-11-26): Elena's engine also hosts every user agent's Try it, on a preview-shaped run host; her page still has no Try it of its own
+- **Date:** 2026-11-25
+- **Context:**
+  - The conversation of workflows R45/R46 is Avery's, in the workflow Answer a Business Question (Avery + Michael): a supervisor and a team. The product wants to compare it with **one** agent that covers the same scope alone (answers with the query inspector, the conversation's dashboard, the export, one clarifying question that waits, a conversation that never ends unless archived), and to let the user talk to her directly, **not tied to any workflow**.
+  - ADR-0041 retired chats (every message is a run) and ADR-0042 made agents and workflows separate: an agent has no run of its own and agents-evals R53 forbids "Run". Yet a run already is the unit that holds a conversation: the run host (agents.md 5.14) stores the transcript, `conversationId`, the dashboard and the export, and the run routes (117-119) take any id.
+- **Decision:**
+  - **A conversation with a built-in agent is a run of `agent:<key>` on the run host (option A).** The first built-in conversational agent is Elena, the Insights Lead (`insights-lead`, agents.md 2.23): her messages are runs of `agent:insights-lead`. The id is accepted by 117-119, never listed by 116 and not in the Workflows catalogue; `agent:` keeps meaning "an agent's own binding".
+  - **Conversational bindings.** One registry (`CONVERSATIONAL_BINDINGS`, agents.md 5.14) lists every conversational id: Avery's workflow (`kind: 'team'`) and `agent:insights-lead` (`kind: 'solo'`), each with its engine, its step, the agent the user talks to, the run host's agent and the export author. `conversationalBindingOf(workflowId)` replaces every Avery-only test (`isOrchestratedWorkflow`); there is one dispatch path, one engine factory (`conversationTurnWorkflow`) and one conversation (thread, `conversationId`, dashboard carry, export, suspend and resume, archive) for both.
+  - **A solo turn** (`runSoloTurn`) runs one agent with the tools gated by the request (dashboard, export), checks her answer (`validateAttempt`) and makes at most one repair round.
+  - **The page** is the workflow-run chat in a `conversation` variant, on Elena's Agent personas page (ask button `Ask Elena`), with a left conversations panel (collapsed by default) fed by `GET /conversations` (api.md 168).
+- **Consequences:**
+  - api.md 2.6.2: `agent:insights-lead` is accepted by 117-119 (it answered `404` before); every other `agent:<key>` still does.
+  - agents-evals R53: "Run" stays forbidden on an agent, except **Ask <name>** on a built-in conversational agent; Elena has no Try it.
+  - Avery's workflow and Elena share one path, so a change to the conversation applies to both; Avery's evals run base against branch when it changes.
+  - No new collection and no migration: the runs live in `workflow_runs` (data-model 3.16); `ChatMessage.checks` is optional.
+  - **Stack-neutral:** a rebuild needs a registry of conversational ids, one turn engine per binding kind, a run record that holds a conversation's turns, and a list of one agent's conversations.
+- **Alternatives considered:**
+  - **A (chosen): a run of `agent:<key>` on the run host,** which reuses the stored conversation, the run chat and the run routes.
+  - **B: revive chat sessions:** rejected; ADR-0041 retired them and a second conversation store would duplicate the run's.
+  - **C: a catalogue workflow for Elena:** rejected; she is not tied to a workflow, and listing her would put a one-agent "workflow" beside Avery's.
+
+#### ADR-0059 — User agents run on Elena's conversation engine; Emily, Ryan and Rachel are removed
+- **Status:** Accepted. Amends ADR-0008, ADR-0022, ADR-0025, ADR-0029, ADR-0040, ADR-0041, ADR-0042, ADR-0043 and ADR-0058.
+- **Date:** 2026-11-26 (option B chosen by the user the same day). Plan: [docs/plans/elena-hosts-user-agents.md](../../docs/plans/elena-hosts-user-agents.md)
+- **Context:**
+  - ADR-0008 made every user agent a stored configuration of the `assistant` (Emily): her prompt, tools and turn, with the agent's instructions as context Block 5. Since then Elena (`insights-lead`, ADR-0058) covers the same scope with checks, one repair round, the query inspector, a conversation and a wait-and-resume path, so two agents answered from data.
+  - Around Emily the app also kept a visual designer (Ryan, `visualization`), careful mode with an independent cross-check (Rachel, `sql-verifier`), the visual and panel tools and the workflow bar tool. The user decided to remove Emily, Ryan and Rachel, and with Kevin, Olivia and Jessica gone (#165) to keep one answering agent next to Avery's team.
+  - Try it (agents-evals R60) is a draft that is never stored; a user agent that asks the user a question has to be able to wait for the answer inside the preview.
+- **Options:**
+  - **A: Elena on `agent-turn`.** Give her prompt to the single-step turn that Try it used. Smallest diff, but no engine for a wait: a question would end the preview, and her repair round and checks would have to be rebuilt in a second place.
+  - **B: Elena's conversation engine, with draft runs that suspend (chosen).** A draft runs as a run of `agent:<user agent id>` on `insights-lead-conversation`, on a preview-shaped run host, and can suspend and resume (api.md 129, 169) without ever being stored.
+  - **C: a user agent as a stored Elena conversation.** Store the draft run like a conversation. Rejected: Try it is a preview, not a record, and a stored draft would need its own clean-up when the agent is deleted or edited.
+- **Decision:**
+  - **User agents run on Elena** (agents.md 2.23, *User agents on Elena*). Her prompt and checks stay hers; the agent supplies context Block 5 (last in her `context`), its datasets, its optional tool selection (`sample_rows`, `ask_clarification`), its model and effort overrides (model policy `override-or-step-model`), and its in-app skills after hers. The dashboard and export gates stay closed in Try it.
+  - **Drafts suspend and resume.** `WorkflowRunsService` keeps a waiting draft in server memory for 30 minutes, at most 20 (the oldest expires first), and `POST /agents/:id/draft-runs/:runId/resume/stream` (api.md 169) continues it. The engine's framework snapshot is dropped on resume, expiry or restart.
+  - **Removed:** Emily (`assistant`) with her prompt, Ryan (`visualization`) with the designer pipeline and the `interactive-visuals` skill, Rachel (`sql-verifier`) with careful mode, the `create_visual`, `update_visual`, `show_in_panel` and `update_workflow` tools, the eval host, the `careful` flag and the endpoints 130, 131 and 134. `GET /agents/assistant`, `/agents/visualization` and `/agents/sql-verifier` answer `404`. **Kept:** the viewer of a stored visual, its revert, refresh and download, and the visual spec and chart runtime.
+  - **Retired ids are read, never run.** `agent:assistant` stays a stored workflow id whose chip still reads `Assistant`; a stored `crossCheck`, `visual`, panel items and workflow states still open. A stored `visuals` in a tool selection and an override saved for a removed agent are ignored.
+  - **Evals follow.** The `assistant` sets (`world-cup`, `world-cup-excel`, `world-cup-rest`, `formula-1`) are ported to Elena's target; the `evals` script replaces `evals:assistant` (agents-evals R75, R113).
+- **Consequences:**
+  - **Cost.** Try it moves from the saved model to Elena's routing (Opus 5.5 at effort `high` on a Claude provider), unless the user agent sets a model. Her repair round adds up to one more attempt.
+  - **Gates.** The dashboard and export gates are closed in Try it, so a user agent never builds a dashboard or an export.
+  - **Memory.** While a draft waits, the framework keeps a snapshot of its run; it is deleted on resume, expiry or restart (`discardSuspendedWorkflowRuns`). A waiting draft is lost on restart by design.
+  - **No fallback agent.** The turn engine answers `404 Agent "<key>" not found` for an unregistered key; no stored session runs a turn (ADR-0041).
+  - **Proof.** The agent inventory hashes per scenario: Elena's plain hash and every untagged scenario stay identical, only the user-agent scenarios differ, and every other agent is identical.
+  - **Stack-neutral:** a rebuild needs one answering agent whose engine can suspend, a preview host that is never stored, a held-run table with a time limit and a cap, and a way to read, but not run, the ids of removed agents.
+- **Alternatives considered:** A and C above.
+
+#### ADR-0060 — A second solo conversational agent: Dana, with readiness computed in code
+- **Status:** Accepted. Extends ADR-0058 (a conversation with a built-in agent outside any workflow) and ADR-0059 (the shared conversation engine); replaces the removed Data Readiness Agent.
+- **Date:** 2026-11-26 (approach C chosen with the user the same day). Plan: [docs/plans/data-readiness-assessor.md](../../docs/plans/data-readiness-assessor.md); the user's specification: [docs/plans/data-readiness-assessor-source.md](../../docs/plans/data-readiness-assessor-source.md).
+- **Context:**
+  - The user removed the Data Readiness Agent (Sarah, `data-readiness`), its workflow and its report collection the same day (workflows R50), and then supplied a new specification: a Data Readiness Assessor with a rubric (six dimensions, levels 0-4 and N/E, six blocking gates, weights by use type, a verdict decided by gates and minimums), ten skills, a baseline between assessments and the guardrails "evidence or it does not count" and "never show a personal value".
+  - The specification assumes tools the app does not have (a data catalog, test and pipeline history, access policies, ticketing, document stores). The app has the dataset tools (`list_entities`, `describe_entity`, `run_readonly_sql`, `sample_rows`), the query inspector and a conversation that can wait for the user (ADR-0058).
+  - A verdict is a decision users will quote and compare over time. A model that adds up levels, weighs dimensions and applies gates can be wrong, and can be wrong differently on each run, which breaks the comparison against a baseline.
+- **Options:**
+  - **A: a prompt-and-skills agent.** Dana is an agent with the specification's prompt and skills, and the model measures with the dataset tools, assigns levels, applies the gates and writes the verdict. Smallest diff and closest to the source text. Rejected: the verdict and the levels depend on the model's arithmetic and judgement, differ between runs of the same data, and cannot be tested as unit tests; an assessment could not be a stable baseline.
+  - **B: a fixed workflow.** A code-defined workflow (as the removed Assess Data Readiness) runs the whole assessment with no conversation: the user picks datasets and gets a report. Deterministic, but the use case, its risk and its critical fields come from a dialogue, a workflow needs them as inputs up front, and the user could not ask a follow-up or drill down. Rejected: it is the shape that was just removed, and it loses the scoping.
+  - **C: a conversation with one tool that computes the assessment (chosen).** Dana is a solo conversational agent on the shared conversation engine (ADR-0058); one tool, `assess_readiness`, takes the scoping card and computes the measurements, levels, gates, verdict, weighted score and baseline comparison in code, from the dataset tool services; the model scopes with the requester and narrates what the tool returned.
+- **Decision:**
+  - **Approach C.** A third conversational binding (`agent:data-readiness-assessor`, engine `data-readiness-assessor-conversation`, `kind: 'solo'`; agents.md 5.14), a second instance of the shared `conversationTurnWorkflow`: the page, the conversations panel, suspend and resume, archive and export are Elena's code path, unchanged.
+  - **Readiness is computed in code.** `modules/readiness-assessor/` holds the rubric (version 1.0, [data-readiness](../capabilities/data-readiness/spec.md)), the measurements, the levels, the gates, the verdict and the baseline comparison as pure functions over a port (`ReadinessPort`), so they are unit-tested without a model or a database. The model never computes, adjusts or rounds a verdict (data-readiness R3).
+  - **Evidence or N/E.** Every level and gate cites evidence; what the app cannot measure is declared and capped at what was measured, never guessed (data-readiness R5 and R7). Measurements are portable aggregate SQL plus checks in code over a sample, so no dialect-specific query is needed and no personal value leaves the engine (data-readiness R8).
+  - **New names, nothing revived.** A new agent key, a new collection (`readiness_assessments`, data-model 3.21), a new tool and new field names; `readiness_reports` stays dropped.
+  - **Scope of the agent.** The classes `person` and `data`, the shared dataset tools, `explore_result`, `ask_clarification` and `assess_readiness`, ten skills, `step-model` with no Opus routing, no memory, 20 steps (agents.md 2.24).
+- **Consequences:**
+  - **Reproducible verdicts.** The same data and the same scoping card give the same assessment, so the baseline comparison is meaningful; the model only changes how it is told.
+  - **A narrower reach than the source specification.** Owner metadata, test results, pipeline history, classification, access policies, retention and lineage are always `N/E` today (data-readiness R7), so level 4 is out of reach until the app can measure an automatic control. The tool lists them in every assessment rather than hide the gap. A richer connector later changes the port, not the rubric.
+  - **The tool's cost is bounded.** The sample size follows the risk (200, 1,000, 5,000 rows, capped by the connector) and every statement is a read-only aggregate.
+  - **Rubric changes are versioned.** A change to the rubric is a new `rubricVersion`; the comparison with an older baseline says so.
+  - **Evals.** Her set runs her whole over the Testing Data fixtures with seeded defects; the checks read the stored assessment, so a regression in the engine fails a unit test before it fails an eval.
+  - **Stack-neutral:** a rebuild needs a conversational agent that can wait for the user, a tool the host runs deterministically and whose output the model must quote, a document store for the baseline and a read-only aggregate query path.
+- **Alternatives considered:** A and B above.
+
 ## Level 4 — Code
 
 ```mermaid
@@ -1541,7 +1611,9 @@ flowchart TB
   iframe -.->|"postMessage visual-error (panel shows banner)"| panel
 ```
 
-*Visual tailoring loop: a chat turn's `create_visual`/`update_visual` tool call runs the designer agent through `VisualizationService`, writes a new `visuals/<id>/v<N>/` version in the session workspace, and the `visual-updated` SSE event makes the panel reload it into a sandboxed iframe that reports runtime errors back via `postMessage`.*
+*Historical since 2026-11-26 (ADR-0059): the designer, `create_visual`/`update_visual` and the `visual-updated` event are gone; a stored visual is still loaded, reverted and refreshed through `VisualizationService` and drawn in the sandboxed iframe, as the lower half of the diagram shows.*
+
+*Visual tailoring loop (as it was): a chat turn's `create_visual`/`update_visual` tool call runs the designer agent through `VisualizationService`, writes a new `visuals/<id>/v<N>/` version in the session workspace, and the `visual-updated` SSE event makes the panel reload it into a sandboxed iframe that reports runtime errors back via `postMessage`.*
 
 
 <!-- Code-level decisions (patterns, conventions with architectural weight) go here. -->

@@ -8,35 +8,12 @@ import {
   Optional,
 } from '@nestjs/common';
 import { parseWorkflow } from '../../mastra/workflow-section';
-import { agentPromptOverrideFor } from '../../mastra/agent-prompt-overrides';
-import { assistantShippedPrompt } from '../../mastra/agents/assistant-prompt';
-import {
-  builtinAgentSession,
-  builtinSessionDatasets,
-  canStartBuiltinSession,
-  existingDatasetsFor,
-} from '../agents/builtin-sessions';
-import { INSIGHTS_ANALYST_AGENT_KEY } from '../../mastra/agents/insights-analyst-catalog';
-import { DataReadinessService } from '../data-readiness/data-readiness.service';
-import { setReadinessToolServices } from '../../mastra/readiness-tool-services';
-import { ReadinessBridge } from './readiness-bridge';
-import { setSyntheticDataToolServices } from '../../mastra/synthetic-data-tool-services';
-import {
-  SyntheticDataBridge,
-  type SyntheticDataBridgeDeps,
-} from './synthetic-data-bridge';
-import { SYNTHETIC_DATA_SERVICE } from '../synthetic-data/synthetic-data.token';
 import { MastraService } from '../../mastra/mastra.service';
 import { UserAgentsService } from '../user-agents/user-agents.service';
 import type { AgentConfig } from '../user-agents/entities/user-agent.entity';
 import { setDatasetToolServices } from '../../mastra/tool-services';
-import type {
-  PanelToolInput,
-  PanelToolResult,
-  DatasetToolTurnRecord,
-  WorkflowToolInput,
-  WorkflowToolResult,
-} from '../../mastra/tool-services';
+import { setReadinessToolServices } from '../../mastra/readiness-tool-services';
+import { ReadinessAssessmentsRepository } from '../readiness-assessor/readiness-assessments.repository';
 import { listSessionWorkspaceIds } from '../../mastra/session-workspaces';
 import { DatasetsRepository } from '../datasets/repositories/datasets.repository';
 import { DatasourcesService } from '../datasources/datasources.service';
@@ -48,27 +25,25 @@ import { OntologyService } from '../ontology/ontology.service';
 import { SessionsRepository } from './repositories/sessions.repository';
 import { VisualizationService } from './visualization.service';
 import { ArtifactsService } from '../artifacts/artifacts.service';
-import { SiteReviewService } from '../site-review/site-review.service';
 import {
   CONVERSATION_EXPORTER,
   type ConversationExporter,
 } from '../conversation-export/conversation-export.contract';
 import {
-  buildPanelItem,
   tableCsv,
   titleSlug,
   upsertPanelItem,
   visualItemId,
   withVisualItems,
 } from './panel-items';
-import { applyWorkflowUpdate, workflowViewOf } from './workflow-update';
-import { workflowStepPhases } from './workflow-run-state';
-import { ANSWER_BUSINESS_QUESTION_STEPS } from '../../mastra/workflows/answer-business-question.steps';
+import { workflowViewOf } from './workflow-update';
 import {
+  ASSISTANT_WORKFLOW_ID,
   ASSISTANT_WORKFLOW_NAME,
+  REMOVED_WORKFLOW_NAMES,
+  isRemovedWorkflowId,
   parseWorkflowId,
   sessionWorkflowId,
-  WRAPPED_AGENT_KEYS,
 } from '../../mastra/workflows/workflow-catalog';
 import { renderPdf } from '../../common/markdown-pdf';
 import {
@@ -78,9 +53,7 @@ import {
   writeWorkspaceFile,
 } from './workspace-files';
 import {
-  AskedStep,
   ChatMessage,
-  CrossCheck,
   FilePanelItem,
   InteractiveVisualization,
   MessageFeedback,
@@ -90,7 +63,6 @@ import {
   SessionView,
   SessionVisualization,
   SessionWorkflowRef,
-  ToolDataRecord,
   VisualEvent,
   WorkflowPhase,
   WorkflowView,
@@ -101,12 +73,13 @@ import { SessionDatasets } from './turn/session-datasets';
 import { SqlChecks } from './turn/sql-checks';
 import { TurnEngine } from './turn/turn-engine';
 import { TurnOptions } from './turn/turn-options';
+import { INSIGHTS_LEAD_AGENT_KEY } from '../../mastra/agents/insights-lead-catalog';
 import type {
   RunStepEvent,
   StreamEvent,
   TurnSuspension,
 } from './turn/stream-events';
-import { ASSISTANT_AGENT_KEY, lastSuccessfulSql } from './turn/turn-records';
+import { lastSuccessfulSql } from './turn/turn-records';
 import { workflowSourceOf } from './turn/turn-workflow';
 
 export type {
@@ -129,11 +102,8 @@ export const RUN_HOST_ID_PREFIX = 'run-';
  */
 /** A visual action on a run-backed host (api.md 130-134). */
 export type RunVisualAction =
-  | { kind: 'create'; sourceMessageAt?: string }
-  | { kind: 'tailor'; visualId: string; instruction: string }
   | { kind: 'revert'; visualId: string; version: number }
-  | { kind: 'refresh'; visualId: string }
-  | { kind: 'repair'; visualId: string; error: string; version: number };
+  | { kind: 'refresh'; visualId: string };
 
 /** What `runVisualAction` answers: the caller stores it on the run. */
 export interface RunVisualOutcome {
@@ -147,19 +117,13 @@ export interface RunVisualOutcome {
 export interface RunHostSpec {
   runId: string;
   /**
-   * The catalogue workflow the run runs (`answer-business-question`). Unused for an agent
+   * The catalogue workflow the run runs (`orchestrated-answer-michael`, ...). Unused for an agent
    * host (`agentKey`) and a draft run (`draftAgentId`).
    */
   workflowId?: string;
-  /**
-   * An agent host (the eval runner): the built-in agent (`assistant` or
-   * `data-readiness`) whose turn the host runs on the agent-turn engine,
-   * with no catalogue workflow behind it.
-   */
-  agentKey?: string;
   /** The workflow's or the agent's name: the host's name. */
   name: string;
-  /** The input's datasets; absent for an agent with its own datasets. */
+  /** The input's datasets. */
   datasets?: string[];
   /** The earlier run's question and answer, put before this run's question. */
   context?: { question: string; answer: string };
@@ -176,24 +140,11 @@ export interface RunHostSpec {
    * run's and earlier turns'.
    */
   contextQueries?: ExplorableQuery[];
-  /** Answer a Business Question's `buildVisual` (agents.md 5.11). */
-  buildVisual?: true;
-  /** Answer a Business Question's `approveSteps` (workflows R44). */
-  approveSteps?: true;
   /**
-   * Dashboard Image to Artifact's input image (agents.md 5.17): written to the
-   * host's workspace at `path` before the turn.
-   */
-  image?: { path: string; data: Buffer };
-  /**
-   * Every reference image file of the run's input (R35): each written to the
-   * host's workspace at `path` before the turn.
+   * Every image file of the run's input (R35): each written to the host's
+   * workspace at `path` before the turn.
    */
   inputFiles?: { path: string; data: Buffer }[];
-  /** The workspace paths of the run's reference images, for the turn engine. */
-  inputImages?: string[];
-  /** Dashboard Image to Artifact's saved dashboard: the artifact's id. */
-  artifact?: string;
   /**
    * A message to Avery in a conversation that holds a dashboard (agents.md
    * 5.22): the artifact's id, whose current version Clara changes.
@@ -204,18 +155,11 @@ export interface RunHostSpec {
    * reads (agents.md 3.18).
    */
   conversationId?: string;
-  /** The run's whole checked input (Review a Website, agents.md 5.19). */
-  inputValues?: Record<string, string | number | boolean | string[]>;
   /**
    * A follow-up run (agents.md 5.14): the earlier run's host id, whose
    * memory threads the host starts from as copies of its own.
    */
   continuesThreadsOf?: string;
-  /**
-   * A follow-up that asks one agent alone (agents.md 5.21): the host's turn
-   * runs on the `ask-agent` engine. With `agentKey`, that agent is bound.
-   */
-  ask?: AskedStep;
   /**
    * A draft run (agents-evals R60): the user agent whose saved draft the host
    * runs, as a preview does. `workflowId` is then unused.
@@ -246,20 +190,16 @@ export class SessionsService implements OnModuleInit {
     // The dataset ontology, rendered as the curated-knowledge block.
     private readonly knowledge: OntologyService,
     private readonly userAgents: UserAgentsService,
-    // The Data Readiness Agent's assessments (agents.md 3.13).
-    @Optional() private readonly readiness?: DataReadinessService,
-    // Sampled profiles and synthetic scripts for the same agent (agents.md 3.14).
-    @Optional()
-    @Inject(SYNTHETIC_DATA_SERVICE)
-    private readonly syntheticData?: SyntheticDataBridgeDeps['synthetic'],
-    // The saved dashboards a Dashboard Image to Artifact run takes (agents.md 5.17).
+    // The saved dashboards a run takes and Clara's dashboards (agents.md
+    // 5.20, 5.22).
     @Optional() private readonly artifacts?: ArtifactsService,
-    // Review a Website's browser work (agents.md 5.19).
-    @Optional() private readonly siteReview?: SiteReviewService,
     // Avery's conversation export (agents.md 3.18), a global module's.
     @Optional()
     @Inject(CONVERSATION_EXPORTER)
     private readonly conversationExporter?: ConversationExporter,
+    // Dana's stored assessments, the baselines of assess_readiness.
+    @Optional()
+    private readonly readinessAssessments?: ReadinessAssessmentsRepository,
   ) {
     // The turn engine (agents.md 5.1) lives in `./turn/`, built on this
     // service's own dependencies and its session reads and writes.
@@ -274,21 +214,17 @@ export class SessionsService implements OnModuleInit {
     this.sqlChecks = new SqlChecks({
       mastra,
       datasourcesService,
-      llmService,
       verifiedQueries,
       datasets: this.turnDatasets,
       logger: this.logger,
     });
     this.turnOptions = new TurnOptions({
-      mastra,
       llmService,
-      visuals,
       verifiedQueries,
       metrics,
       knowledge,
       userAgents,
       datasets: this.turnDatasets,
-      logger: this.logger,
       existingDatasets: (names) => this.existingDatasets(names),
       updateDoc: (id, patch) => this.updateDoc(id, patch),
     });
@@ -303,33 +239,6 @@ export class SessionsService implements OnModuleInit {
       toView: (session) => this.toView(session),
       workflowOf: (session) => this.workflowOf(session),
       effectiveWorkflowFor: (session) => this.effectiveWorkflowFor(session),
-      crossCheckAnswer: (session, question, data, signal) =>
-        this.crossCheckAnswer(session, question, data, signal),
-      readinessBridge: () => this.readinessBridge,
-      readImage: (sessionId, path) => readWorkspaceImage(sessionId, path),
-      artifact: async (artifactId) => {
-        if (!this.artifacts) throw new Error('Artifacts are not available');
-        const { name, blueprint } = await this.artifacts.get(artifactId);
-        return { name, blueprint };
-      },
-      saveArtifact: async (sessionId, blueprint, image) => {
-        if (!this.artifacts) throw new Error('Artifacts are not available');
-        const session = await this.get(sessionId);
-        const saved = await this.artifacts.create({
-          blueprint,
-          ...(image ? { image } : {}),
-          // A run host is `run-<run id>`: the artifact names its run.
-          ...(sessionId.startsWith(RUN_HOST_ID_PREFIX)
-            ? {
-                source: {
-                  runId: sessionId.slice(RUN_HOST_ID_PREFIX.length),
-                  workflowId: session.workflowId ?? '',
-                },
-              }
-            : {}),
-        });
-        return { id: saved.id, name: saved.name };
-      },
       dashboardVersion: (artifactId) => {
         if (!this.artifacts) throw new Error('Artifacts are not available');
         return this.artifacts.dashboardVersion(artifactId);
@@ -356,44 +265,6 @@ export class SessionsService implements OnModuleInit {
           ? this.artifacts.addDashboardVersion(artifactId, input)
           : this.artifacts.createDashboard(input);
       },
-      siteReview: (io) => {
-        if (!this.siteReview) {
-          throw new Error('Review a Website is not available');
-        }
-        return this.siteReview.forRun(io);
-      },
-      writeFile: (sessionId, path, data) =>
-        writeWorkspaceFile(sessionId, path, data),
-      buildVisual: (sessionId, source, abortSignal) =>
-        this.buildVisualOnHost(sessionId, source, abortSignal),
-      // A change on Build visual's approval gate (workflows R44): a new
-      // version of the same visual.
-      reviseVisual: async (sessionId, visualId, change, abortSignal) => {
-        const session = await this.get(sessionId);
-        const { metadata } = await this.visuals.update(
-          session,
-          visualId,
-          change.instruction,
-          undefined,
-          {
-            ...(change.reference ? { reference: change.reference } : {}),
-            ...(change.stepModel ? { stepModel: change.stepModel } : {}),
-            ...(abortSignal ? { abortSignal } : {}),
-          },
-        );
-        await this.saveVisualMetadata(session, metadata);
-        return metadata;
-      },
-      saveMock: async (sessionId, bundle, instruction) => {
-        const session = await this.get(sessionId);
-        const { metadata } = await this.visuals.createFromBundle(
-          session,
-          bundle,
-          instruction,
-        );
-        await this.saveVisualMetadata(session, metadata);
-        return metadata;
-      },
     });
   }
 
@@ -401,15 +272,12 @@ export class SessionsService implements OnModuleInit {
   private readonly turnDatasets: SessionDatasets;
   /** The query inspector's page path, which `explore_result` pages through. */
   private readonly queryEvidence: QueryEvidenceService;
-  /** SQL repair, careful mode's cross-check and the Verified badge. */
+  /** SQL repair and the Verified badge. */
   private readonly sqlChecks: SqlChecks;
   /** What reaches the model on a turn. */
   private readonly turnOptions: TurnOptions;
   /** The streamed and non-streamed turn. */
   private readonly turns: TurnEngine;
-
-  /** The readiness tools' bridge, once installed (agents.md 3.13). */
-  private readinessBridge?: ReadinessBridge;
 
   async onModuleInit(): Promise<void> {
     // Install the DI bridge the Mastra tools use (they load with no Nest DI).
@@ -450,73 +318,15 @@ export class SessionsService implements OnModuleInit {
               abortSignal: options.abortSignal,
             })
           : this.mastra.interpretResult(input),
-      createVisual: async (
-        sessionId,
-        sourceMessageAt,
-        instruction,
-        turnRecords,
-        usageSink,
-      ) => {
-        const session = await this.get(sessionId);
-        const { metadata } = await this.visuals.create(
-          session,
-          sourceMessageAt,
-          instruction,
-          turnRecords,
-          usageSink,
-        );
-        await this.saveVisualMetadata(session, metadata);
-        return this.toolResult(metadata);
-      },
-      updateVisual: async (
-        sessionId,
-        visualId,
-        instruction,
-        turnRecords,
-        usageSink,
-      ) => {
-        const session = await this.get(sessionId);
-        const { metadata } = await this.visuals.update(
-          session,
-          visualId,
-          instruction,
-          turnRecords,
-          usageSink ? { usageSink } : {},
-        );
-        await this.saveVisualMetadata(session, metadata);
-        return this.toolResult(metadata);
-      },
-      showPanelItem: (sessionId, input, turnRecords) =>
-        this.showPanelItem(sessionId, input, turnRecords),
-      updateWorkflow: (sessionId, input) =>
-        this.updateWorkflow(sessionId, input),
     });
-
-    if (this.readiness) {
-      this.readinessBridge = new ReadinessBridge({
-        sessionDatasetNames: async (sessionId) =>
-          (await this.get(sessionId)).datasets,
-        datasets: (names) => this.turnDatasets.bound(names),
-        datasourceName: (datasourceId) =>
-          this.turnDatasets.datasourceName(datasourceId),
-        readiness: this.readiness,
+    // Dana's assess_readiness reads and saves its baselines through its
+    // own bridge (plan data-readiness-assessor 2).
+    const assessments = this.readinessAssessments;
+    if (assessments) {
+      setReadinessToolServices({
+        previous: (useCaseKey) => assessments.latest(useCaseKey),
+        save: (assessment) => assessments.save(assessment),
       });
-      setReadinessToolServices(this.readinessBridge);
-    }
-
-    if (this.syntheticData) {
-      setSyntheticDataToolServices(
-        new SyntheticDataBridge({
-          sessionDatasetNames: async (sessionId) =>
-            (await this.get(sessionId)).datasets,
-          datasets: (names) => this.turnDatasets.bound(names),
-          synthetic: this.syntheticData,
-          writeFile: (sessionId, path, text) =>
-            writeWorkspaceFile(sessionId, path, text),
-          showFile: async (sessionId, path, title) =>
-            this.showPanelItem(sessionId, { kind: 'file', path, title }),
-        }),
-      );
     }
 
     // A preview or a run host left when the app stopped has no session left
@@ -537,19 +347,6 @@ export class SessionsService implements OnModuleInit {
         }
       }),
     );
-  }
-
-  /**
-   * Careful mode's cross-check (agents.md 5.4), the seam the turn engine
-   * reaches it through; `signal` is the turn's stop.
-   */
-  private crossCheckAnswer(
-    session: SessionDoc,
-    question: string,
-    data: ToolDataRecord[],
-    signal?: AbortSignal,
-  ): Promise<CrossCheck | undefined> {
-    return this.sqlChecks.crossCheckAnswer(session, question, data, signal);
   }
 
   list(): Promise<SessionDoc[]> {
@@ -607,10 +404,8 @@ export class SessionsService implements OnModuleInit {
   /**
    * A run host (ADR-0041; agents.md 5.14): the in-memory session one run
    * executes its agent turn on, shaped as `POST /sessions` would shape a
-   * session of it: bound to the catalogue workflow's agent (`workflowId`)
-   * or, for the eval runner, to a built-in agent directly (`agentKey`: the
-   * assistant over the given datasets, the Data Readiness Agent over its
-   * declared ones when none are given), with, as its transcript, the earlier
+   * session of it: bound to the catalogue workflow's agent (`workflowId`),
+   * with, as its transcript, the earlier
    * run's question and answer (plan 5.4). 404 for a workflow the catalogue
    * does not hold (an `agent:` id, `seq-text-demo`, `deep-analysis`) or an
    * agent that has no agent-turn binding. Its workspace is
@@ -618,44 +413,33 @@ export class SessionsService implements OnModuleInit {
    */
   async createRunHost(spec: RunHostSpec): Promise<SessionDoc> {
     if (spec.draftAgentId) return this.createDraftRunHost(spec);
-    let binding: Pick<SessionDoc, 'agentKey' | 'agentId' | 'agentName'> = {};
-    let codeWorkflowId: string | undefined;
-    let datasets = spec.datasets ?? [];
-    if (spec.agentKey !== undefined) {
-      const key = spec.agentKey;
-      const agent = WRAPPED_AGENT_KEYS.includes(key)
-        ? this.mastra.listAgents()[key]
-        : undefined;
-      if (!agent) throw new NotFoundException(`Agent "${key}" not found`);
-      if (key !== ASSISTANT_AGENT_KEY) {
-        binding = { agentKey: key, agentName: agent.name ?? key };
-        const builtin = this.builtinSessionAgent(key);
-        if (!spec.datasets && builtin) {
-          const declared = builtinSessionDatasets(
-            builtin.session,
-            await existingDatasetsFor(builtin.session, this.userAgents),
-          );
-          if (!canStartBuiltinSession(declared)) {
-            throw new BadRequestException(builtin.session.requirement);
-          }
-          datasets = declared.datasets;
-        }
-      }
-    } else {
-      const parsed = spec.workflowId
-        ? parseWorkflowId(spec.workflowId)
-        : undefined;
-      const primary =
-        parsed?.kind === 'code' ? parsed.source.primaryFor : undefined;
-      const agent = primary ? this.mastra.listAgents()[primary] : undefined;
-      if (!primary || !agent) {
-        throw new NotFoundException(`Workflow "${spec.workflowId}" not found`);
-      }
-      binding = { agentKey: primary, agentName: agent.name ?? primary };
-      // The run's own workflow: an agent can run more than one (the Data
-      // Readiness Agent's sessions stay on its agent turn).
-      codeWorkflowId = parsed?.kind === 'code' ? parsed.source.id : undefined;
+    const datasets = spec.datasets ?? [];
+    const parsed = spec.workflowId
+      ? parseWorkflowId(spec.workflowId)
+      : undefined;
+    // A code workflow runs for its `primaryFor` agent; a built-in agent's
+    // conversation (plan Elena 1.3) on its binding's host agent.
+    const primary =
+      parsed?.kind === 'code'
+        ? parsed.source.primaryFor
+        : parsed?.kind === 'conversation'
+          ? parsed.binding.hostAgentKey
+          : undefined;
+    const agent = primary ? this.mastra.listAgents()[primary] : undefined;
+    if (!primary || !agent) {
+      throw new NotFoundException(`Workflow "${spec.workflowId}" not found`);
     }
+    const binding: Pick<SessionDoc, 'agentKey' | 'agentName'> = {
+      agentKey: primary,
+      agentName: agent.name ?? primary,
+    };
+    // The run's own workflow: an agent can run more than one.
+    const codeWorkflowId =
+      parsed?.kind === 'code'
+        ? parsed.source.id
+        : parsed?.kind === 'conversation'
+          ? parsed.binding.workflowId
+          : undefined;
     const id = `${RUN_HOST_ID_PREFIX}${spec.runId}`;
     const name = spec.name.slice(0, 64);
     const workspace = await this.mastra.ensureSessionWorkspace(id, name);
@@ -680,11 +464,6 @@ export class SessionsService implements OnModuleInit {
       ...(spec.contextQueries?.length
         ? { contextQueries: spec.contextQueries }
         : {}),
-      ...(spec.buildVisual ? { buildVisual: true as const } : {}),
-      ...(spec.approveSteps ? { approveSteps: true as const } : {}),
-      ...(spec.image ? { inputImage: spec.image.path } : {}),
-      ...(spec.inputImages?.length ? { inputImages: spec.inputImages } : {}),
-      ...(spec.artifact ? { inputArtifact: spec.artifact } : {}),
       ...(spec.contextDashboard
         ? { contextDashboard: spec.contextDashboard }
         : {}),
@@ -696,17 +475,13 @@ export class SessionsService implements OnModuleInit {
             },
           }
         : {}),
-      ...(spec.inputValues ? { inputValues: { ...spec.inputValues } } : {}),
-      ...(spec.ask ? { ask: spec.ask } : {}),
       visualizations: [],
       createdAt: now,
       updatedAt: now,
     };
-    // `image` and `inputFiles` may name the same file: it is written once.
-    const files = new Map<string, Buffer>();
-    if (spec.image) files.set(spec.image.path, spec.image.data);
-    for (const file of spec.inputFiles ?? []) files.set(file.path, file.data);
-    for (const [path, data] of files) await writeWorkspaceFile(id, path, data);
+    for (const { path, data } of spec.inputFiles ?? []) {
+      await writeWorkspaceFile(id, path, data);
+    }
     if (spec.continuesThreadsOf) {
       try {
         const copied = await this.mastra.copyMemoryResource(
@@ -743,9 +518,10 @@ export class SessionsService implements OnModuleInit {
   }
 
   /**
-   * The run host of a draft run: a preview-shaped session (it runs the
-   * draft's instructions, model, tools and skills) that is also a run host,
-   * so the turn path and its clean-up are a run's. Never stored or listed.
+   * The run host of a draft run: a preview-shaped session over the draft
+   * that is also a run host, so the turn path and its clean-up are a run's.
+   * Elena runs it (ADR-0059): her prompt and checks, with the draft's
+   * instructions, model, tools and skills. Never stored or listed.
    */
   private async createDraftRunHost(spec: RunHostSpec): Promise<SessionDoc> {
     const agentId = spec.draftAgentId as string;
@@ -759,6 +535,7 @@ export class SessionsService implements OnModuleInit {
       name,
       workspaceId: workspace.id,
       datasets: target.datasets,
+      agentKey: INSIGHTS_LEAD_AGENT_KEY,
       agentId,
       agentName: target.name,
       workflowId: sessionWorkflowId({ agentId }),
@@ -788,7 +565,6 @@ export class SessionsService implements OnModuleInit {
     question: string,
     emit: (event: StreamEvent) => void,
     abortSignal: AbortSignal | undefined,
-    careful: boolean,
     onStepEvent: (event: RunStepEvent) => void,
   ): Promise<TurnSuspension | undefined> {
     const host = this.memoryHosts.get(hostId);
@@ -800,8 +576,6 @@ export class SessionsService implements OnModuleInit {
       trimmed,
       emit,
       abortSignal,
-      undefined,
-      careful,
       onStepEvent,
       true,
     );
@@ -864,7 +638,7 @@ export class SessionsService implements OnModuleInit {
   }
 
   /**
-   * A run's input image, from its host's workspace (agents.md 5.17): what a
+   * A run's input image, from its host's workspace (api.md 151): what a
    * follow-up run reads to run on the same image.
    */
   async runHostImage(
@@ -876,9 +650,7 @@ export class SessionsService implements OnModuleInit {
 
   /**
    * Write a file into a run host's workspace: a queued run's input images,
-   * as 119 accepts it (read back when it starts, `runHostImage`), and the
-   * reference images sent with a change on Build visual's approval gate
-   * (workflows R44, api.md 138), which Zoe then reads from there.
+   * as 119 accepts it (read back when it starts, `runHostImage`).
    */
   async writeRunHostFile(
     hostId: string,
@@ -896,21 +668,6 @@ export class SessionsService implements OnModuleInit {
     if (!hostId.startsWith(RUN_HOST_ID_PREFIX)) return;
     this.memoryHosts.delete(hostId);
     await this.mastra.deleteSessionResources(hostId);
-  }
-
-  /**
-   * Keep only `datasets` among a run host's datasets (agents.md 8.3): an eval
-   * run bound to a built-in agent that takes every qualifying dataset (the
-   * Data Readiness Agent) is narrowed to the datasets the run names. Datasets
-   * the host does not have are ignored; an empty result keeps the host as it
-   * was.
-   */
-  narrowRunHost(hostId: string, datasets: string[]): void {
-    const host = this.memoryHosts.get(hostId);
-    if (!host?.run) return;
-    const keep = host.datasets.filter((name) => datasets.includes(name));
-    if (keep.length === 0 || keep.length === host.datasets.length) return;
-    this.memoryHosts.set(hostId, { ...host, datasets: keep });
   }
 
   /**
@@ -979,7 +736,8 @@ export class SessionsService implements OnModuleInit {
    */
   async toView(stored: SessionDoc): Promise<SessionView> {
     const session = this.readable(stored);
-    if (session.agentKey) {
+    // A user agent first: a draft run's host is Elena's too (ADR-0059).
+    if (session.agentKey && !session.agentId) {
       return this.viewOf(session, this.builtinAgentRef(session));
     }
     if (!session.agentId) return this.viewOf(session);
@@ -996,7 +754,7 @@ export class SessionsService implements OnModuleInit {
       : new Map<string, AgentConfig | undefined>();
     return sessions.map((stored) => {
       const session = this.readable(stored);
-      if (session.agentKey) {
+      if (session.agentKey && !session.agentId) {
         return this.viewOf(session, this.builtinAgentRef(session));
       }
       if (!session.agentId) return this.viewOf(session);
@@ -1009,16 +767,29 @@ export class SessionsService implements OnModuleInit {
    * A stored session as this version reads it: a built-in agent key that is
    * no longer registered (the removed RFP Builder, `rfp`) is ignored with its
    * name and its one-step workflow id, and a legacy `rfpId` is dropped, so the
-   * session reads as a plain Assistant session. Nothing is rewritten in the
-   * store.
+   * session reads as a plain Assistant session. The readiness report an
+   * answer of the removed Data Readiness Agent carried (`readinessReport`)
+   * is dropped too. Nothing is rewritten in the store.
    */
   private readable(session: SessionDoc): SessionDoc {
     const legacy = session as SessionDoc & { rfpId?: unknown };
     const key = session.agentKey;
     const orphan = !!key && !this.mastra.listAgents()[key];
-    if (!orphan && legacy.rfpId === undefined) return session;
+    const hasReport = (message: ChatMessage) => 'readinessReport' in message;
+    const reports = session.messages.some(hasReport);
+    if (!orphan && legacy.rfpId === undefined && !reports) return session;
     const copy: SessionDoc & { rfpId?: unknown } = { ...session };
     delete copy.rfpId;
+    if (reports) {
+      copy.messages = session.messages.map((message) => {
+        if (!hasReport(message)) return message;
+        const rest: ChatMessage & { readinessReport?: unknown } = {
+          ...message,
+        };
+        delete rest.readinessReport;
+        return rest;
+      });
+    }
     if (orphan) {
       delete copy.agentKey;
       delete copy.agentName;
@@ -1062,14 +833,30 @@ export class SessionsService implements OnModuleInit {
     if (parsed?.kind === 'code') {
       return { id, name: parsed.source.name, kind: 'code', deleted: false };
     }
-    if (parsed?.kind === 'builtin-agent') {
+    // A past chat of a removed workflow keeps its name on the chip.
+    if (isRemovedWorkflowId(id)) {
+      return {
+        id,
+        name: REMOVED_WORKFLOW_NAMES[id],
+        kind: 'code',
+        deleted: false,
+      };
+    }
+    // A built-in agent's conversation (plan Elena 1.3): her own name.
+    if (parsed?.kind === 'conversation') {
+      const key = parsed.binding.agentKey;
       const name =
-        parsed.agentKey === ASSISTANT_AGENT_KEY
-          ? ASSISTANT_WORKFLOW_NAME
-          : (this.mastra.listAgents()[parsed.agentKey]?.name ??
-            session.agentName ??
-            parsed.agentKey);
+        this.mastra.listAgents()[key]?.name ?? session.agentName ?? key;
       return { id, name, kind: 'agent', deleted: false };
+    }
+    // The removed assistant's retired id (ADR-0059): its chip still reads.
+    if (id === ASSISTANT_WORKFLOW_ID) {
+      return {
+        id,
+        name: ASSISTANT_WORKFLOW_NAME,
+        kind: 'agent',
+        deleted: false,
+      };
     }
     return config
       ? { id, name: config.name, kind: 'agent', deleted: false }
@@ -1078,26 +865,18 @@ export class SessionsService implements OnModuleInit {
 
   /**
    * The phases of the `## Workflow` section of the prompt the session runs
-   * (ADR-0029): none for a built-in agent bound by key, a user
-   * agent's Live instructions when they have the section, else the
-   * assistant's prompt. `config` is the running agent version, when any.
+   * (ADR-0029): none for a built-in agent bound by key, else a user
+   * agent's Live instructions when they have the section. `config` is the
+   * running agent version, when any.
    */
   effectiveWorkflowFor(
     session: SessionDoc,
     config?: AgentConfig,
   ): WorkflowPhase[] {
-    // A workflow-backed agent's steps are its code-defined workflow's
-    // (agents.md 5.11, ADR-0034).
-    if (session.agentKey === INSIGHTS_ANALYST_AGENT_KEY) {
-      return workflowStepPhases(ANSWER_BUSINESS_QUESTION_STEPS);
-    }
-    if (session.agentKey) return [];
-    const own = config ? parseWorkflow(config.instructions) : [];
-    if (own.length) return own;
-    return parseWorkflow(
-      agentPromptOverrideFor(ASSISTANT_AGENT_KEY)?.prompt ??
-        assistantShippedPrompt(),
-    );
+    // A built-in agent's steps are its workflow's run events, never a
+    // prompt's: Michael's (Avery + Michael, or a past chat of a removed
+    // workflow) included.
+    return session.agentKey ? [] : parseWorkflow(config?.instructions ?? '');
   }
 
   /** The agent version a session's turns run (its Live version; a preview's draft). */
@@ -1110,20 +889,8 @@ export class SessionsService implements OnModuleInit {
   }
 
   /**
-   * A registered built-in agent that declares a dataset for its sessions
-   * (ADR-0028), with its name; undefined for any other key.
-   */
-  private builtinSessionAgent(key: string) {
-    const session = builtinAgentSession(key);
-    const agent = session ? this.mastra.listAgents()[key] : undefined;
-    if (!session || !agent) return undefined;
-    return { agent, session, name: agent.name ?? key };
-  }
-
-  /**
    * The `agent` of a session bound to a built-in agent (api.md 2.1): the
-   * registered agent's name and description and its built-in starters;
-   * never deleted.
+   * registered agent's name and description; never deleted.
    */
   private builtinAgentRef(session: SessionDoc): SessionAgentRef {
     const key = session.agentKey ?? '';
@@ -1139,54 +906,11 @@ export class SessionsService implements OnModuleInit {
       name: agent?.name ?? session.agentName ?? key,
       deleted: false,
       description,
-      starterQuestions: [...(builtinAgentSession(key)?.starterQuestions ?? [])],
+      starterQuestions: [],
     };
   }
 
   // --------------------------------------------------------- panel items
-
-  /**
-   * The `show_in_panel` bridge (agents.md 3.11): validate the call, store the
-   * item on the session and return the summary the model sees. Throws the
-   * message the tool answers with.
-   */
-  private async showPanelItem(
-    sessionId: string,
-    input: PanelToolInput,
-    turnRecords?: DatasetToolTurnRecord[],
-  ): Promise<PanelToolResult> {
-    const session = await this.get(sessionId);
-    const { item, summary } = await buildPanelItem(input, {
-      session,
-      turnRecords,
-    });
-    await this.updateDoc(session.id, {
-      panelItems: upsertPanelItem(session.panelItems ?? [], item),
-    });
-    return summary;
-  }
-
-  /**
-   * The `update_workflow` bridge (agents.md 3.11): validate the call against
-   * the session's steps, save the state and return the summary the model sees.
-   * Throws the message the tool answers with.
-   */
-  private async updateWorkflow(
-    sessionId: string,
-    input: WorkflowToolInput,
-  ): Promise<WorkflowToolResult> {
-    const session = await this.get(sessionId);
-    const promptSteps = this.effectiveWorkflowFor(
-      session,
-      await this.runningConfig(session),
-    ).length;
-    const { state, result } = applyWorkflowUpdate(input, {
-      promptSteps,
-      state: session.workflowState,
-    });
-    await this.updateDoc(session.id, { workflowState: state });
-    return result;
-  }
 
   /** The workflow view of a stored session, for the `workflow` event. */
   private async workflowOf(
@@ -1391,44 +1115,6 @@ export class SessionsService implements OnModuleInit {
     event?: VisualEvent;
   }> {
     switch (action.kind) {
-      case 'create': {
-        const { metadata } = await this.visuals.create(
-          host,
-          action.sourceMessageAt || undefined,
-        );
-        return {
-          metadata,
-          version: 1,
-          event: {
-            visualId: metadata.id,
-            version: 1,
-            title: metadata.title,
-            action: 'created',
-          },
-        };
-      }
-      case 'tailor': {
-        const instruction = (action.instruction ?? '').trim();
-        if (!instruction) {
-          throw new BadRequestException('instruction is required');
-        }
-        const { metadata } = await this.visuals.update(
-          host,
-          action.visualId,
-          instruction,
-        );
-        const version = this.visuals.currentVersion(metadata);
-        return {
-          metadata,
-          version,
-          event: {
-            visualId: metadata.id,
-            version,
-            title: metadata.title,
-            action: 'updated',
-          },
-        };
-      }
       case 'revert': {
         const metadata = await this.visuals.revert(
           host,
@@ -1453,93 +1139,7 @@ export class SessionsService implements OnModuleInit {
         );
         return { metadata, version: this.visuals.currentVersion(metadata) };
       }
-      case 'repair': {
-        const meta = this.visuals.find(host, action.visualId);
-        const current = this.visuals.currentVersion(meta);
-        if (action.version !== current) {
-          throw new BadRequestException(
-            `Only the current version can be repaired (requested v${action.version}, current v${current})`,
-          );
-        }
-        const { metadata } = await this.visuals.repair(
-          host,
-          action.visualId,
-          action.error,
-        );
-        return { metadata, version: this.visuals.currentVersion(metadata) };
-      }
     }
-  }
-
-  /** Upsert visual metadata on the session, optionally logging a chat event. */
-  /**
-   * Build visual's design on a host (agents.md 5.11): Ryan designs a visual
-   * from the answer and its records, stored on the host. A run's Build
-   * visual calls it through the turn engine; the eval runner calls it on its
-   * throwaway host for a whole-workflow target (agents-evals R257).
-   */
-  async buildVisualOnHost(
-    sessionId: string,
-    source: Parameters<VisualizationService['createFromAnswer']>[1],
-    abortSignal?: AbortSignal,
-  ): Promise<SessionVisualization> {
-    const session = await this.get(sessionId);
-    const { metadata } = await this.visuals.createFromAnswer(
-      session,
-      source,
-      abortSignal,
-    );
-    await this.saveVisualMetadata(session, metadata);
-    return metadata;
-  }
-
-  private async saveVisualMetadata(
-    session: SessionDoc,
-    metadata: SessionVisualization,
-    event?: VisualEvent,
-  ): Promise<SessionDoc> {
-    const fresh = await this.get(session.id);
-    const others = (fresh.visualizations ?? []).filter(
-      (v) => v.id !== metadata.id,
-    );
-    const patch: Partial<SessionDoc> = {
-      visualizations: [...others, metadata],
-      // The visual joins the panel history, newest shown (ADR-0029).
-      panelItems: upsertPanelItem(fresh.panelItems ?? [], {
-        id: visualItemId(metadata.id),
-        kind: 'visual',
-        title: metadata.title,
-        shownAt: new Date().toISOString(),
-        visualId: metadata.id,
-      }),
-    };
-    if (event) {
-      const verb =
-        event.action === 'created'
-          ? 'Created'
-          : event.action === 'updated'
-            ? 'Updated'
-            : 'Reverted';
-      patch.messages = [
-        ...fresh.messages,
-        {
-          role: 'assistant',
-          content: `${verb} interactive visual "${event.title}" (v${event.version}).`,
-          at: new Date().toISOString(),
-          visual: event,
-        },
-      ];
-    }
-    return (await this.updateDoc(session.id, patch)) ?? fresh;
-  }
-
-  private toolResult(metadata: SessionVisualization) {
-    return {
-      visualId: metadata.id,
-      version: this.visuals.currentVersion(metadata),
-      title: metadata.title,
-      description: metadata.description,
-    };
   }
 
   /**

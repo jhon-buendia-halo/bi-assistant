@@ -1,18 +1,9 @@
-import {
-  ASSISTANT_EVAL_SETS,
-  ASSISTANT_EVAL_TARGET,
-  type AssistantEvalSet,
-  type EvalTarget,
-} from './assistant.evals';
+import type { AssistantEvalSet, EvalTarget } from './assistant.evals';
 import {
   INSIGHTS_ANALYST_EVAL_AGENT_KEY,
   INSIGHTS_ANALYST_EVAL_SET,
   insightsAnalystEvalTarget,
 } from './insights-analyst.evals';
-import {
-  DATA_READINESS_EVAL_SET,
-  dataReadinessEvalTarget,
-} from './data-readiness.evals';
 import {
   RESULT_EXPLORER_EVAL_AGENT_KEY,
   RESULT_EXPLORER_EDGE_EVAL_SET,
@@ -25,60 +16,77 @@ import {
   queryExplainerEvalTarget,
 } from './query-explainer.evals';
 import {
-  ANALYSIS_PLANNER_EVAL_TARGET,
-  ANSWER_WRITER_EVAL_TARGET,
-  IMAGE_READER_EVAL_TARGET,
-  analysisPlannerEvalTarget,
-  answerWriterEvalTarget,
-  imageReaderEvalTarget,
-} from './isolated-call-targets';
-import {
   BI_ANALYST_EVAL_AGENT_KEY,
   BI_ANALYST_EVAL_SET,
 } from './bi-analyst.evals';
 import { biAnalystEvalTarget } from './bi-analyst-eval-target';
-import { READINESS_WORKFLOW_EVAL_SET } from './readiness-workflow.evals';
-import { ANALYSIS_PLANNER_EVAL_SET } from './analysis-planner.evals';
-import { ANSWER_WRITER_EVAL_SET } from './answer-writer.evals';
 import { INSIGHTS_ANALYST_EDGE_EVAL_SET } from './insights-analyst-edge.evals';
 import { INSIGHTS_ANALYST_RETAIL_EVAL_SET } from './insights-analyst-retail.evals';
-import { IMAGE_READER_EVAL_SET } from './image-reader.evals';
+import { AVERY_EVAL_SET } from './avery-workflow.evals';
+import { INSIGHTS_LEAD_EVAL_SET } from './insights-lead.evals';
+import { INSIGHTS_LEAD_DATA_EVAL_SETS } from './insights-lead-data.evals';
+import {
+  INSIGHTS_LEAD_EVAL_TARGET,
+  insightsLeadEvalTarget,
+} from './insights-lead-target';
 import {
   MATRIX_EXPLAIN_EVAL_SET,
   MATRIX_READINESS_EVAL_SET,
   MATRIX_TRAPS_EVAL_SET,
 } from './persona-matrix.evals';
+import { loadEvalSets } from './eval-set-files';
+import { toAssistantEvalSets } from './eval-check-scorers';
 import {
-  READINESS_WORKFLOW_EVAL_TARGET,
-  readinessWorkflowEvalTarget,
-} from './readiness-workflow-target';
+  AVERY_WORKFLOW_EVAL_TARGET,
+  averyWorkflowEvalTarget,
+} from './avery-workflow-target';
+import { DATA_READINESS_ASSESSOR_EVAL_SET } from './data-readiness-assessor.evals';
 import {
-  SITE_REVIEWER_EVAL_AGENT_KEY,
-  SITE_REVIEWER_EVAL_SET,
-  siteReviewerEvalTarget,
-} from './site-reviewer.evals';
+  DATA_READINESS_ASSESSOR_EVAL_TARGET,
+  dataReadinessAssessorEvalTarget,
+} from './data-readiness-assessor-target';
 
 /**
- * Every eval set, of every agent that has evals (agents.md 8.1): the
- * assistant's, the Data Readiness Agent's, Insights Analyst's, the Query
- * Explainer's, the Result Explorer's, the Site Reviewer's and Clara's. A set runs on the agent its
- * `agentKey` names, the `assistant` when it names none.
+ * Every eval set, of every agent that has evals (agents.md 8.1): Insights
+ * Analyst's, the Query Explainer's, the Result Explorer's, Clara's, Avery's,
+ * Elena's (her own and the four data sets ported from the assistant) and
+ * Dana's. A set runs on the agent its `agentKey` names.
  */
+/**
+ * The sets of the question bank files (ADR-0015, BA-9), run on Insights
+ * Analyst's own turn, the one agent turn whose tool calls the deterministic
+ * checks read (agents.md 8.1). Left out: a set whose id or questions Elena's
+ * ported data sets already hold (`world-cup`, `world-cup-rest`,
+ * `formula-1`; case ids are unique across the suite), and the memory sets,
+ * whose arms ran on the removed assistant only.
+ */
+function questionBankSets(taken: AssistantEvalSet[]): AssistantEvalSet[] {
+  const setIds = new Set(taken.map((set) => set.id));
+  const caseIds = new Set(
+    taken.flatMap((set) => set.cases.map((evalCase) => evalCase.id)),
+  );
+  return toAssistantEvalSets(loadEvalSets(), INSIGHTS_ANALYST_EVAL_AGENT_KEY)
+    .filter((set) => !set.cases.some((evalCase) => evalCase.memoryChecks))
+    .filter(
+      (set) =>
+        !setIds.has(set.id) &&
+        !set.cases.some((evalCase) => caseIds.has(evalCase.id)),
+    );
+}
+
 export const EVAL_SETS: AssistantEvalSet[] = [
-  ...ASSISTANT_EVAL_SETS,
-  DATA_READINESS_EVAL_SET,
-  READINESS_WORKFLOW_EVAL_SET,
-  ANALYSIS_PLANNER_EVAL_SET,
-  ANSWER_WRITER_EVAL_SET,
+  ...INSIGHTS_LEAD_DATA_EVAL_SETS,
+  ...questionBankSets(INSIGHTS_LEAD_DATA_EVAL_SETS),
   INSIGHTS_ANALYST_EDGE_EVAL_SET,
   INSIGHTS_ANALYST_RETAIL_EVAL_SET,
-  IMAGE_READER_EVAL_SET,
   INSIGHTS_ANALYST_EVAL_SET,
   QUERY_EXPLAINER_EVAL_SET,
   RESULT_EXPLORER_EVAL_SET,
   RESULT_EXPLORER_EDGE_EVAL_SET,
-  SITE_REVIEWER_EVAL_SET,
   BI_ANALYST_EVAL_SET,
+  AVERY_EVAL_SET,
+  INSIGHTS_LEAD_EVAL_SET,
+  DATA_READINESS_ASSESSOR_EVAL_SET,
   MATRIX_EXPLAIN_EVAL_SET,
   MATRIX_READINESS_EVAL_SET,
   MATRIX_TRAPS_EVAL_SET,
@@ -86,7 +94,7 @@ export const EVAL_SETS: AssistantEvalSet[] = [
 
 /** The registry key a set runs on. */
 export function evalSetAgentKey(set: Pick<AssistantEvalSet, 'agentKey'>) {
-  return set.agentKey ?? 'assistant';
+  return set.agentKey;
 }
 
 /** The sets of one agent; empty for an agent without evals. */
@@ -110,11 +118,11 @@ const EVAL_TARGET_FACTORIES: Record<
   string,
   (sets: AssistantEvalSet[]) => EvalTarget
 > = {
-  [ANALYSIS_PLANNER_EVAL_TARGET]: (sets) => analysisPlannerEvalTarget(sets),
-  [ANSWER_WRITER_EVAL_TARGET]: (sets) => answerWriterEvalTarget(sets),
-  [IMAGE_READER_EVAL_TARGET]: (sets) => imageReaderEvalTarget(sets),
-  [READINESS_WORKFLOW_EVAL_TARGET]: (sets) => readinessWorkflowEvalTarget(sets),
   [BI_ANALYST_EVAL_AGENT_KEY]: (sets) => biAnalystEvalTarget(sets),
+  [AVERY_WORKFLOW_EVAL_TARGET]: (sets) => averyWorkflowEvalTarget(sets),
+  [INSIGHTS_LEAD_EVAL_TARGET]: (sets) => insightsLeadEvalTarget(sets),
+  [DATA_READINESS_ASSESSOR_EVAL_TARGET]: (sets) =>
+    dataReadinessAssessorEvalTarget(sets),
 };
 
 /** The target id a set runs on: its `target`, else its agent's key. */
@@ -183,16 +191,23 @@ export function evalTargetFor(
 export function evalTargetOf(targetId: string, agentKey: string): EvalTarget {
   const factory = EVAL_TARGET_FACTORIES[targetId];
   if (factory) return factory(setsOfTarget(targetId));
-  if (agentKey === 'assistant') return ASSISTANT_EVAL_TARGET;
-  if (agentKey === 'data-readiness') return dataReadinessEvalTarget();
-  if (agentKey === INSIGHTS_ANALYST_EVAL_AGENT_KEY)
-    return insightsAnalystEvalTarget();
+  // Insights Analyst runs his own sets, the question banks and the matrix
+  // sets on his turn (agents.md 8.1).
+  if (agentKey === INSIGHTS_ANALYST_EVAL_AGENT_KEY) {
+    const own = insightsAnalystEvalTarget();
+    const ownIds = new Set(own.sets.map((set) => set.id));
+    return {
+      ...own,
+      sets: [
+        ...own.sets,
+        ...setsOfTarget(targetId).filter((set) => !ownIds.has(set.id)),
+      ],
+    };
+  }
   if (agentKey === QUERY_EXPLAINER_EVAL_AGENT_KEY)
     return queryExplainerEvalTarget();
   if (agentKey === RESULT_EXPLORER_EVAL_AGENT_KEY)
     return resultExplorerEvalTarget();
-  if (agentKey === SITE_REVIEWER_EVAL_AGENT_KEY)
-    return siteReviewerEvalTarget();
   throw new Error(`Agent "${agentKey}" has no evals to run`);
 }
 

@@ -21,9 +21,9 @@ import { catalogOfEntities, referenceInCatalog } from './databricks-catalog';
  *
  *   EVAL_SET=world-cup EVAL_DATASETS="World Cup" npm run eval:validate
  *
- * Same inputs as `npm run evals:assistant`, except that it takes one
+ * Same inputs as `npm run evals`, except that it takes one
  * `EVAL_SET` and no `EVAL_CASES`. It boots the application context the way
- * `run-assistant-evals.ts` does, runs the set's dataset preflight, then each
+ * `run-evals.ts` does, runs the set's dataset preflight, then each
  * reference query on the datasource's connector under the result-set check's
  * row limit and truncation rule (`runReferenceSql`). It deliberately skips the
  * `run_readonly_sql` bridge the result-set check goes through: that bridge

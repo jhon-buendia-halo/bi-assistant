@@ -10,10 +10,11 @@ import {
   clarifyingQuestionText,
   turnWorkflowOf,
 } from './turn-workflow';
+import { conversationalBindingOf } from '../../../mastra/conversational-agents';
 import {
   EARLIER_BLOCK_CAP,
   EARLIER_BLOCK_HEADER,
-} from '../../../mastra/workflows/answer-business-question.prompts';
+} from '../../../mastra/workflows/analysis.prompts';
 
 const session = (partial: Partial<SessionDoc> = {}): SessionDoc => ({
   id: 's-1',
@@ -28,48 +29,76 @@ const session = (partial: Partial<SessionDoc> = {}): SessionDoc => ({
 });
 
 describe('turnWorkflowOf (agents.md 5.11, 5.16)', () => {
-  it("runs a v2 session's turn as answer-business-question, its steps driving the bar", () => {
-    expect(turnWorkflowOf(session())).toMatchObject({
-      id: 'answer-business-question',
-      engineId: 'answer-business-question',
+  it("runs an Avery + Michael host's turn on its own engine, its one step driving the bar", () => {
+    expect(
+      turnWorkflowOf(session({ workflowId: 'orchestrated-answer-michael' })),
+    ).toEqual({
+      id: 'orchestrated-answer-michael',
+      engineId: 'orchestrated-answer-michael',
       bar: 'steps',
-      stepIds: [
-        // Optional: taken only when the run has reference images (R35).
-        'read-images',
-        'receive-question',
-        'load-catalog',
-        'plan',
-        'analyse',
-        'validate',
-        'write-answer',
-        'build-visual',
-        'wrap-up',
-      ],
+      stepIds: ['orchestrate'],
+      binding: conversationalBindingOf('orchestrated-answer-michael'),
     });
   });
+
+  it("runs Elena's host's turn on her conversation engine, its one step Answer driving the bar", () => {
+    expect(
+      turnWorkflowOf(
+        session({
+          workflowId: 'agent:insights-lead',
+          agentKey: 'insights-lead',
+        }),
+      ),
+    ).toEqual({
+      id: 'agent:insights-lead',
+      engineId: 'insights-lead-conversation',
+      bar: 'steps',
+      stepIds: ['answer'],
+      binding: conversationalBindingOf('agent:insights-lead'),
+    });
+  });
+
+  it("runs a user agent's draft host on Elena's engine, her binding under its own id (ADR-0059)", () => {
+    expect(
+      turnWorkflowOf(
+        session({
+          workflowId: 'agent:agent-1',
+          agentKey: 'insights-lead',
+          agentId: 'agent-1',
+          agentName: 'Sales helper',
+          preview: true,
+          run: true,
+        }),
+      ),
+    ).toEqual({
+      id: 'agent:agent-1',
+      engineId: 'insights-lead-conversation',
+      bar: 'steps',
+      stepIds: ['answer'],
+      binding: {
+        ...conversationalBindingOf('agent:insights-lead'),
+        workflowId: 'agent:agent-1',
+        author: { name: 'Sales helper', role: '' },
+      },
+    });
+  });
+
+  it.each(['answer-business-question', 'orchestrated-answer'])(
+    'runs a past chat of %s (removed, M18) as its agent alone, on agent-turn',
+    (workflowId) => {
+      expect(turnWorkflowOf(session({ workflowId }))).toEqual({
+        id: workflowId,
+        engineId: 'agent-turn',
+        bar: 'agent',
+        stepIds: ['answer'],
+      });
+    },
+  );
 
   it("runs a node chat's turn as its step's agent alone, on agent-turn", () => {
     expect(
       turnWorkflowOf(session({ run: true, contextBlock: 'NODE CHAT' })),
     ).toMatchObject({ engineId: 'agent-turn', bar: 'agent' });
-  });
-
-  it('runs a follow-up that asks one agent on ask-agent, its one step the asked one (agents.md 5.21)', () => {
-    expect(
-      turnWorkflowOf(
-        session({
-          run: true,
-          ask: { step: 'write-answer' },
-          contextBlock: 'STEP',
-        }),
-      ),
-    ).toEqual(
-      expect.objectContaining({
-        engineId: 'ask-agent',
-        bar: 'agent',
-        stepIds: ['write-answer'],
-      }),
-    );
   });
 });
 

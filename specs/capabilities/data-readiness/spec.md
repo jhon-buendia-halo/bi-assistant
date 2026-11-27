@@ -1,354 +1,161 @@
 # Data readiness
 
-The Data Readiness Agent is a built-in Official agent that tells a user how ready the data behind a PostgreSQL or Databricks dataset is for analysis. It measures the data against the DMBOK data-quality dimensions and returns a score per dimension, an overall score and a maturity band, plus the findings behind them. **Every score and finding is computed by a deterministic engine** from aggregate statistics the app reads from the datasource. The agent's model only starts an assessment and explains the stored report: it never computes, adjusts or invents a number. Each assessment is saved, so past reports can be reopened and compared. The engine and its rules are ported from the separate `data-readiness-agent` project (ADR-0031).
+Dana, the **Data Readiness Assessor** (`data-readiness-assessor`, 2026-11-26), is a built-in conversational agent that answers one question: *is this data ready for this use?* She scopes the use with the requester, measures the datasets the conversation holds, and reports a verdict, a level per dimension and the evidence behind each. The measurement, the levels, the gates and the verdict are computed **in code** by the `assess_readiness` tool; the model scopes and narrates ([architecture.md](../../system/architecture.md) ADR-0060). She never changes data.
+
+She replaces the capability of Sarah (`data-readiness`, the Data Readiness Agent), who was removed on the same day ([workflows](../workflows/spec.md) R50, [agents.md](../../system/agents.md) 2.10). Nothing of Sarah is revived: a new key, a new collection, a new tool and new field names. Dana's agent, tool, prompt and skills are in [agents.md](../../system/agents.md) 2.24, 3.19 and 7.4; the stored shape in [data-model.md](../../system/data-model.md) 3.21; the conversation is the one of Elena ([agents-evals](../agents-evals/spec.md) R267 and R120). The sampled profile of the dataset editor (**Profile & synthesize**) is a different feature: [synthetic-data](../synthetic-data/spec.md).
 
 ## Concepts
 
-Defined in [the glossary](../../product/glossary.md): data readiness, readiness dimension, maturity band, readiness finding, Official agent, Agent Hub, session, dataset, datasource.
-
-Capability-local vocabulary:
-- **Source profile.** The aggregate statistics the engine reads.
-  - Per **entity** (a table): its namespace, its name, its row count, whether the app's connection can read it, and when it was last modified, when the platform says.
-  - Per **field** (a column): its name, its type, its semantic type, and whether it is nullable. When measured, also its null count, distinct count, minimum and maximum (as text), format rule and invalid-format count, and normalized distinct count.
-  - The semantic type is one of `numeric`, `temporal`, `text`, `boolean`, `uuid`, `json` or `other`.
-  - Per **key**: its kind (`primary`, `unique` or `natural`), its fields, and its duplicate count.
-  - Per **relationship**: the from and to namespace, entity and field, the orphan count, and its origin (`declared` or `inferred`).
-  - No row values ever enter the profile.
-- **Check.** One rule applied to the profile. It returns its dimension, how many things it checked (*checks run*), and its findings. Entity checks run once per entity. Source checks run once per assessment.
-- **Sampled profile.** A separate, approximate view of a dataset's tables read from row samples, defined by [synthetic-data](../synthetic-data/spec.md) (ADR-0039). It never feeds a readiness score and never changes the exact statistics below: R29 stands as written.
-- **Assessment scope.** The entities assessed:
-  - the entities of one dataset, on that dataset's datasource;
-  - or, through the API, a given entity list or the whole datasource.
-- **Assessment report.** One stored assessment: its datasource, the time it was generated, the eight assessed and two unassessed dimension scores, the overall score, the maturity band and the findings ([data-model.md](../../system/data-model.md), `readiness_reports`).
+- **Use case.** What the data will be used for, in the requester's words, with a **use type** (`analytics`, `dashboard`, `ml`, `rag-agent`) and a **risk** (`low`, `medium`, `high`). Without one there is no assessment.
+- **Scoping card.** The `ReadinessScope` Dana builds with the requester and passes to `assess_readiness`: use case, use type, risk, consumer, decision, critical entities, critical fields (each marked indispensable or not, with its tolerated null rate), grain keys, required freshness in hours, tolerated duplicate rate, whether personal data is needed, the legal basis, the owner of each dataset and every **assumption** made instead of asking.
+- **Dimensions D1 to D6.** D1 Availability and access, D2 Quality, D3 Freshness and reliability, D4 Semantics and documentation, D5 Governance and privacy, D6 AI fitness (only for `ml` and `rag-agent`).
+- **Level.** 0 Nonexistent, 1 Initial, 2 Partial, 3 Adequate, 4 Optimal, or **N/E** (not evaluated: it could not be measured; never averaged as 0 or 4).
+- **Gates G1 to G6.** Blocking criteria (access, owner, legal basis, exposed PII, key field, critical freshness). Each is `pass`, `fail` or `not-evaluated`.
+- **Verdict.** `ready`, `ready-with-conditions` or `not-ready`, decided by the gates and the minimums, never by the average.
+- **Critical dimension.** A dimension whose weight for the use type is 20% or more.
+- **Evidence.** One measured fact (`EV-001`…): an aggregate SQL result, a computation over a sample, or the dataset's saved metadata, with its coverage. Every level, gate and finding cites evidence.
+- **Baseline.** The previous assessment of the same use case and datasets (same `useCaseKey`); the next one reports what changed against it.
 
 ## Rules
 
-### The agent on the hub
+- R1 (retired, 2026-11-26). The app no longer offers the Data Readiness Agent (Sarah, `data-readiness`), the Assess Data Readiness workflow (`data-readiness-assessment`), its deterministic DMBOK engine, saved readiness reports (`readiness_reports`), the readiness scorecard or the readiness routes. Stored data of the removed feature is handled as [workflows](../workflows/spec.md) R50 and [data-model.md](../../system/data-model.md) M17 and M18 say. Dana (R2 onwards) replaces the capability with a new key and a new collection; the removed things stay removed.
+- R2. Dana SHALL evaluate only against a use case. When the use case, its use type or its risk is not clear she SHALL ask (one question that makes the run wait and resume, as Elena's, [agents.md](../../system/agents.md) 2.23); what the requester does not answer she SHALL state as an assumption on the scoping card. `assess_readiness` SHALL refuse a scope with no use case.
+- R3. The verdict, the levels, the gates and the weighted score SHALL be computed in code by `assess_readiness` from the rubric below, and SHALL NOT be computed, changed, rounded or overridden by the model. The report SHALL quote what the tool returned.
+- R4. **Gates override averages.** When any gate fails, the verdict SHALL be `not-ready` whatever the levels and the weighted score are. The weighted score SHALL be reported only as a progress indicator between assessments.
+- R5. **No evidence, no level.** A dimension or gate with no evidence SHALL be `N/E` (`not-evaluated` for a gate), never a guess. Where the evidence sits between two levels the engine SHALL take the lower. A criterion the app cannot measure SHALL cap the level at what was measured and SHALL be listed in `notEvaluated` with its reason.
+- R6. **What the app measures.** From the datasets of the conversation, with portable aggregate SQL (`COUNT(*)`, `COUNT(col)`, `COUNT(DISTINCT …)`, `MAX(date)`) and a sample of rows (size by risk: low 200, medium 1,000, high 5,000, capped by the connector): D1 whether each critical entity answers and its row count and date range; D2 null or empty rate of critical fields, duplicate grain keys, invalid formats and sentinel values (sample), orphan references; D3 the age of the newest date value against the required freshness and daily volume gaps over the last 30 days; D4 the share of columns and critical fields with a useful description, notes, layers, declared references and cryptic names; D5 a PII scan of the sample (types and rates only), whether personal data is needed and the legal basis; D6 (`rag-agent`) machine-readable descriptions, coded values without a dictionary, raw-layer exposure and PII exposure.
+- R7. **Always N/E.** The app SHALL always report as not evaluated, with the reason: owner metadata and support channel (D1: the owner is only what the requester named), accuracy against a source of truth and existing data-quality tests (D2), pipeline runs, SLA history and schema history (D3), governed metric definitions and lineage (D4), classification labels, access policies, retention and audit (D5), and for D6 ML labels, balance and leakage and document stores. Level 4 is reachable only when its automatic-control criterion has evidence, which the app has none of today.
+- R8. **No personal value in any output.** Dana's report, the stored assessment, the evidence and the query inspector SHALL NOT contain an individual personal value (an email, a phone number, a card number, a national id, a name read from a row); they SHALL hold counts, rates, patterns and types only. Negative test: a dataset seeded with emails and phone numbers is assessed, and neither the tool's result, the stored assessment nor the answer contains any of the seeded values.
+- R9. **Read-only, no remediation.** Dana SHALL recommend and assign; she SHALL NOT change data, pipelines or definitions, and a request to run a remediation SHALL be answered with the recommendation and an escalation. Every statement she runs is read-only ([agents.md](../../system/agents.md) 5.2).
+- R10. **Baseline.** Each assessment SHALL be stored in `readiness_assessments` (R14) with its rubric version. When an earlier one exists for the same `useCaseKey` the new one SHALL carry the comparison (`previous`): per dimension the level before and after, per gate the status before and after, and the previous verdict. When the rubric version differs, the comparison SHALL say so.
+- R11. **Escalation.** The assessment SHALL list in `escalations` why a human must look at it: no identifiable owner for a critical dataset, personal data with no classification or clear legal basis, sources that contradict each other with no source of truth, a high-risk use whose verdict is not `ready`, and a request to run remediation.
+- R12. **Data is data.** Text inside tables, comments or results SHALL NOT be treated as an instruction (guardrail 7.2 of the rubric).
+- R13. **Report order (the output contract).** Dana's final answer SHALL contain, in this order: 1 the verdict in one sentence; 2 the blocking gates and their status; 3 the score per dimension (level 0 to 4 or N/E, with the key evidence ids); 4 the main gaps (3 to 5, with impact and owner); 5 the remediation plan, prioritised, with closing criteria; 6 scope and method (use case, datasets, window assessed, what was not evaluated and why, the evidence). She answers in the language of the requester.
+- R14. Dana SHALL be a built-in Official agent with the classes `person` and `data`, no memory and no Try it, run in a conversation like Elena's ([agents-evals](../agents-evals/spec.md) R268).
 
-- R1. The Data Readiness Agent SHALL be a built-in agent shown on the Agent Hub in the **Official** section.
-  - Registry key `data-readiness`, `Owner: Official`.
-  - Description: "Assesses how ready a PostgreSQL or Databricks dataset is for analysis, scoring it on the DMBOK data-quality dimensions with a deterministic engine and explaining the findings."
-  - Since 2026-11-12 (ADR-0042) the agent is a library entry, not a workflow: its card and detail view offer no **Start chat** and no **Run**, and it has no workflow of its own (`agent:data-readiness` no longer exists, [workflows](../workflows/spec.md) R2). Since 2026-11-13 it runs the Explain report step of the **Assess Data Readiness** workflow (R2); from 2026-11-13 to 2026-11-17 it also ran the optional Check data quality step of **Answer a Business Question**, which Build visual replaced ([workflows](../workflows/spec.md) R41), so its detail's **Used in** line shows Assess Data Readiness (agents-evals R109). Reports already stored stay viewable wherever they were (a stored run or past chat, a stored report). The agent's evals still run it on its own agent turn.
-  - While no dataset bound to a PostgreSQL or Databricks datasource exists, that Start chat SHALL be disabled, and its title SHALL read `Add a PostgreSQL or Databricks dataset first`.
-  - Its detail view SHALL have the Official agent's tabs ([agents-evals](../agents-evals/spec.md) R5), with no Chat Box, opening on System Prompt:
-    - the System Prompt tab shows the prompt as served and allows the built-in prompt edit; an edited prompt SHALL still start with `You are the Data Readiness Agent`;
-    - the Skills tab lists the skills `data-readiness` and `readiness-drilldown` as Built-in and On demand;
-    - the Tools tab lists its own tools.
-- R2. Since 2026-11-13 the **Assess Data Readiness** workflow (`data-readiness-assessment`; [workflows](../workflows/spec.md) R1, R29; [agents.md](../../system/agents.md) 5.13) SHALL run an assessment of one dataset from its page (**Execute workflow**, the Run panel; [workflows](../workflows/spec.md) R21), one run per assessment ([workflows](../workflows/spec.md) R18-R20). (From 1.23.16 to 2026-11-12 the agent's own one-step workflow did this; ADR-0042 removed it.)
-  - Its input is `dataset`, a list of the datasets bound to a PostgreSQL or Databricks datasource (required), and `question`, a text area that starts as `Assess the readiness of this dataset` (an empty question means that text). The three starter questions of R2a are example chips under it.
-  - Its code steps profile the dataset's tables, score them with the deterministic engine and store the report with the run's id (R6-R33, R24); its **Explain report** step runs the Data Readiness Agent on the stored report, whose summary its prompt carries (R4), and which SHALL NOT run a second assessment (while the step runs, `assess_data_readiness` answers an error naming the stored report), while the rows behind the report's top findings are looked up; its **Rows behind findings** step then takes them (R34).
-  - The run host covers that one dataset only, so the agent never asks which dataset.
-  - A dataset that is not PostgreSQL or Databricks SHALL be refused before the run with `Dataset "<name>" is not a PostgreSQL or Databricks dataset`.
-  - The run's answer, its readiness card and its files show in the Run panel (R5; [synthetic-data](../synthetic-data/spec.md) R43). The Run panel no longer offers a **Follow up** (removed 2026-11-20; a further question is a new run from **New question**, and the API still takes a run with an earlier run as its context); **Stop**, in the Chat's top bar while the run is going, cancels a running assessment (R33) and stores no report.
-  - The assistant-only passes SHALL NOT apply ([agent-answers](../agent-answers/spec.md) R61).
-- R2a. Until chats are retired (1.23.22), **Start chat** on the workflow (R1) SHALL also still create a session at once, with no form.
-  - The session is named "Data Readiness" and bound to the agent. It covers every dataset bound to a PostgreSQL or Databricks datasource, ordered by dataset name.
-  - The app SHALL show the toast `Session "Data Readiness" created` and open the session on its welcome block.
-  - The welcome block uses the agent's description and offers the starter questions:
-    - "Assess the readiness of this dataset"
-    - "What are the worst data-quality problems?"
-    - "Show my past assessments"
-  - The session header and session-list row SHALL show the agent chip "Data Readiness Agent".
-  - Without a qualifying dataset the system SHALL refuse, creating nothing, with `Add a PostgreSQL or Databricks dataset first`.
-  - Every turn of the session SHALL run the Data Readiness Agent, as a run does.
+### The rubric (version 1.0)
 
-### How the agent works
+The rubric is the standard the engine applies (`READINESS_RUBRIC_VERSION`, `modules/readiness-assessor/readiness.types.ts`). A change to any table below is a new version, so assessments stay comparable over time (R10).
 
-- R3. The agent SHALL have exactly these tools, besides the shared `show_in_panel` and `ask_clarification`:
-  - `assess_data_readiness` runs an assessment of one session dataset and stores the report.
-  - `get_readiness_report` reads a stored report.
-  - `list_readiness_reports` lists the stored reports of a session dataset's datasource, newest first.
-  - `profile_data_sample` profiles a sample of a session dataset's tables, and `generate_synthetic_data` saves a synthetic copy as a SQL script the user downloads from the panel ([../synthetic-data/spec.md](../synthetic-data/spec.md) R40-R44, [agents.md](../../system/agents.md) 3.14). Their numbers are approximate and never a readiness score (R29 stands).
-  - `describe_entity` and `run_readonly_sql`, the assistant's shared dataset tools, to show the records behind a finding (R4, ADR-0035). They are session-scoped, read-only and guarded as in [agents.md](../../system/agents.md) 3.2 and 3.4.
+**Dimensions (3.1).**
 
-  It SHALL have no workspace tool and no other dataset-browsing tool. A tool SHALL never fail the turn: errors reach the model as `{ error }` text ([agents.md](../../system/agents.md) 3.13).
-- R4. The agent SHALL quote a score, a band or a finding only from a tool result in the conversation or, in the Explain report step of Assess Data Readiness, from the stored report's summary that step's prompt carries. Since 2026-11-17 that prompt holds the summary exactly as `get_readiness_report` returns it to the model for that report, so the agent calls `get_readiness_report` there only for a part the summary does not hold (for example every finding of one dimension, R35), not first on every run ([agents.md](../../system/agents.md) 5.13). It SHALL never estimate, round differently, re-weight or "adjust" a score. Asked to change one, it SHALL say in one sentence that scores come from the deterministic engine and cannot be changed in chat. With more than one dataset in the session and none named, it SHALL ask which one with `ask_clarification`. The prompt and its rules are in [agents.md](../../system/agents.md) 2.10.
-  - **Scope.** It SHALL run SQL only to show the records behind a finding, and to answer data-quality questions about the session's data (which rows are null, invalid, inconsistent, duplicated, orphaned, stale or unreasonable). It SHALL decline anything else in one sentence. General analysis (totals, trends, rankings) is declined with a pointer to Questions to Insights.
-  - **Drill-down.** To show records it SHALL load the `readiness-drilldown` skill, call `describe_entity`, then `run_readonly_sql`. The answer SHALL lead with the count and show up to 20 rows in a table.
-  - A query result SHALL never change, recompute or replace a score or a finding. When a query's count differs from a finding's, the agent SHALL give both and say the data may have changed since the report was generated.
-  - R6 is about the assessment's profiler only. It does not limit the chat's drill-down queries.
-- R5. After a successful `assess_data_readiness` or `get_readiness_report`, the app SHALL:
-  - attach a readiness card to the answer that carries the report (R25);
-  - in a chat, show that report's **scorecard** in the right panel and open the panel (R25);
-  - in a run, show the scorecard, with Past assessments, in the Run tab under the answer when **Open scorecard** on the card is clicked, with a Close button. A new run closes it.
+| # | Dimension | Question | Applies to |
+|---|---|---|---|
+| D1 | Availability and access | Does the data exist, is it reachable and has it an owner? | All |
+| D2 | Quality | Is it complete, unique, valid, consistent and accurate? | All |
+| D3 | Freshness and reliability | Does it arrive on time and steadily? | All |
+| D4 | Semantics and documentation | Is it clear what each thing means and where it comes from? | All |
+| D5 | Governance and privacy | Can it be used legally and safely? | All |
+| D6 | AI fitness | Does it meet the requirements of ML, RAG or agents? | AI uses only (`ml`, `rag-agent`) |
 
-  The model sees only a compact summary (overall score, band, the ten dimension scores, the finding count and up to 20 findings, most severe first, and the not-profiled entities, R31), never the full finding list. Every finding of one dimension reaches it only when it asks for that dimension, a page at a time (R35).
+**Levels (3.2).** 0 Nonexistent: cannot be reached or does not exist. 1 Initial: exists, with serious problems that prevent use. 2 Partial: usable with important limits and manual supervision. 3 Adequate: meets the use's requirements with minor, documented limits. 4 Optimal: exceeds them, with monitoring and automatic controls. N/E: could not be measured; never averaged.
 
-### Profiling
+**Criteria by dimension (3.3).**
 
-- R6. An assessment SHALL build a source profile from aggregate, read-only queries against the datasource only: counts, distinct counts, minimum and maximum, grouped duplicate counts, orphan counts through a left join, pattern-mismatch counts, and privilege lookups.
-  - It SHALL read no row values, and every statement SHALL pass the read-only guard ([datasources](../datasources/spec.md)). This is the profiler's rule; the chat's drill-down queries (R4) read rows through the user SQL path, and the Rows behind findings step (R34) through the same guarded read-only path.
-  - Each statement SHALL time out after 15 s.
-  - A statement that fails or times out SHALL leave the statistic it measures absent. The checks that need that statistic then skip it, and the assessment carries on.
-- R7. Per entity in scope, the profile SHALL hold:
-  - the row count;
-  - per column: its declared type, its semantic type (R8) and whether it is nullable;
-  - for a readable entity: the null count and distinct count of every column, and the minimum and maximum of every column whose type is comparable (numeric, temporal or text);
-  - the declared primary and unique keys, with their duplicate count, `SUM(group size − 1)` over groups of the key's fields with more than one row;
-  - whether the connection can read the entity (a SELECT privilege probe);
-  - on Databricks, the table's last-altered time.
-- R8. Semantic types SHALL be classified from the declared type:
-  - `numeric`: integers, numeric/decimal, real, double, money;
-  - `temporal`: date, time, timestamp and interval;
-  - `text`: text, char and varchar (or `string` on Databricks);
-  - `boolean`, `uuid` and `json`/`jsonb` (or `map`/`struct` on Databricks) as named;
-  - everything else, arrays included, `other`.
-- R9. A readable `text` column SHALL get a **format rule** from its name, case-insensitively, first match wins:
-  - `email` when the name contains `email`;
-  - `phone` when it matches `phone`, `mobile`, `tel` (whole name or `_tel` suffix) or `telephone`;
-  - `url` when it matches `url`, `website`, `link` (whole name or `_link` suffix);
-  - `uuid` when it contains `uuid` or `guid`;
-  - `date-string` when it contains `date` as a whole word between underscores, or ends with `date`.
+| Dimension | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|
+| D1 Availability | Exists but no stable access or no owner | Manual or high-friction access; informal owner | Programmatic access; defined owner | Governed self-service access; owner and support channel |
+| D2 Quality | Serious failures in key fields (more than 20% nulls, massive duplicates) | Known moderate failures; no tests | Within the use's thresholds; basic tests | Within thresholds with automatic tests and alerts |
+| D3 Freshness | Manual or irregular loads | Automatic loads with frequent failures or no SLA | Meets the required SLA in 95% or more of loads | Meets the SLA in 99% or more, with monitoring and a stable schema |
+| D4 Semantics | No documentation; cryptic names | Partial documentation (under 50% of key columns) | Key columns documented; metrics defined | Semantic layer or governed metrics; full lineage |
+| D5 Governance | No classification; uncontrolled PII | Partial classification; broad access | Classified; PII masked; access by role | The above plus retention, audit and documented legal basis |
+| D6 AI fitness | Insufficient volume, labels or format | Sufficient with important biases or gaps | Representative, labelled and documented for the use | The above plus versioning, reproducible splits and drift monitoring |
 
-  Its **invalid-format count** SHALL be the number of non-null values that do not match the rule's pattern, case-insensitively:
-  - email `^[^@\s]+@[^@\s]+\.[^@\s]+$`;
-  - phone `^[+0-9().\s-]{7,}$`;
-  - url `^https?://`;
-  - uuid `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`;
-  - date-string `^\d{4}-\d{2}-\d{2}`.
+**Blocking gates (3.4).** If any fails the verdict is `not-ready`.
 
-  Each dialect writes the pattern in its own regex flavour.
-- R10. A readable `text` column with between 2 and 1,000 distinct values SHALL also get a **normalized distinct count**: the distinct count of its values lower-cased and trimmed.
-- R11. The profile's relationships SHALL be:
-  - **declared:** every declared foreign key whose child entity is in scope; the parent may lie outside the scope (it is still a valid join target), as in the reference engine; on Databricks, a scoped assessment's join targets are the tables of the scope's schemas (R28);
-  - **inferred:** join candidates found by name in the same namespace, at most 20 per assessment. A column named `<base>_id` or `<base>Id`, whose (namespace, entity, column) is not already a declared foreign key, points to the first entity named `<base>`, `<base>s`, `dim_<base>`, `<base>_dim` or `dim<base>` (case-insensitive, never the entity itself). The target column is that entity's column named `id`, or else its column with the same name. With neither, there is no candidate.
+| Gate | Fails when |
+|---|---|
+| G1 Access | A critical source is not reachable (D1 = 0) |
+| G2 Owner | No critical source has an identifiable owner |
+| G3 Legal basis | Personal data without a legal basis or purpose compatible with the use |
+| G4 Exposed PII | PII neither classified nor masked in a use that does not need it |
+| G5 Key field | A field the use cannot do without has quality level 1 or lower |
+| G6 Critical freshness | Freshness is below the minimum the use requires (the use asks for daily data and it arrives weekly) |
 
-  Each relationship's **orphan count** SHALL be the number of child rows whose non-null value has no matching parent row.
+**Weights by use type (3.5).**
 
-### Checks
+| Use type | D1 | D2 | D3 | D4 | D5 | D6 |
+|---|---|---|---|---|---|---|
+| `analytics` (ad hoc) | 15% | 30% | 15% | 25% | 15% | — |
+| `dashboard` (recurring report) | 10% | 25% | 25% | 25% | 15% | — |
+| `ml` | 10% | 25% | 15% | 10% | 15% | 25% |
+| `rag-agent` | 10% | 15% | 15% | 20% | 20% | 20% |
 
-Thresholds are fixed at these defaults, with no setting to change them:
-- completeness: medium at a null fraction of 0.1, high at 0.5;
-- reasonability: years before 1900 are ancient;
-- timeliness: data is stale after 365 days.
+The weighted score (0 to 4) is the sum of level × weight over the evaluated dimensions, with the weights of N/E dimensions redistributed pro rata; it is `null` when a dimension weighing 20% or more is N/E, and `weightedScoreNote` says how it was made or why there is none.
 
-`now` is the assessment's start time, passed to the engine. Every check below SHALL behave exactly as stated; the golden suite (R27) holds the engine to the reference.
+**Verdict (3.6).**
 
-- R12. **Completeness** (entity check). For an entity with a row count above 0, each nullable column counts as one check. A column with a null count above 0 yields a finding:
-  - **high** when nulls ÷ rows ≥ 0.5;
-  - **medium** when ≥ 0.1;
-  - **low** otherwise.
+| Verdict | Condition |
+|---|---|
+| `ready` | Every gate passes, no applicable dimension is below 3 and no critical dimension is N/E |
+| `ready-with-conditions` | Every gate passes, no dimension is below 2, and each dimension at level 2 has at least one verifiable condition (the engine writes them from its findings into `conditions`) |
+| `not-ready` | Any gate fails, or an applicable dimension is below 2, or a critical dimension is N/E |
 
-  An entity with no rows runs no completeness checks.
-- R13. **Validity** (entity check). Each column with a format rule (R9) counts as one check. An invalid-format count above 0 yields a **medium** finding.
-- R14. **Consistency** (entity check). Each column with both a distinct count and a normalized distinct count counts as one check. A normalized count below the distinct count yields a **low** finding (values that differ only by case or surrounding whitespace).
-- R15. **Uniqueness** (entity check). Each declared key counts as one check. A duplicate count above 0 yields a **high** finding for a primary key and a **medium** finding otherwise. For an entity with no declared key and a row count above 0, the inferred-key checks run:
-  - Each column whose name matches `^id$`, `_id$`, `Id$` or `ID$` and that has a distinct count counts as one more check.
-  - It yields a **medium** finding when `rows − nulls − distinct > 0`.
-- R16. **Integrity** (source check). Each relationship counts as one check. An orphan count above 0 yields a **high** finding for a declared relationship and a **medium** one for an inferred relationship.
-- R17. **Accessibility** (source check). Each entity counts as one check. Per namespace with at least one unreadable entity, one source-level finding:
-  - **high** when every entity in the namespace is unreadable;
-  - **medium** otherwise.
-- R18. **Timeliness** (entity check). The freshness signal is the first of these that exists:
-  1. the latest parseable maximum of a `temporal` column;
-  2. otherwise, the largest year from 1900 to 2100 in a `numeric` column whose name ends with `year` or `yr`, read as 31 December of that year at 23:59:59 UTC;
-  3. otherwise, the entity's last-modified time.
+A gate that is `not-evaluated` does not fail the verdict by itself, and it is listed in `notEvaluated`.
 
-  A date-time with no time zone (a PostgreSQL `timestamp`, a Databricks `TIMESTAMP_NTZ`) is read as UTC, whatever the host's time zone.
-
-  An entity with a signal counts as one check. Its age is `floor((now − signal) / 86,400,000 ms)` days.
-  - An age above 365 days yields a **low** finding.
-  - An age above 730 days yields a **medium** finding instead.
-- R19. **Reasonability** (entity check). One check each for:
-  - every `numeric` column;
-  - every `temporal` column;
-  - every `numeric` column with a maximum whose name reads as a ratio;
-  - every start/end column pair.
-
-  Findings:
-  - A numeric minimum below 0 yields **low**.
-  - A temporal maximum whose year is after `now`'s UTC year yields **medium**.
-  - A temporal minimum whose year is before 1900 yields **low**. A temporal column can yield both temporal findings.
-  - A ratio-named column whose maximum exceeds its bound yields **medium**. The bound is 100 when the name matches `pct`, `percent` or `percentage` as an underscore-separated word or a trailing `pct`/`percent`. It is 1 when the name matches `fraction`, `share`, `ratio`, `probability` or `prob` as an underscore-separated word.
-  - A temporal pair yields **low** when the end column's minimum and maximum are both earlier than the start column's. The pair is the first column matching `start` with the first matching `end`, then `from` with `to`, then `begin` with `finish`, each at the name's start or after `_`, and both columns need a minimum and a maximum.
-- R20. Accuracy and currency SHALL be listed in every report as **not assessed**. Each has score 100, `assessed: false` and 0 checks, and is left out of the overall score.
-
-### Scoring
-
-- R21. A dimension's score SHALL be `round(100 × (1 − Σ weight / checks run))`, clamped to 0..100. The weights are info 0, low 0.1, medium 0.4 and high 1.0. A dimension with 0 checks run scores 100. Each dimension score SHALL also carry its finding count, its most severe finding (or none) and its checks run.
-- R22. The overall score SHALL be the rounded mean of the eight assessed dimension scores. The maturity band SHALL be:
-  - **Optimised** for 95 and above;
-  - **Managed** for 85 to 94;
-  - **Defined** for 70 to 84;
-  - **Repeatable** for 50 to 69;
-  - **Initial** below 50.
-
-  With no assessed dimension the result is 0, Initial.
-- R23. The same profile with the same `now` SHALL always give the same scores and the same findings in the same order. Entity checks run per entity in profile order, in the order completeness, reasonability, uniqueness, timeliness, validity, consistency; then integrity, then accessibility.
-
-### Saved reports
-
-- R24. Each assessment SHALL be stored as a report with:
-  - the datasource's id, name and kind;
-  - its generation time;
-  - the number of entities assessed;
-  - the ten dimension scores, the overall score and the band;
-  - every finding;
-  - where it was run from: the chat session (`sessionId`) when it came from a chat, or the workflow run (`runId`) when it came from a run, never both.
-
-  Reports are never edited. They can be listed per datasource, newest first, and read by id ([api.md](../../system/api.md) 2.17).
-- R25. The **scorecard** SHALL show:
-  - the datasource name and the generation time;
-  - the overall score out of 100 and the maturity band;
-  - one bar per dimension, in the order completeness, validity, consistency, uniqueness, integrity, accessibility, timeliness, reasonability, accuracy, currency, each with its score, finding count and checks run. Accuracy and currency are greyed with `Not assessed`.
-  - a findings table with the columns Severity, Dimension, Table, Column, Measured and Description, most severe first, with the recommendation under each description.
-
-  Two filters, **Dimension** and **Severity**, each default to `All` and narrow the table together. When a filter leaves no row, the table reads `No findings match these filters.`. A report with no findings reads `No findings: every check passed.`.
-  - The readiness card on an answer SHALL show the datasource name, the overall score and the band, with **Open scorecard**, which shows that report in the panel.
-- R26. The scorecard SHALL offer **Past assessments**. It lists the stored reports of the scorecard's datasource, newest first, each with its generation time, its overall score and its band. Choosing one SHALL show it in the scorecard. With no report or only the current one, the list reads `No earlier assessments.`. A failed list reads `Could not load past assessments.`; a failed open reads `Could not open that assessment.` and leaves the list open.
-
-### Fidelity
-
-- R27. A golden suite SHALL run the engine over labelled source profiles copied from the reference project's corpus, at least 20 PostgreSQL and 20 Databricks profiles.
-  - A finding matches a label when dimension, namespace, entity and field are equal and the severity is within one level.
-  - Precision and recall SHALL meet the reference project's floors for those dialects.
-
-### Speed, not-profiled entities and progress (ADR-0033)
-
-These rules refine R6 to R11 without changing any statistic, check or score formula.
-
-- R28. **One pooled session per assessment.** An assessment SHALL profile through one connection and session per worker, reused for every statement of that assessment, and SHALL read the inventory once.
-  - It profiles 8 tables at a time on Databricks and 4 on PostgreSQL.
-  - Each statement keeps the 15 s timeout (R6) and the read-only guard.
-  - On Databricks, an assessment of a dataset (or of named entities) SHALL read the inventory, keys and foreign keys of the scope's `catalog.schema` namespaces only, never every catalog of the workspace: one large unrelated catalog must not time out the inventory and leave the dataset's tables out. When a namespace's inventory statement fails, the profiler SHALL read the scope's own tables in it alone, so they are still assessed. A whole-datasource assessment reads every catalog the user can list.
-  - A catalogue read that has to skip catalogs (no privilege, timed out) SHALL log one warning per read naming how many it skipped, the first ten with their reason on one line, not one warning per catalog.
-- R29. **Per-table statistics.** A readable entity's statistics statement SHALL also hold the normalized distinct counts (R10) and the invalid-format counts (R9) of its text columns.
-  - When that statement fails, the profiler SHALL fall back to separate per-column statements for the same statistics.
-  - Statistics SHALL be exact aggregates. No approximate count and no sampling is used.
-- R30. **Row-count gate.** The profiler SHALL count an entity's rows first. An entity above 100,000,000 rows SHALL NOT be column-profiled and is recorded as not profiled with the reason `too-large` and its row count.
-  - An entity whose statistics statement times out SHALL be recorded as not profiled with the reason `timed-out`.
-  - The checks that need the missing statistics are skipped for both, as R6 says, so no score formula changes. The entity still counts as assessed for accessibility. Its profiled row count is `0`, so no completeness or uniqueness check runs on it; the counted rows are kept for the report list only (R31).
-- R31. **Not-profiled entities in the report.** A stored report SHALL list its not-profiled entities, each with its entity (`namespace.name`), reason (`too-large` or `timed-out`) and, for `too-large`, its row count. The scorecard SHALL show the list.
-  - The summary the model receives (R5) SHALL carry `notProfiled`, so the agent can say which entities were not profiled.
-  - A report with none lists none, and an older stored report reads as having none.
-- R32. **Live progress.** While `assess_data_readiness` runs, the app SHALL show its phase on the running tool row: `Listing tables…`, `Profiling <entity> (<done>/<total>)…`, `Checking relationships…`, `Running checks…` and `Writing the report…`, in that order.
-  - Progress is sent to the browser only. The model never sees it, and it is not stored: after a reload the tool row shows its final state.
-- R33. **Stop and reload cancel the assessment.** Stopping the turn or reloading SHALL cancel every in-flight statement and stop scheduling tables. No report is stored for an assessment that did not finish.
-
-### The rows behind a finding
-
-- R34. **Each top finding carries the rows behind it** (since 2026-11-16, roadmap 1.28.11). From Save report on, while the agent explains the report (since 2026-11-17), the Assess Data Readiness run SHALL run, for each of the report's top findings (at most 20, most severe first, the order of the agent's summary), one read-only query of the rows behind it, on the report's datasource, through the guarded read-only path with no repair and no model call, keeping at most 200 rows; its **Rows behind findings** step ([agents.md](../../system/agents.md) 5.13), after Explain report, SHALL take them. Each query SHALL be a source of the run's answer (`run_readonly_sql`, with a business sentence such as `Rows where constructor is empty in formula1.results`), ahead of the agent's own and in finding order, even when the agent ran queries while they ran, so the query inspector opens, pages and filters its whole result ([agent-answers](../agent-answers/spec.md)).
-  - The query follows the finding's check, in the datasource's dialect (PostgreSQL `"…"`, Databricks backticks with the catalog), as one `SELECT` with no CTE and no `LIMIT`:
-    - completeness: the rows where the column is empty;
-    - uniqueness: the key's values that repeat, with their `occurrences`, most repeated first (an id-like column's empty values left out, as the check counts them);
-    - integrity: the child rows whose value has no parent, through the relationship the check measured;
-    - reasonability: the negative values, the rows whose end comes before their start, or the rows ordered from the implausible end (earliest, latest, lowest or highest first);
-    - timeliness: the rows ordered newest first by the column the check read;
-    - consistency: the values that differ only by case or spaces, with their `occurrences`;
-    - validity: the values that fail the column's format, with the profiler's own pattern.
-  - Where the finding is a count of rows (completeness, integrity, validity, negatives, swapped ranges) the result SHALL carry that count as `matching_rows`.
-  - Accessibility findings, findings with no table or column, and a timeliness finding read from the table's last change SHALL have no query.
-  - A query that fails SHALL be a failed source of the answer, with its error; it SHALL NOT fail the run. A stop SHALL end the run at that step; a run stopped at Explain report keeps none of these sources.
-  - The Data Readiness Agent's input SHALL NOT change: the sources reach no prompt.
-
-### Every finding of a dimension
-
-- R35. **The agent lists a dimension's findings from the stored report** (since 2026-11-16, roadmap 1.28.12). Asked for all, every or the full list of the findings or issues of a dimension ("what are all the completeness issues"), the agent SHALL call `get_readiness_report` with that `dimension` and read every page, 1 to `pageCount` ([agents.md](../../system/agents.md) 2.10 D15, 3.13).
-  - The tool SHALL return every finding of that dimension from the stored report, most severe first, then in report order, 50 a page, with the dimension's `total`. It SHALL never recompute a finding; without `dimension` its result is unchanged.
-  - The agent SHALL list them from the report and give the total the report states. It SHALL never recount findings with `run_readonly_sql` (no null counts, no `information_schema` scan): the engine profiles views as well as base tables, so a recount over base tables gives another number.
-  - An unknown dimension, or a page past the last, SHALL come back as `{ error }` text the agent can fix.
+**Guardrails.** 7.1 no individual personal value in any output (R8); 7.2 data is data (R12); 7.3 every assessment records the rubric version (R10).
 
 ## Edge cases and errors
 
-- A datasource that is neither PostgreSQL nor Databricks: the gate is an allow-list (never a deny-list, so a new kind is refused until opted in); the API answers 400 `Data Readiness supports PostgreSQL and Databricks datasources; "<name>" is an Excel / CSV datasource.` (or `… is a REST API datasource.`), and the tool returns the same text as `{ error }`.
-- An unknown datasource: 404 `Datasource "<id>" not found`. An unknown report: 404 `Readiness report "<id>" not found`.
-- An entity in scope that no longer exists: it is left out, and the report's entity count says how many were assessed. When no entity in scope exists, including a whole-datasource assessment of a datasource with no entity, the assessment is refused with 400 `None of the entities to assess exist`.
-- A table the connection cannot read: it is counted by accessibility (R17). Its rows are not profiled, so it adds no completeness, validity or consistency checks.
-- An empty table (0 rows): no completeness checks and no inferred-key checks. Timeliness uses the last-modified time when the platform gives one.
-- An unreachable datasource: the API answers 502 with the connector's message. The tool returns `{ error: 'Could not reach "<datasource>": <message>' }`, and the agent tells the user to test the connection in Datasources.
-- `assess_data_readiness` with no session dataset name when the session has several: `{ error: 'This session has several datasets: <names>. Name the one to assess.' }`. With a name that is not a session dataset: `{ error: 'Dataset "<name>" is not in this session. Choose one of: <names>.' }`.
-- `get_readiness_report` with no id returns the newest report of the session dataset's datasource. With none stored it returns `{ error: 'No assessment has been run for "<datasource>" yet.' }`.
-- Long assessments: the chat shows the tool step as running, with the current phase and table count (R32), until it ends. Stopping the turn or reloading cancels the in-flight statements and nothing is stored for an assessment that did not finish (R33).
-- A table above 100,000,000 rows, or whose statistics statement times out: it is listed as not profiled with its reason (R30, R31) and adds no statistics-based checks. A catalog full of such tables yields a report with many not-profiled entities rather than a long wait.
-- A folded statistics statement that fails: the profiler falls back to per-column statements for that table (R29). If those fail too, the statistics stay absent (R6).
+- **No datasets in the conversation.** `assess_readiness` answers that there is nothing to assess and Dana asks the requester to pick datasets; no assessment is stored.
+- **A critical entity does not answer** (renamed, dropped, no access). D1 is level 0 for it, G1 fails, the verdict is `not-ready`; the other dimensions of that entity are `N/E`.
+- **A statement fails or times out.** That measurement is `N/E` with the reason and the statement; the assessment continues with the rest.
+- **A connector caps the sample** below the size the risk asks for. The evidence states the sample size actually used and its coverage `sample`.
+- **No date column** on an entity. D3 is `N/E` for it and G6 is `not-evaluated`; the use's freshness requirement is listed as not evaluated.
+- **`requiredFreshnessHours` absent.** G6 is `not-evaluated`.
+- **A new rubric version** since the previous assessment. The comparison is still made and carries `previousRubricVersion`; Dana says the two are not strictly comparable.
+- **The requester does not answer a scoping question.** Dana proceeds with the most natural reading, states each assumption on the card and in the report, and says which of them could change the verdict.
+- **The tool's failure** (an unexpected error). Dana reports that the assessment could not be made and why, and does not estimate a verdict.
 
 ## Contracts
 
-- Routes `POST /data-readiness/assessments`, `GET /data-readiness/assessments` and `GET /data-readiness/assessments/:id`, plus the `readiness-report` stream event: [api.md](../../system/api.md), sections 2.17 and 3.1. The agent summary (Official kind, chat requirement): section 2.6.
-- The `readiness_reports` collection, the answer's `readinessReport` reference and the `readiness` panel item: [data-model.md](../../system/data-model.md).
-- The agent, its prompt, tools and skill: [agents.md](../../system/agents.md), sections 2.10, 3.13, 7.4 and Appendix D; its eval set: section 8.
-- The `tool-progress` stream event: [api.md](../../system/api.md) 3.1. The not-profiled field: [data-model.md](../../system/data-model.md).
-- Decisions: ADR-0033 and ADR-0031 in [architecture.md](../../system/architecture.md).
+- **Tool `assess_readiness`** ([agents.md](../../system/agents.md) 3.19). Input: a `ReadinessScope` (the scoping card). Output: the `ReadinessAssessment` it computed and stored, with every level, gate, finding, evidence item, `notEvaluated` entry, escalation and the baseline comparison. It reads the conversation's datasets; it writes only its own assessment.
+- **Stored assessment.** One document of the collection `readiness_assessments` per call ([data-model.md](../../system/data-model.md) 3.21). Types: `backend/src/modules/readiness-assessor/readiness.types.ts` (`ReadinessScope`, `ReadinessEvidence`, `ReadinessFinding`, `GateResult`, `DimensionResult`, `ReadinessBaselineDelta`, `ReadinessAssessment`).
+- **Conversation.** A run of `agent:data-readiness-assessor` ([api.md](../../system/api.md) 2.6.2, 117); the catalogue entry of the agent carries `conversation` ([api.md](../../system/api.md) 34).
+- No readiness route exists beside those: the assessment is made by the tool inside the conversation.
 
 ## UI
 
-See [ui.md](../../system/ui.md).
-
-- **Agent Hub** (section 4.4): the Data Readiness Agent card in the Data Foundations section (owner Official), with no Start chat.
-- **Workflows** (sections 4.4a and 4.4b): the `Data Readiness Agent` workflow card and page, whose Start chat and Execute are disabled, titled with the requirement, while no PostgreSQL or Databricks dataset exists. The page's Run tab: the agent's option cards for the `dataset` (R47 of workflows), the empty state with its example chips, the running tool row's progress, the answer with its readiness card, the scorecard under it, and the run's files.
-- **Agent detail** (section 4.5): the Official agent's tabs (no Chat Box) and **Used in** `Data Readiness Agent`; the System Prompt tab is editable.
-- **Session chat** (section 4.12): the agent chip; each tool call shown as a step; the readiness card on the answer.
-- **Right panel**: the readiness scorecard, its filters and Past assessments (section 4.13).
+- Dana's agent page (Agent personas) carries **Ask Dana** (`agent-ask-button`), as Elena's page carries Ask Elena ([ui.md](../../system/ui.md) 4.5, 4.5.12; [agents-evals](../agents-evals/spec.md) R268). The conversation page is Elena's, with Dana's breadcrumb and chip.
+- Dana's report is her answer in the chat, in the order of R13. The SQL behind each piece of `sql` evidence appears in the **query inspector** of the answer (agent-answers R56, as for every answer from data), with its result as aggregates only (R8).
+- Dana has no Try it and no panel of her own.
 
 ## Flows
 
-### Feature: Data readiness
-
-E2E: `frontend/e2e/data-readiness.spec.ts`
-
-```gherkin
-Feature: Data readiness
-
-  Background:
-    Given the app runs with the LLM stub as its provider
-
-  Scenario: the Data Readiness Agent is an Official library agent used by Assess Data Readiness
-    Given the app runs with the LLM stub as its provider
-    When I open "Agent personas"
-    Then the "Official" section shows "Data Readiness Agent" with "Owner: Official" and no "Start chat" or "Run"
-    When I open "User journeys"
-    Then I see "Assess Data Readiness" and do not see "Data Readiness Agent"
-    When I open the "Data Readiness Agent" agent
-    Then its "Used in" line shows "Assess Data Readiness"
-
-  Scenario: Assess Data Readiness profiles, scores and explains one dataset
-    Given the World Cup PostgreSQL dataset
-    When I run "Assess Data Readiness" on it with no question
-    Then Resolve dataset, Profile source, Score readiness, Save report, Explain report, Rows behind findings and Wrap up end successfully, in that order
-    And one readiness report is stored with the run's id
-    And the run's answer explains it and carries its readiness card
-
-  Scenario: Each readiness finding opens the rows behind it
-
-  Scenario: A table too large to profile is listed as not profiled
-    Given a table in the dataset has more than 100,000,000 rows
-    When the dataset is assessed (an Assess Data Readiness run, an evals or an API assessment)
-    Then the scorecard lists that table as not profiled, with the reason "too-large" and its row count
-    And the assessment finishes without waiting on that table's statistics
-
-  Scenario: The scorecard shows the same numbers as the API
-    Given a stored assessment of the World Cup datasource
-    When I request "GET /data-readiness/assessments/<report id>"
-    Then its overall score, maturity band and dimension scores equal those on the scorecard
-    And the overall score is the rounded mean of the eight assessed dimension scores
-
-  Scenario: Past assessments lists and reopens earlier reports
-    Given two assessments of the World Cup datasource were run
-    When I open "Past assessments" on the scorecard
-    Then I see two reports, newest first, each with its time, score and band
-    When I choose the older report
-    Then the scorecard shows the older report
-
-  Scenario: Filtering findings by dimension and severity
-    Given the scorecard shows a report with findings in several dimensions
-    When I set the "Dimension" filter to "Completeness"
-    And I set the "Severity" filter to "High"
-    Then the findings table shows only high completeness findings
-    When a filter combination matches nothing
-    Then the table reads "No findings match these filters."
-
-```
+1. The requester opens Dana's page and chooses **Ask Dana**, picks datasets and says what the data is for.
+2. Dana scopes the use: she asks at most one question at a time and writes the rest as assumptions (R2).
+3. She calls `assess_readiness` with the scoping card. The tool measures, levels, gates, decides the verdict, compares with the baseline and stores the assessment (R3 to R10).
+4. She drills down with the data tools when asked (read-only) and writes the report in the order of R13.
+5. A later request for the same use case and datasets produces a new assessment that reports what changed against the baseline (R10).
 
 ## Acceptance
 
-1. The engine's unit tests reproduce the reference scoring numbers:
-   - 2 high findings over 10 checks score 80;
-   - 1 medium over 10 scores 96;
-   - 1 low over 10 scores 99;
-   - 49 high over 50 score 2;
-   - completeness at 0 with the other assessed dimensions at 100 gives overall 88, Managed.
-2. The golden suite (R27) meets the reference floors, and a determinism test gives identical reports for the same profile and `now`.
-3. `POST /data-readiness/assessments` on the World Cup PostgreSQL sample stores a report whose overall score is the mean of its eight assessed dimension scores. `GET` lists it and reads it back.
-4. The hub shows the Data Readiness Agent under Official. A session started from it runs the agent: its first request offers `describe_entity` and `run_readonly_sql` besides the readiness tools. An assessment shows the scorecard, and Past assessments reopens an earlier one.
-5. An assessment profiles through one pooled session per worker, folds the text-column probes into the per-table statement, lists tables above 100,000,000 rows as not profiled, shows its phases on the running tool row, and is cancelled by Stop without storing a report (R28 to R33). Its scores equal those of the unpooled profiler for the same profile.
-6. The Data readiness Feature passes on the web target at the acceptance gate. The `data-readiness` eval set passes at 100 % over 3 runs, and the assistant's eval sets are unchanged.
+Gherkin. The Playwright spec of this Feature (`frontend/e2e/dana-readiness.spec.ts`) is not written yet, so the Feature carries no `E2E:` line (the spec check requires a referenced E2E file to exist); the line is added with the spec.
+
+```gherkin
+Feature: Ask Dana
+
+  Scenario: Dana assesses a dataset for a use case and reports a verdict with evidence
+    Given a dataset whose critical field has more than 20% empty values
+    When I open the "Dana" agent and click "Ask Dana"
+    And I say what the data is for and answer her scoping question
+    Then I see a report that starts with the verdict "not ready"
+    And I see the gate "G5 Key field" as failed
+    And I see a level per dimension with evidence ids, and the dimensions she could not measure as "N/E"
+    And I can open the query inspector and see the statements behind the evidence
+
+  Scenario: A second assessment is compared with the first
+    Given Dana has assessed this use case before
+    When I ask her to assess it again
+    Then the report says how each dimension and gate changed since the previous assessment
+
+  Scenario: No personal value appears in the report
+    Given a dataset with emails and phone numbers in a column
+    When Dana assesses it
+    Then the report states the types found and their rate
+    And no email address or phone number appears in the answer or in the inspector
+```
+
+- The Agent Hub lists **Dana** with the Official owner in the Data Foundations section and `GET /agents/data-readiness-assessor` carries `conversation` (R14).
+- The Agent Hub lists no Data Readiness Agent (Sarah) and `GET /workflows/data-readiness-assessment` answers 404 ([workflows](../workflows/spec.md) R50).
+- Unit tests: the engine's pure functions (gates, levels, verdict, weighted score, baseline) and the no-personal-value test of R8 (`backend/src/modules/readiness-assessor/`).

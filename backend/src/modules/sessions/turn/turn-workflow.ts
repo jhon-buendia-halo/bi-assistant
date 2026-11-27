@@ -6,16 +6,18 @@ import type {
   AnsweredClarification,
   CheckedAttempt,
   TurnCallsOutcome,
-} from '../../../mastra/workflows/answer-business-question.steps';
-import { earlierQueriesBlock } from '../../../mastra/workflows/answer-business-question.prompts';
+} from '../../../mastra/workflows/analysis.steps';
+import { earlierQueriesBlock } from '../../../mastra/workflows/analysis.prompts';
 import {
   AGENT_TURN_STEPS,
   AGENT_TURN_WORKFLOW_ID,
 } from '../../../mastra/workflows/agent-turn.steps';
 import {
-  ASK_AGENT_WORKFLOW_ID,
-  isAskableStep,
-} from '../../../mastra/workflows/ask-agent.steps';
+  conversationalBindingOf,
+  type ConversationalBinding,
+} from '../../../mastra/conversational-agents';
+import { INSIGHTS_LEAD_AGENT_KEY } from '../../../mastra/agents/insights-lead-catalog';
+import { INSIGHTS_LEAD_WORKFLOW_ID } from '../../../mastra/workflows/conversation-turn.steps';
 import {
   parseWorkflowId,
   sessionWorkflowId,
@@ -25,41 +27,72 @@ import type { SessionDoc, ToolDataRecord } from '../entities/session.entity';
 
 /** A session's workflow as its turn runs it (agents.md 5.12, ADR-0040). */
 export interface TurnWorkflow {
-  /** The catalogue id: `answer-business-question`, `agent:<key>` or `agent:<user-agent id>`. */
+  /** The catalogue id (`orchestrated-answer-michael`, …), `agent:<key>` or `agent:<user-agent id>`. */
   id: string;
-  /** The registered Mastra workflow the turn runs. */
+  /** The registered Mastra workflow the turn runs: a code workflow's own id, a conversational binding's engine, or `agent-turn`. */
   engineId: string;
   /** What drives the bar: the run's step events, or the agent's own phases. */
   bar: WorkflowBar;
   stepIds: string[];
+  /**
+   * The conversation the turn runs on its binding's engine (plan Elena 1.3):
+   * Avery's or Elena's; a user agent's draft has Elena's under its own id
+   * (ADR-0059). Absent for any other turn.
+   */
+  binding?: ConversationalBinding;
 }
 
 /**
- * The workflow a session's turn runs: its code-defined workflow, else its
- * one-step workflow on the `agent-turn` engine. A node chat's turn (a host
- * with a `contextBlock`, agents.md 5.16) is its step's agent alone, on the
- * `agent-turn` engine, never a run of the whole workflow.
+ * The workflow a session's turn runs: its code-defined workflow, a built-in
+ * agent's conversation on its binding's engine (plan Elena 1.3), a user
+ * agent's turn on Elena's (ADR-0059), else its one-step workflow on the
+ * `agent-turn` engine. A node chat's turn (a host with a `contextBlock`,
+ * agents.md 5.16) is its step's agent alone, on the `agent-turn` engine,
+ * never a run of the whole workflow.
  */
 export function turnWorkflowOf(session: SessionDoc): TurnWorkflow {
   const id = sessionWorkflowId(session);
-  // A follow-up that asks one agent alone (agents.md 5.21): the asked step
-  // is the engine's one step, whatever agent the host is bound to.
-  if (session.ask && isAskableStep(session.ask.step)) {
-    return {
-      id,
-      engineId: ASK_AGENT_WORKFLOW_ID,
-      bar: 'agent',
-      stepIds: [session.ask.step],
-    };
-  }
   const parsed = parseWorkflowId(id);
   if (parsed?.kind === 'code' && !session.contextBlock) {
+    const binding = conversationalBindingOf(id);
     return {
       id,
-      // A workflow may run on another one's engine (Avery + Michael).
-      engineId: parsed.source.engine ?? parsed.source.id,
+      engineId: parsed.source.id,
       bar: parsed.source.bar,
       stepIds: parsed.source.steps.map((step) => step.id),
+      ...(binding?.engineId === parsed.source.id ? { binding } : {}),
+    };
+  }
+  if (parsed?.kind === 'conversation' && !session.contextBlock) {
+    return {
+      id,
+      engineId: parsed.binding.engineId,
+      bar: 'steps',
+      stepIds: [parsed.binding.stepId],
+      binding: parsed.binding,
+    };
+  }
+  // A user agent's host Elena runs (a draft's, ADR-0059): her conversation
+  // engine, as Elena with its definition, under its own id.
+  if (
+    parsed?.kind === 'user-agent' &&
+    session.agentKey === INSIGHTS_LEAD_AGENT_KEY &&
+    !session.contextBlock
+  ) {
+    const elena = conversationalBindingOf(INSIGHTS_LEAD_WORKFLOW_ID)!;
+    return {
+      id,
+      engineId: elena.engineId,
+      bar: 'steps',
+      stepIds: [elena.stepId],
+      binding: {
+        ...elena,
+        workflowId: id,
+        author: {
+          name: session.agentName ?? elena.author.name,
+          role: '',
+        },
+      },
     };
   }
   return {
@@ -93,20 +126,10 @@ export function analyseOutcomeOf(
   };
 }
 
-/** A Wrap up summary, as the v2 turn workflow returns it. */
-export function isTurnSummary(value: unknown): value is Record<string, number> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'sqlQueries' in value &&
-    'rows' in value
-  );
-}
-
 /**
  * The most result rows of one query an analysis attempt passes on: all a
  * data record keeps (`STORED_ROWS_CAP`), so the answer can list them
- * (plan 1.25.6); Write answer itself reads the first `ANSWER_ROWS_CAP`.
+ * (plan 1.25.6).
  */
 export const ATTEMPT_ROWS_CAP = 200;
 

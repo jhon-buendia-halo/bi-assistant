@@ -134,14 +134,9 @@ describe('RunDetail (workflows R18-R20; plan 1.24.11)', () => {
     expect(el.querySelector('[data-testid="run-detail-answer"]')).toBeNull();
   });
 
-  it('offers Generate interactive visuals on the answer and hands the run to the visual state', () => {
+  it('offers no Generate interactive visuals on the answer', () => {
     const el = mount(RUN);
-    const generate = spyOn(TestBed.inject(RunVisualsState), 'generate');
-    const button = Array.from(el.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Generate interactive visuals'),
-    )!;
-    button.click();
-    expect(generate).toHaveBeenCalledWith(RUN, jasmine.any(Function));
+    expect(el.textContent).not.toContain('Generate interactive visuals');
   });
 
   it('shows the visual cards stored on the run as artifact cards, and Open opens that visual (visuals R42)', () => {
@@ -360,7 +355,7 @@ describe('RunDetail (workflows R18-R20; plan 1.24.11)', () => {
     it('gives a run of another workflow whose answer ran queries the inspector too', () => {
       const other: WorkflowRun = {
         ...WITH_QUERIES,
-        workflowId: 'assess-data-readiness',
+        workflowId: 'another-workflow',
       };
       const { http, el } = mountWithHttp(other);
       http.expectOne(evidence).flush({ ok: true, run: other });

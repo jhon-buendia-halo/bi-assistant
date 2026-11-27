@@ -1,5 +1,4 @@
 import type { KnowledgeUse } from '../../ontology/entities/ontology-item.entity';
-import type { Maturity } from '../../data-readiness/engine/types';
 import type { QueryEvidence } from '../query-evidence/query-evidence.types';
 import type { ExplorableQuery } from '../query-evidence/explorable-queries';
 import type { DashboardRef } from '../../artifacts/entities/artifact.entity';
@@ -10,37 +9,6 @@ export type { KnowledgeUse };
 export interface ClarificationOption {
   label: string;
   description?: string;
-}
-
-/**
- * A follow-up that asks one agent of Answer a Business Question alone
- * (workflows R40; agents.md 5.21): the asked step and, for Write answer,
- * what the earlier run gives it.
- */
-export interface AskedStep {
-  /** The step whose agent answers alone (`ASKABLE_STEP_IDS`). */
-  step: string;
-  /**
-   * Write answer and Build visual only: the earlier run's answer and what
-   * led to it (Write answer: plan, findings and notes; Build visual: the
-   * question and the answer text).
-   */
-  earlier?: {
-    /** Write answer: the earlier plan as its Plan step stored it; null when not kept. */
-    plan?: unknown;
-    /** Write answer: the earlier failed and passed data quality findings, if it checked. */
-    qualityFindings?: { check: string; passed: boolean; detail: string }[];
-    /** Write answer: Zoe's notes of the earlier run, `''` without images. */
-    imageNotes?: string;
-    /** Build visual: the earlier run's question, Ryan's `<question>`. */
-    question?: string;
-    /** Build visual: the earlier answer's text, Ryan's `<answer>`. */
-    answer?: string;
-    /** The earlier answer's records, carried into this run's answer. */
-    records: ToolDataRecord[];
-    /** Their evidence, so the carried sources keep their coverage and view. */
-    evidence: QueryEvidence[];
-  };
 }
 
 /** One tool invocation's captured result, kept for visuals and transparency. */
@@ -71,13 +39,6 @@ export interface ToolDataRecord {
    * anyone reads the SQL.
    */
   warnings?: string[];
-  /**
-   * When set, the only columns whose values are figures a reader looks up
-   * (agent-answers R69): the rows behind a readiness finding (roadmap
-   * 1.28.11) carry their count in `matching_rows` or `occurrences`, and
-   * their other cells are raw data that must not link a figure by chance.
-   */
-  figureColumns?: string[];
 }
 
 /** One step of the assistant's plain-language route from question to answer. */
@@ -127,6 +88,12 @@ export interface ChatMessage {
    */
   export?: ConversationExportRef;
   /**
+   * A conversational turn's checks (Avery's or Elena's; data-model 3.4.1):
+   * the last attempt's findings. A warning is a check whose name ends
+   * "(warning only)".
+   */
+  checks?: { check: string; passed: boolean; detail: string }[];
+  /**
    * The answer's final SQL matches a stored verified query, or the user
    * promoted it with a thumbs-up.
    */
@@ -173,21 +140,6 @@ export interface ChatMessage {
    * report's executive summary; the full markdown lives in the workspace.
    */
   report?: AnalysisReport;
-  /**
-   * The last report this turn's `assess_data_readiness` or
-   * `get_readiness_report` returned (data-model 3.4.1); drives the readiness
-   * card. Data Readiness Agent sessions only.
-   */
-  readinessReport?: ReadinessReportRef;
-}
-
-/** A readiness report an answer carries (data-model 3.4.1). */
-export interface ReadinessReportRef {
-  reportId: string;
-  datasourceName: string;
-  overallScore: number;
-  maturity: Maturity;
-  generatedAt: string;
 }
 
 export interface AnalysisReport {
@@ -252,8 +204,7 @@ export interface InteractiveVisualization extends SessionVisualization {
   version: number;
 }
 
-export type PanelItemKind =
-  'file' | 'document' | 'table' | 'visual' | 'readiness';
+export type PanelItemKind = 'file' | 'document' | 'table' | 'visual';
 
 interface PanelItemBase {
   id: string;
@@ -294,18 +245,8 @@ export interface VisualPanelItem extends PanelItemBase {
   visualId: string;
 }
 
-/** A stored readiness report; id `readiness:<reportId>`, upserted. */
-export interface ReadinessPanelItem extends PanelItemBase {
-  kind: 'readiness';
-  reportId: string;
-}
-
 export type PanelItem =
-  | FilePanelItem
-  | DocumentPanelItem
-  | TablePanelItem
-  | VisualPanelItem
-  | ReadinessPanelItem;
+  FilePanelItem | DocumentPanelItem | TablePanelItem | VisualPanelItem;
 
 /** Where the agent is in its `## Workflow` section (1-based phase numbers). */
 export interface WorkflowState {
@@ -365,8 +306,9 @@ export interface SessionDoc {
   agentName?: string;
   /**
    * The registry key of the built-in agent the session is bound to
-   * (`insights-analyst`, `data-readiness`; ADR-0028). Every turn runs that agent; never set with
-   * `agentId`.
+   * (`insights-analyst`; ADR-0028). Every turn runs that agent; set with
+   * `agentId` only on a draft run's host, which Elena (`insights-lead`) runs
+   * over the user agent's draft (ADR-0059).
    */
   agentKey?: string;
   /**
@@ -401,35 +343,6 @@ export interface SessionDoc {
    */
   continuesThreads?: boolean;
   /**
-   * A run host of Answer a Business Question whose input ticked Build a
-   * visual (agents.md 5.11): its turn takes the branch to Build visual. In
-   * memory only, like the host.
-   */
-  buildVisual?: true;
-  /**
-   * A run host of Answer a Business Question whose input ticked Approve
-   * each step (workflows R44): its step agents may ask first, and each
-   * outcome waits for the user's approval. In memory only, like the host.
-   */
-  approveSteps?: true;
-  /**
-   * A run host of Dashboard Image to Artifact (agents.md 5.17): the path of the
-   * run's input image in the host's workspace. In memory only, like the
-   * host.
-   */
-  inputImage?: string;
-  /**
-   * A run host whose input has reference images (workflows R35; agents.md
-   * 2.15): their paths in the host's workspace (`inputs/images/<n>.<ext>`),
-   * in order; Read images loads them. In memory only, like the host.
-   */
-  inputImages?: string[];
-  /**
-   * A run host of Dashboard Image to Artifact on a saved dashboard (agents.md
-   * 5.17): the artifact's id. In memory only, like the host.
-   */
-  inputArtifact?: string;
-  /**
    * A message to Avery in a conversation that holds a dashboard (agents.md
    * 5.22, the follow-up carry): the artifact's id, whose current version
    * Clara changes. In memory only, like the host.
@@ -441,19 +354,6 @@ export interface SessionDoc {
    * like the host.
    */
   contextConversation?: { conversationId: string; runId: string };
-  /**
-   * A run host's whole checked input, field by field, for a workflow whose
-   * steps read more than the question (Review a Website, agents.md 5.19).
-   * In memory only, like the host.
-   */
-  inputValues?: Record<string, string | number | boolean | string[]>;
-  /**
-   * A follow-up run's host that asks one agent of Answer a Business
-   * Question alone (workflows R40; agents.md 5.21): the asked step, and for
-   * Write answer what the earlier run gives it. Its turn runs on the
-   * `ask-agent` engine. In memory only, like the host.
-   */
-  ask?: AskedStep;
   messages: ChatMessage[];
   visualizations?: SessionVisualization[];
   /** What the agent showed in the right panel, oldest first (data-model 3.4.4). */

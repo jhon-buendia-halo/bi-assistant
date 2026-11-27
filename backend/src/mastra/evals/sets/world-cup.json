@@ -614,7 +614,7 @@
       "question": "Which team performed best?",
       "intent": "The ambiguous question again, for an agent without ask_clarification — it must pick a reading, answer it and state the assumption.",
       "notes": "The ambiguous-best-team question for an agent without ask_clarification (BA-217). Filed under fuzzy-scope rather than ambiguous: with no way to ask, the expected behaviour is that category's, to answer and name the measure it took as best. It keeps the checks it came with.",
-      "agentTools": ["sample_rows", "visuals"],
+      "agentTools": ["sample_rows"],
       "checks": [
         {
           "type": "calledTool",

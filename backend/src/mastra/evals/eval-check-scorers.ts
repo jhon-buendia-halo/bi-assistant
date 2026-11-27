@@ -73,9 +73,12 @@ export function checkContext(
 /** The suite's sets, with each case's checks built into Mastra scorers. */
 export function toAssistantEvalSets(
   definitions: EvalSetDefinition[],
+  /** The registry key of the agent the sets run on (agents.md 8.1). */
+  agentKey: string,
 ): AssistantEvalSet[] {
   return definitions.map((set) => ({
     id: set.id,
+    agentKey,
     name: set.name,
     description: set.description,
     fixtureId: set.fixtureId,

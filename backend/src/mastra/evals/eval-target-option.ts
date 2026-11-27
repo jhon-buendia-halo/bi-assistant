@@ -1,28 +1,19 @@
 /**
  * The target run option of the command line (agents-evals R252): run a set's
  * questions on another target than the set's own, so the same questions can
- * be put to Emily (`assistant`, one agent with the dataset tools) and to the
- * whole Answer a Business Question workflow (`insights-analyst`) and the two
- * compared. Unset or blank: the set's own target, as before the option.
+ * be put to two agents and compared. Unset or blank: the set's own target.
  *
- * Only the two targets that answer a business question end to end are
- * taken; the checks of either set read the answer and the tool calls, which
- * both targets produce.
+ * The targets are the agent turns whose answer and tool calls every
+ * question bank check reads: Insights Analyst (`insights-analyst`, the data
+ * questions) and the Query Explainer (`query-explainer`, Hannah, whose
+ * matrix set reads only the answer text). Emily and Sarah, the other two
+ * targets of 2026-11-26, were removed with their agents.
  *
  * Pure module: no Nest, no Mastra, no model.
  */
-
-/**
- * The targets `EVAL_TARGET` may name: the two that answer a business
- * question end to end, and the two specialists of the persona matrix
- * (Hannah, `query-explainer`; Sarah, `data-readiness`), whose sets' checks
- * read only the answer text, so any of the four can answer them.
- */
 export const EVAL_TARGET_OVERRIDES = [
-  'assistant',
   'insights-analyst',
   'query-explainer',
-  'data-readiness',
 ] as const;
 
 export type EvalTargetOverride = (typeof EVAL_TARGET_OVERRIDES)[number];
@@ -44,5 +35,6 @@ export function targetOverrideFromEnv(
       };
 }
 
-/** A memory arm runs only on the assistant (R232), whoever's set it is. */
-export const TARGET_MEMORY_ERROR = 'Memory arms run only on the assistant';
+/** A memory arm ran only on the removed assistant (R232): no target takes one. */
+export const TARGET_MEMORY_ERROR =
+  'Memory arms ran only on the removed assistant';

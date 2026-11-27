@@ -396,140 +396,140 @@ specs/README.md:176-180  ## Lifecycle
 specs/README.md:182-188  ## Rebuild prompt
 
 specs/capabilities/agent-answers/spec.md:7-9  ## Concepts
-specs/capabilities/agent-answers/spec.md:11-217  ## Rules
-specs/capabilities/agent-answers/spec.md:13-41  ### Sending a message and streaming
+specs/capabilities/agent-answers/spec.md:11-203  ## Rules
+specs/capabilities/agent-answers/spec.md:13-39  ### Sending a message and streaming
 specs/capabilities/agent-answers/spec.md:15-15  R8 The system SHALL reject an empty or whitespace-only question: a run re
 specs/capabilities/agent-answers/spec.md:16-16  R9 Retired (1.23.27). The composer's Enter and Shift+Enter went with it.
 specs/capabilities/agent-answers/spec.md:17-17  R10 The system SHALL persist the user's message before the model starts, s
 specs/capabilities/agent-answers/spec.md:18-18  R11 Retired (1.23.27). A retry reused an unanswered user message in a stor
-specs/capabilities/agent-answers/spec.md:19-26  R12 While a turn runs, the system SHALL stream, in order of arrival:
-specs/capabilities/agent-answers/spec.md:27-33  R13 While a turn runs, the Run page SHALL show a "Thinking" block with:
-specs/capabilities/agent-answers/spec.md:34-34  R14 Retired (1.23.27). The chat replaced its transcript with the persisted
-specs/capabilities/agent-answers/spec.md:35-35  R15 Retired (1.23.27). The one-turn-per-session rule and the "Stop respons
-specs/capabilities/agent-answers/spec.md:36-36  R16 Stopping a run SHALL abort the turn on the server. The server persists
-specs/capabilities/agent-answers/spec.md:37-37  R17 The assistant SHALL use at most 15 model steps per turn.
-specs/capabilities/agent-answers/spec.md:38-38  R18 If a turn ends with no answer text and no visual, the system SHALL run
-specs/capabilities/agent-answers/spec.md:39-39  R19 If a turn produced a non-empty answer without calling any tool, the sy
-specs/capabilities/agent-answers/spec.md:40-40  R20 A turn that only created or tailored a visual and wrote no text SHALL
-specs/capabilities/agent-answers/spec.md:41-41  R21 Retired (1.23.27). A same-session refresh that must not disturb an in-
-specs/capabilities/agent-answers/spec.md:43-61  ### Grounding and tools
-specs/capabilities/agent-answers/spec.md:45-53  R22 The assistant SHALL only query entities from the session's datasets. I
-specs/capabilities/agent-answers/spec.md:54-54  R23 Every row-sampling or SQL tool call SHALL carry a rationale: one or tw
-specs/capabilities/agent-answers/spec.md:55-61  R24 Each turn's context SHALL give the assistant:
-specs/capabilities/agent-answers/spec.md:63-74  ### SQL repair (execution-guided)
-specs/capabilities/agent-answers/spec.md:65-65  R25 When the datasource engine rejects a statement, the system SHALL hand
-specs/capabilities/agent-answers/spec.md:66-72  R26 The system SHALL NOT attempt repair when:
-specs/capabilities/agent-answers/spec.md:73-73  R27 When a repair succeeded, the system SHALL record and show the *correct
-specs/capabilities/agent-answers/spec.md:74-74  R28 An empty result SHALL NOT trigger repair. The model is told to verify
-specs/capabilities/agent-answers/spec.md:76-85  ### Result-quality warnings
-specs/capabilities/agent-answers/spec.md:78-85  R29 After every SQL run the system SHALL inspect the statement and its row
-specs/capabilities/agent-answers/spec.md:87-107  ### Persisted answer and provenance
-specs/capabilities/agent-answers/spec.md:89-94  R30 Each persisted answer SHALL carry:
-specs/capabilities/agent-answers/spec.md:95-95  R31 The interpretation line SHALL be built from the successful SQL runs on
-specs/capabilities/agent-answers/spec.md:96-101  R32 Under an answer, the chat SHALL show these blocks, each only when non-
-specs/capabilities/agent-answers/spec.md:102-106  R33 Unless the host shows the query inspector (R67), each entry in "Data u
-specs/capabilities/agent-answers/spec.md:107-107  R34 The chat SHALL offer "Copy message" on every user message and answer.
-specs/capabilities/agent-answers/spec.md:109-144  ### Query inspector
-specs/capabilities/agent-answers/spec.md:113-113  R67 A host turns the inspector on with the answer view's `queryInspector`
-specs/capabilities/agent-answers/spec.md:114-114  R68 Each persisted answer MAY carry `evidence`: one entry per `run_readonl
-specs/capabilities/agent-answers/spec.md:115-123  R69 In inspector mode each figure of the answer text SHALL carry a numbere
-specs/capabilities/agent-answers/spec.md:124-129  R70 Under the answer, in place of `How I worked this out` and `Data used`,
-specs/capabilities/agent-answers/spec.md:130-130  R71 The answer view in inspector mode SHALL list one **row** per `data` re
-specs/capabilities/agent-answers/spec.md:131-131  R72 An answer stored before the feature has `data` but no `evidence`: the
-specs/capabilities/agent-answers/spec.md:132-132  R73 Opening a query (a chip, a row or the coverage line's link) SHALL show
-specs/capabilities/agent-answers/spec.md:133-133  R74 `Step by step` shows the SQL as a funnel of business steps (`Start fro
-specs/capabilities/agent-answers/spec.md:134-134  R75 The size of each table a query reads is counted in code (`SELECT COUNT
-specs/capabilities/agent-answers/spec.md:135-135  R76 The `Result` tab SHALL first show the rows stored with the answer (at
-specs/capabilities/agent-answers/spec.md:136-136  R77 **Re-run** SHALL run the same statement again, with no repair, on the
-specs/capabilities/agent-answers/spec.md:137-137  R79 The `Result` tab SHALL have a pager: `Previous` and `Next` ask the ser
-specs/capabilities/agent-answers/spec.md:138-138  R80 Each column header of the `Result` tab SHALL be a button that sorts by
-specs/capabilities/agent-answers/spec.md:139-139  R81 The `Result` tab SHALL let the reader add column filters (`Add filter`
-specs/capabilities/agent-answers/spec.md:140-140  R82 In a query that can be paged, the `Result` tab SHALL offer `Filter in
-specs/capabilities/agent-answers/spec.md:141-141  R83 When the evidence of a query holds a `view` (an `explore_result` recor
-specs/capabilities/agent-answers/spec.md:142-142  R84 An answer that paged, filtered or sorted an earlier query with `explor
-specs/capabilities/agent-answers/spec.md:143-143  R85 After each table of the answer text whose figures a query holds, the a
-specs/capabilities/agent-answers/spec.md:144-144  R78 The explanation, the step counts and the evidence are written to the r
-specs/capabilities/agent-answers/spec.md:146-154  ### Verified badge and rating
-specs/capabilities/agent-answers/spec.md:148-148  R35 An answer whose last successful SQL equals a stored verified query (ca
-specs/capabilities/agent-answers/spec.md:149-154  R36 An answer with data records SHALL offer "Save as verified query" (thum
-specs/capabilities/agent-answers/spec.md:156-173  ### Careful mode (cross-check)
-specs/capabilities/agent-answers/spec.md:158-158  R37 Careful mode is asked for per run (the `careful` option of a run's tur
-specs/capabilities/agent-answers/spec.md:159-164  R38 In careful mode, before `done`, the system SHALL check the turn's last
-specs/capabilities/agent-answers/spec.md:165-172  R39 The cross-check chip SHALL read "Cross-checked" (agree), "Cross-check
-specs/capabilities/agent-answers/spec.md:173-173  R40 A failing cross-check SHALL NOT lose the answer. A turn with no succes
-specs/capabilities/agent-answers/spec.md:175-183  ### Clarification
-specs/capabilities/agent-answers/spec.md:177-177  R41 The assistant SHALL ask at most one clarifying question per user quest
-specs/capabilities/agent-answers/spec.md:178-178  R42 A clarification SHALL end the turn immediately: the model stops. A cla
-specs/capabilities/agent-answers/spec.md:179-182  R43 Only the latest clarification card SHALL be actionable. Its controls:
-specs/capabilities/agent-answers/spec.md:183-183  R44 When the user answers a clarification, the system SHALL give the model
-specs/capabilities/agent-answers/spec.md:185-187  ### Errors
-specs/capabilities/agent-answers/spec.md:187-187  R45 Retired (1.23.27). The chat error bubble, its toast and **Retry** went
-specs/capabilities/agent-answers/spec.md:189-193  ### Memory and continuity
-specs/capabilities/agent-answers/spec.md:191-191  R46 Each session SHALL have its own persistent agent memory thread. Each t
-specs/capabilities/agent-answers/spec.md:192-192  R47 When a session has a transcript but no memory thread (created before m
-specs/capabilities/agent-answers/spec.md:193-193  R48 Background work (grounding pass, SQL repair, cross-check, visual desig
-specs/capabilities/agent-answers/spec.md:195-198  ### Retired chat rules
-specs/capabilities/agent-answers/spec.md:197-197  R50 Retired (1.23.27). The empty chat's welcome block and its starter prom
-specs/capabilities/agent-answers/spec.md:198-198  R51 Moved to past-chats R66 (the history strip of a transcript; see ../pas
-specs/capabilities/agent-answers/spec.md:200-217  ### Sessions started from an agent
-specs/capabilities/agent-answers/spec.md:204-204  R52 Retired (1.24.12). **Start chat** (on a workflow, never on an agent) c
-specs/capabilities/agent-answers/spec.md:205-205  R53 A session started from an agent SHALL keep the datasets it was created
-specs/capabilities/agent-answers/spec.md:206-212  R54 Every assistant call made for a session bound to a user agent that sti
-specs/capabilities/agent-answers/spec.md:213-213  R55 An agent's instructions SHALL NOT relax any rule enforced in code: the
-specs/capabilities/agent-answers/spec.md:214-214  R56 A model override SHALL name a model or deployment of the configured pr
-specs/capabilities/agent-answers/spec.md:215-215  R58 Retired (1.23.27). The welcome block of a session bound to an agent we
-specs/capabilities/agent-answers/spec.md:216-216  R61 A session bound to a built-in agent (today the Data Readiness Agent an
-specs/capabilities/agent-answers/spec.md:217-217  R64 Retired (1.24.12). The new-session screen, with its **Workflow** field
-specs/capabilities/agent-answers/spec.md:219-231  ## Edge cases and errors
-specs/capabilities/agent-answers/spec.md:233-241  ## Contracts
-specs/capabilities/agent-answers/spec.md:243-255  ## UI
-specs/capabilities/agent-answers/spec.md:257-456  ## Flows
-specs/capabilities/agent-answers/spec.md:259-282  ### Feature: Chat and visuals
-specs/capabilities/agent-answers/spec.md:284-374  ### Feature: Chat answers and reliability signals
-specs/capabilities/agent-answers/spec.md:376-410  ### Feature: Sessions started from an agent
-specs/capabilities/agent-answers/spec.md:412-418  ### Feature: Page, sort and filter a query's result
-specs/capabilities/agent-answers/spec.md:420-426  ### Feature: Every workflow whose answer ran queries gets the query inspector
-specs/capabilities/agent-answers/spec.md:428-434  ### Feature: Filter a query's result in words
-specs/capabilities/agent-answers/spec.md:436-456  ### Feature: Skills the assistant is given
-specs/capabilities/agent-answers/spec.md:458-467  ## Acceptance
+specs/capabilities/agent-answers/spec.md:19-25  R12 While a turn runs, the system SHALL stream, in order of arrival:
+specs/capabilities/agent-answers/spec.md:26-31  R13 While a turn runs, the Run page SHALL show a "Thinking" block with:
+specs/capabilities/agent-answers/spec.md:32-32  R14 Retired (1.23.27). The chat replaced its transcript with the persisted
+specs/capabilities/agent-answers/spec.md:33-33  R15 Retired (1.23.27). The one-turn-per-session rule and the "Stop respons
+specs/capabilities/agent-answers/spec.md:34-34  R16 Stopping a run SHALL abort the turn on the server. The server persists
+specs/capabilities/agent-answers/spec.md:35-35  R17 An agent SHALL use at most its own step limit of model steps per turn
+specs/capabilities/agent-answers/spec.md:36-36  R18 If a turn ends with no answer text, the system SHALL run one extra too
+specs/capabilities/agent-answers/spec.md:37-37  R19 Retired (2026-11-26, ADR-0059). The grounding pass (a corrective pass
+specs/capabilities/agent-answers/spec.md:38-38  R20 Retired (2026-11-26, ADR-0059). A visual-only turn (and the tools that
+specs/capabilities/agent-answers/spec.md:39-39  R21 Retired (1.23.27). A same-session refresh that must not disturb an in-
+specs/capabilities/agent-answers/spec.md:41-58  ### Grounding and tools
+specs/capabilities/agent-answers/spec.md:43-51  R22 An agent SHALL only query entities from the session's datasets. It wor
+specs/capabilities/agent-answers/spec.md:52-52  R23 Every row-sampling or SQL tool call SHALL carry a rationale: one or tw
+specs/capabilities/agent-answers/spec.md:53-58  R24 Each turn's context SHALL give the agent:
+specs/capabilities/agent-answers/spec.md:60-71  ### SQL repair (execution-guided)
+specs/capabilities/agent-answers/spec.md:62-62  R25 When the datasource engine rejects a statement, the system SHALL hand
+specs/capabilities/agent-answers/spec.md:63-69  R26 The system SHALL NOT attempt repair when:
+specs/capabilities/agent-answers/spec.md:70-70  R27 When a repair succeeded, the system SHALL record and show the *correct
+specs/capabilities/agent-answers/spec.md:71-71  R28 An empty result SHALL NOT trigger repair. The model is told to verify
+specs/capabilities/agent-answers/spec.md:73-82  ### Result-quality warnings
+specs/capabilities/agent-answers/spec.md:75-82  R29 After every SQL run the system SHALL inspect the statement and its row
+specs/capabilities/agent-answers/spec.md:84-104  ### Persisted answer and provenance
+specs/capabilities/agent-answers/spec.md:86-91  R30 Each persisted answer SHALL carry:
+specs/capabilities/agent-answers/spec.md:92-92  R31 The interpretation line SHALL be built from the successful SQL runs on
+specs/capabilities/agent-answers/spec.md:93-98  R32 Under an answer, the chat SHALL show these blocks, each only when non-
+specs/capabilities/agent-answers/spec.md:99-103  R33 Unless the host shows the query inspector (R67), each entry in "Data u
+specs/capabilities/agent-answers/spec.md:104-104  R34 The chat SHALL offer "Copy message" on every user message and answer.
+specs/capabilities/agent-answers/spec.md:106-141  ### Query inspector
+specs/capabilities/agent-answers/spec.md:110-110  R67 A host turns the inspector on with the answer view's `queryInspector`
+specs/capabilities/agent-answers/spec.md:111-111  R68 Each persisted answer MAY carry `evidence`: one entry per `run_readonl
+specs/capabilities/agent-answers/spec.md:112-120  R69 In inspector mode each figure of the answer text SHALL carry a numbere
+specs/capabilities/agent-answers/spec.md:121-126  R70 Under the answer, in place of `How I worked this out` and `Data used`,
+specs/capabilities/agent-answers/spec.md:127-127  R71 The answer view in inspector mode SHALL list one **row** per `data` re
+specs/capabilities/agent-answers/spec.md:128-128  R72 An answer stored before the feature has `data` but no `evidence`: the
+specs/capabilities/agent-answers/spec.md:129-129  R73 Opening a query (a chip, a row or the coverage line's link) SHALL show
+specs/capabilities/agent-answers/spec.md:130-130  R74 `Step by step` shows the SQL as a funnel of business steps (`Start fro
+specs/capabilities/agent-answers/spec.md:131-131  R75 The size of each table a query reads is counted in code (`SELECT COUNT
+specs/capabilities/agent-answers/spec.md:132-132  R76 The `Result` tab SHALL first show the rows stored with the answer (at
+specs/capabilities/agent-answers/spec.md:133-133  R77 **Re-run** SHALL run the same statement again, with no repair, on the
+specs/capabilities/agent-answers/spec.md:134-134  R79 The `Result` tab SHALL have a pager: `Previous` and `Next` ask the ser
+specs/capabilities/agent-answers/spec.md:135-135  R80 Each column header of the `Result` tab SHALL be a button that sorts by
+specs/capabilities/agent-answers/spec.md:136-136  R81 The `Result` tab SHALL let the reader add column filters (`Add filter`
+specs/capabilities/agent-answers/spec.md:137-137  R82 In a query that can be paged, the `Result` tab SHALL offer `Filter in
+specs/capabilities/agent-answers/spec.md:138-138  R83 When the evidence of a query holds a `view` (an `explore_result` recor
+specs/capabilities/agent-answers/spec.md:139-139  R84 An answer that paged, filtered or sorted an earlier query with `explor
+specs/capabilities/agent-answers/spec.md:140-140  R85 After each table of the answer text whose figures a query holds, the a
+specs/capabilities/agent-answers/spec.md:141-141  R78 The explanation, the step counts and the evidence are written to the r
+specs/capabilities/agent-answers/spec.md:143-151  ### Verified badge and rating
+specs/capabilities/agent-answers/spec.md:145-145  R35 An answer whose last successful SQL equals a stored verified query (ca
+specs/capabilities/agent-answers/spec.md:146-151  R36 An answer with data records SHALL offer "Save as verified query" (thum
+specs/capabilities/agent-answers/spec.md:153-158  ### Careful mode (removed 2026-11-26)
+specs/capabilities/agent-answers/spec.md:155-155  R37 Retired (2026-11-26, ADR-0059). Careful mode (the `careful` option of
+specs/capabilities/agent-answers/spec.md:156-156  R38 Retired (2026-11-26, ADR-0059). The independent cross-check, the SQL-v
+specs/capabilities/agent-answers/spec.md:157-157  R39 Retired (2026-11-26, ADR-0059). The cross-check chip and its tooltips
+specs/capabilities/agent-answers/spec.md:158-158  R40 Retired (2026-11-26, ADR-0059). No pass can lose or change an answer a
+specs/capabilities/agent-answers/spec.md:160-168  ### Clarification
+specs/capabilities/agent-answers/spec.md:162-162  R41 An agent SHALL ask at most one clarifying question per user question,
+specs/capabilities/agent-answers/spec.md:163-163  R42 A clarification SHALL end the turn immediately: the model stops. A cla
+specs/capabilities/agent-answers/spec.md:164-167  R43 Only the latest clarification card SHALL be actionable. Its controls:
+specs/capabilities/agent-answers/spec.md:168-168  R44 When the user answers a clarification, the system SHALL give the model
+specs/capabilities/agent-answers/spec.md:170-172  ### Errors
+specs/capabilities/agent-answers/spec.md:172-172  R45 Retired (1.23.27). The chat error bubble, its toast and **Retry** went
+specs/capabilities/agent-answers/spec.md:174-178  ### Memory and continuity
+specs/capabilities/agent-answers/spec.md:176-176  R46 Each session SHALL have its own persistent agent memory thread. Each t
+specs/capabilities/agent-answers/spec.md:177-177  R47 When a session has a transcript but no memory thread (created before m
+specs/capabilities/agent-answers/spec.md:178-178  R48 Background work (SQL repair) SHALL NOT write into the session's memory
+specs/capabilities/agent-answers/spec.md:180-183  ### Retired chat rules
+specs/capabilities/agent-answers/spec.md:182-182  R50 Retired (1.23.27). The empty chat's welcome block and its starter prom
+specs/capabilities/agent-answers/spec.md:183-183  R51 Moved to past-chats R66 (the history strip of a transcript; see ../pas
+specs/capabilities/agent-answers/spec.md:185-203  ### Sessions started from an agent
+specs/capabilities/agent-answers/spec.md:189-189  R52 Retired (1.24.12). **Start chat** (on a workflow, never on an agent) c
+specs/capabilities/agent-answers/spec.md:190-190  R53 A session started from an agent SHALL keep the datasets it was created
+specs/capabilities/agent-answers/spec.md:191-197  R54 A user agent runs only as its draft preview, Try it, on **Elena** (ADR
+specs/capabilities/agent-answers/spec.md:198-198  R55 An agent's instructions SHALL NOT relax any rule enforced in code: the
+specs/capabilities/agent-answers/spec.md:199-199  R56 A model override SHALL name a model or deployment of the configured pr
+specs/capabilities/agent-answers/spec.md:200-200  R58 Retired (1.23.27). The welcome block of a session bound to an agent we
+specs/capabilities/agent-answers/spec.md:201-201  R59 A user agent that waits SHALL wait inside Try it: when Elena asks the
+specs/capabilities/agent-answers/spec.md:202-202  R61 A session bound to a built-in agent (today Insights Analyst, R52) SHAL
+specs/capabilities/agent-answers/spec.md:203-203  R64 Retired (1.24.12). The new-session screen, with its **Workflow** field
+specs/capabilities/agent-answers/spec.md:205-217  ## Edge cases and errors
+specs/capabilities/agent-answers/spec.md:219-227  ## Contracts
+specs/capabilities/agent-answers/spec.md:229-241  ## UI
+specs/capabilities/agent-answers/spec.md:243-433  ## Flows
+specs/capabilities/agent-answers/spec.md:245-267  ### Feature: Chat and visuals
+specs/capabilities/agent-answers/spec.md:269-359  ### Feature: Chat answers and reliability signals
+specs/capabilities/agent-answers/spec.md:361-395  ### Feature: Sessions started from an agent
+specs/capabilities/agent-answers/spec.md:397-403  ### Feature: Page, sort and filter a query's result
+specs/capabilities/agent-answers/spec.md:405-411  ### Feature: Filter a query's result in words
+specs/capabilities/agent-answers/spec.md:413-433  ### Feature: Skills the assistant is given
+specs/capabilities/agent-answers/spec.md:435-443  ## Acceptance
 
-specs/capabilities/agent-panel/spec.md:5-15  ## Concepts
-specs/capabilities/agent-panel/spec.md:17-58  ## Rules
-specs/capabilities/agent-panel/spec.md:19-22  ### The tool
-specs/capabilities/agent-panel/spec.md:21-21  R1 Every agent SHALL be able to call the tool `show_in_panel`: the assist
-specs/capabilities/agent-panel/spec.md:22-22  R2 The tool SHALL take a `kind` (`file`, `document`, `table` or `visual`)
-specs/capabilities/agent-panel/spec.md:24-31  ### What each kind shows
-specs/capabilities/agent-panel/spec.md:26-26  R3 `file` SHALL show a text file of the session workspace by its workspac
-specs/capabilities/agent-panel/spec.md:27-27  R4 `document` SHALL show Markdown the agent composes, up to 50,000 charac
-specs/capabilities/agent-panel/spec.md:28-28  R5 `table` SHALL show a query result of the current turn, chosen by its n
-specs/capabilities/agent-panel/spec.md:29-29  R6 `visual` SHALL bring an existing visual of the session back into the p
-specs/capabilities/agent-panel/spec.md:30-31  R7 Retired. The kind `phases` and the tracker in the panel moved into the
-specs/capabilities/agent-panel/spec.md:33-37  ### The workflow section
-specs/capabilities/agent-panel/spec.md:35-36  R8 An agent's instructions MAY contain a **workflow section**: a line tha
-specs/capabilities/agent-panel/spec.md:37-37  R9 Retired (2026-11-12). The RFP Builder's stage auto-drive of the workfl
-specs/capabilities/agent-panel/spec.md:39-42  ### History and download
-specs/capabilities/agent-panel/spec.md:41-41  R10 Every item shown SHALL be kept in the session as a panel item with the
-specs/capabilities/agent-panel/spec.md:42-42  R11 The user SHALL be able to download what the panel shows when it is a f
-specs/capabilities/agent-panel/spec.md:44-46  ### Opening and restoring
-specs/capabilities/agent-panel/spec.md:46-46  R12 The panel SHALL open, if collapsed, and show the item as soon as the a
-specs/capabilities/agent-panel/spec.md:48-58  ### The workflow bar
-specs/capabilities/agent-panel/spec.md:50-50  R13 Every agent SHALL be able to call the tool `update_workflow`, always o
-specs/capabilities/agent-panel/spec.md:51-51  R14 Where the steps come from. An agent whose prompt has a workflow sectio
-specs/capabilities/agent-panel/spec.md:52-52  R15 One workflow state. `update_workflow` and a workflow-backed agent's tu
-specs/capabilities/agent-panel/spec.md:53-53  R16 The **workflow bar** SHALL be shown in the session's chat view directl
-specs/capabilities/agent-panel/spec.md:54-55  R17 The **next-step row** is ONE line. When the step to do next has an act
-specs/capabilities/agent-panel/spec.md:56-56  R18 The user SHALL be able to fold the bar with the button `Hide user jour
-specs/capabilities/agent-panel/spec.md:57-57  R19 The stream SHALL carry a `workflow` event with the whole workflow view
-specs/capabilities/agent-panel/spec.md:58-58  R20 Retired (2026-11-12). The RFP stage auto-drive's note and `waiting` cl
-specs/capabilities/agent-panel/spec.md:60-81  ## Edge cases and errors
-specs/capabilities/agent-panel/spec.md:83-88  ## Contracts
-specs/capabilities/agent-panel/spec.md:90-99  ## UI
-specs/capabilities/agent-panel/spec.md:101-138  ## Flows
-specs/capabilities/agent-panel/spec.md:103-138  ### Feature: Agent panel
-specs/capabilities/agent-panel/spec.md:140-151  ## Acceptance
+specs/capabilities/agent-panel/spec.md:7-17  ## Concepts
+specs/capabilities/agent-panel/spec.md:19-60  ## Rules
+specs/capabilities/agent-panel/spec.md:21-24  ### The tool
+specs/capabilities/agent-panel/spec.md:23-23  R1 Retired (2026-11-26, ADR-0059). No agent has `show_in_panel` any more;
+specs/capabilities/agent-panel/spec.md:24-24  R2 Retired (2026-11-26, ADR-0059) with the tool. The item kinds `file`, `
+specs/capabilities/agent-panel/spec.md:26-33  ### What each kind shows
+specs/capabilities/agent-panel/spec.md:28-28  R3 `file` SHALL show a text file of the session workspace by its workspac
+specs/capabilities/agent-panel/spec.md:29-29  R4 `document` SHALL show Markdown the agent composes, up to 50,000 charac
+specs/capabilities/agent-panel/spec.md:30-30  R5 `table` SHALL show a query result of the current turn, chosen by its n
+specs/capabilities/agent-panel/spec.md:31-31  R6 `visual` SHALL bring an existing visual of the session back into the p
+specs/capabilities/agent-panel/spec.md:32-33  R7 Retired. The kind `phases` and the tracker in the panel moved into the
+specs/capabilities/agent-panel/spec.md:35-39  ### The workflow section
+specs/capabilities/agent-panel/spec.md:37-38  R8 An agent's instructions MAY contain a **workflow section**: a line tha
+specs/capabilities/agent-panel/spec.md:39-39  R9 Retired (2026-11-12). The RFP Builder's stage auto-drive of the workfl
+specs/capabilities/agent-panel/spec.md:41-44  ### History and download
+specs/capabilities/agent-panel/spec.md:43-43  R10 Every item shown SHALL be kept in the session as a panel item with the
+specs/capabilities/agent-panel/spec.md:44-44  R11 The user SHALL be able to download what the panel shows when it is a f
+specs/capabilities/agent-panel/spec.md:46-48  ### Opening and restoring
+specs/capabilities/agent-panel/spec.md:48-48  R12 The panel SHALL open, if collapsed, and show the item as soon as the a
+specs/capabilities/agent-panel/spec.md:50-60  ### The workflow bar
+specs/capabilities/agent-panel/spec.md:52-52  R13 Retired (2026-11-26, ADR-0059). No agent has `update_workflow` any mor
+specs/capabilities/agent-panel/spec.md:53-53  R14 Where the steps come from. An agent whose prompt has a workflow sectio
+specs/capabilities/agent-panel/spec.md:54-54  R15 One workflow state. `update_workflow` and a workflow-backed agent's tu
+specs/capabilities/agent-panel/spec.md:55-55  R16 The **workflow bar** SHALL be shown in the session's chat view directl
+specs/capabilities/agent-panel/spec.md:56-57  R17 The **next-step row** is ONE line. When the step to do next has an act
+specs/capabilities/agent-panel/spec.md:58-58  R18 The user SHALL be able to fold the bar with the button `Hide workflow`
+specs/capabilities/agent-panel/spec.md:59-59  R19 The stream SHALL carry a `workflow` event with the whole workflow view
+specs/capabilities/agent-panel/spec.md:60-60  R20 Retired (2026-11-12). The RFP stage auto-drive's note and `waiting` cl
+specs/capabilities/agent-panel/spec.md:62-83  ## Edge cases and errors
+specs/capabilities/agent-panel/spec.md:85-90  ## Contracts
+specs/capabilities/agent-panel/spec.md:92-101  ## UI
+specs/capabilities/agent-panel/spec.md:103-139  ## Flows
+specs/capabilities/agent-panel/spec.md:105-139  ### Feature: Agent panel
+specs/capabilities/agent-panel/spec.md:141-152  ## Acceptance
 
 specs/capabilities/agents-evals/spec.md:5-39  ## Concepts
-specs/capabilities/agents-evals/spec.md:41-726  ## Rules
+specs/capabilities/agents-evals/spec.md:41-749  ## Rules
 specs/capabilities/agents-evals/spec.md:44-44  R1 The **Agent personas** screen SHALL be the Agent Hub. It SHALL show th
 specs/capabilities/agents-evals/spec.md:45-45  R2 Search SHALL match the trimmed query, case-insensitively, as a substri
 specs/capabilities/agents-evals/spec.md:46-46  R3 Every section SHALL show all its cards; there is no `Show more` or `Sh
@@ -539,246 +539,246 @@ specs/capabilities/agents-evals/spec.md:53-53  R6 The Job Description tab (the a
 specs/capabilities/agents-evals/spec.md:54-54  R7 The Memory tab SHALL show, for an agent with memory: "Recent messages
 specs/capabilities/agents-evals/spec.md:55-55  R8 Requesting an agent that does not exist SHALL fail with `Agent "<key>"
 specs/capabilities/agents-evals/spec.md:56-58  R9 The system SHALL tolerate an agent whose prompt, tools, memory or mode
-specs/capabilities/agents-evals/spec.md:59-59  R10 Only the assistant, Insights Analyst, the Query Explainer, the Result
-specs/capabilities/agents-evals/spec.md:60-60  R11 The system SHALL provide these sets, each bound to one sample fixture,
-specs/capabilities/agents-evals/spec.md:61-61  R12 Each set SHALL carry a name, a description of what it covers and what
-specs/capabilities/agents-evals/spec.md:62-62  R13 The Evals tab SHALL open on the list of sets, each showing its name, "
-specs/capabilities/agents-evals/spec.md:63-63  R14 An open set SHALL show "<N> questions in <set name>. Each check must s
-specs/capabilities/agents-evals/spec.md:64-64  R15 Each question row SHALL show a tick box (labelled "Run: <question>"),
-specs/capabilities/agents-evals/spec.md:65-67  R16 Select all SHALL tick every question of the open set when not all are
-specs/capabilities/agents-evals/spec.md:68-68  R17 The datasource picker SHALL list every configured datasource as "<name
-specs/capabilities/agents-evals/spec.md:69-69  R18 The run button SHALL read "Run <N> selected" with N the number of tick
-specs/capabilities/agents-evals/spec.md:70-80  R19 Starting a run SHALL send the chosen datasource, the ids of the ticked
-specs/capabilities/agents-evals/spec.md:81-81  R20 The dataset preflight SHALL require that: the datasets belong to exact
-specs/capabilities/agents-evals/spec.md:82-82  R21 All datasets bound to the chosen datasource SHALL be in scope for the
-specs/capabilities/agents-evals/spec.md:83-85  R22 A successful start SHALL record a run with status `running`, the quest
-specs/capabilities/agents-evals/spec.md:86-86  R23 A run SHALL execute the questions one at a time, in set order, never i
-specs/capabilities/agents-evals/spec.md:87-87  R24 Each question SHALL run the assistant exactly as a chat turn would: sc
-specs/capabilities/agents-evals/spec.md:88-88  R25 The system SHALL record each question's result as soon as it finishes
-specs/capabilities/agents-evals/spec.md:89-89  R26 While running, the app SHALL poll the run every 1.5 seconds (from a ba
-specs/capabilities/agents-evals/spec.md:90-90  R27 A run SHALL end `completed` when every ticked question has a result (i
-specs/capabilities/agents-evals/spec.md:91-93  R28 At most one run SHALL be active per agent for each user (two users MAY
-specs/capabilities/agents-evals/spec.md:94-94  R29 A question SHALL pass only if it has at least one scored check and eve
-specs/capabilities/agents-evals/spec.md:95-101  R30 The system SHALL offer these kinds of check, combined per question:
-specs/capabilities/agents-evals/spec.md:102-102  R31 The result-set match SHALL run the reference query read-only on the da
-specs/capabilities/agents-evals/spec.md:103-103  R32 When the run's judge option lets it run on a question (R145), the LLM
-specs/capabilities/agents-evals/spec.md:104-106  R33 Tool inputs and outputs recorded in a trace SHALL be truncated to 2,00
-specs/capabilities/agents-evals/spec.md:107-107  R34 The **Executions** sub-tab SHALL list past and in-flight runs of the a
-specs/capabilities/agents-evals/spec.md:108-108  R35 Each execution SHALL show a status icon (spinner while running, green
-specs/capabilities/agents-evals/spec.md:109-109  R36 Each execution SHALL offer a download button (**Download as Markdown**
-specs/capabilities/agents-evals/spec.md:110-110  R37 The Details panel SHALL show, for the selected question: the question
-specs/capabilities/agents-evals/spec.md:111-111  R38 The Markdown report of a run SHALL contain, in order: `# Eval run — <a
-specs/capabilities/agents-evals/spec.md:112-114  R39 Downloading a run that does not exist SHALL fail with `Eval run "<id>"
-specs/capabilities/agents-evals/spec.md:115-115  R40 When a run completes, the system SHALL compare its per-question verdic
-specs/capabilities/agents-evals/spec.md:116-118  R41 The report SHALL show the comparison as `## Compared to previous run`
-specs/capabilities/agents-evals/spec.md:119-119  R42 The same suite SHALL also be runnable without the UI from the command
-specs/capabilities/agents-evals/spec.md:121-283  ### Eval suite content
-specs/capabilities/agents-evals/spec.md:273-273  R43 A user agent SHALL be a stored configuration of the assistant with: a
-specs/capabilities/agents-evals/spec.md:274-274  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
-specs/capabilities/agents-evals/spec.md:275-275  R45 Publishing SHALL require a name and at least one dataset, else `Select
-specs/capabilities/agents-evals/spec.md:276-276  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
-specs/capabilities/agents-evals/spec.md:277-277  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
-specs/capabilities/agents-evals/spec.md:278-278  R48 The agent catalogue SHALL list built-in and user agents together. Each
-specs/capabilities/agents-evals/spec.md:279-279  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
-specs/capabilities/agents-evals/spec.md:280-280  R50 Deleting a user agent SHALL remove only its definition. Sessions that
-specs/capabilities/agents-evals/spec.md:281-281  R51 Saving a draft, publishing, deleting or pinning an agent that does not
-specs/capabilities/agents-evals/spec.md:282-282  R52 User agents SHALL persist across restarts of the backend.
-specs/capabilities/agents-evals/spec.md:283-283  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
-specs/capabilities/agents-evals/spec.md:285-310  ### Agent editor
-specs/capabilities/agents-evals/spec.md:287-287  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
-specs/capabilities/agents-evals/spec.md:288-298  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
-specs/capabilities/agents-evals/spec.md:299-299  R56 **Save** SHALL store the form as the draft, creating the agent on its
-specs/capabilities/agents-evals/spec.md:300-300  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
-specs/capabilities/agents-evals/spec.md:301-301  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
-specs/capabilities/agents-evals/spec.md:302-302  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
-specs/capabilities/agents-evals/spec.md:303-308  R60 **Try it** tests a user agent's **draft** by running it once, the way
-specs/capabilities/agents-evals/spec.md:309-309  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
-specs/capabilities/agents-evals/spec.md:310-310  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
-specs/capabilities/agents-evals/spec.md:312-322  ### Skills tab
-specs/capabilities/agents-evals/spec.md:314-318  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
-specs/capabilities/agents-evals/spec.md:319-319  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
-specs/capabilities/agents-evals/spec.md:320-320  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
-specs/capabilities/agents-evals/spec.md:321-321  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
-specs/capabilities/agents-evals/spec.md:322-322  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
-specs/capabilities/agents-evals/spec.md:324-334  ### Skill library
-specs/capabilities/agents-evals/spec.md:328-328  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
-specs/capabilities/agents-evals/spec.md:329-329  R69 The library's **Your skills** section (R75) SHALL list the user's skil
-specs/capabilities/agents-evals/spec.md:330-330  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
-specs/capabilities/agents-evals/spec.md:331-331  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
-specs/capabilities/agents-evals/spec.md:332-332  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
-specs/capabilities/agents-evals/spec.md:333-333  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
-specs/capabilities/agents-evals/spec.md:334-334  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
-specs/capabilities/agents-evals/spec.md:336-345  ### Built-in skills
-specs/capabilities/agents-evals/spec.md:340-340  R75 The skills library SHALL show two sections: **Your skills** (R69) and
-specs/capabilities/agents-evals/spec.md:341-341  R76 A built-in row SHALL open the **built-in skill editor**: Description,
-specs/capabilities/agents-evals/spec.md:342-342  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
-specs/capabilities/agents-evals/spec.md:343-343  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
-specs/capabilities/agents-evals/spec.md:344-344  R79 When a modified built-in's shipped version has changed since the overr
-specs/capabilities/agents-evals/spec.md:345-345  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
-specs/capabilities/agents-evals/spec.md:347-356  ### Links
-specs/capabilities/agents-evals/spec.md:351-351  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
-specs/capabilities/agents-evals/spec.md:352-352  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
-specs/capabilities/agents-evals/spec.md:353-353  R83 Before the model sees them, every link SHALL become a plain mention: `
-specs/capabilities/agents-evals/spec.md:354-354  R84 In the skill editor the menu SHALL list tools only and the only button
-specs/capabilities/agents-evals/spec.md:355-355  R85 An agent saved before links, whose draft has no `tools`, or has `tools
-specs/capabilities/agents-evals/spec.md:356-356  R86 Read-only views of text with links (the Job Description tab for a user
-specs/capabilities/agents-evals/spec.md:358-364  ### Tools and LLM Config tabs
-specs/capabilities/agents-evals/spec.md:362-362  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
-specs/capabilities/agents-evals/spec.md:363-363  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
-specs/capabilities/agents-evals/spec.md:364-364  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
-specs/capabilities/agents-evals/spec.md:366-387  ### Agent page tabs
-specs/capabilities/agents-evals/spec.md:370-371  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
-specs/capabilities/agents-evals/spec.md:372-372  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
-specs/capabilities/agents-evals/spec.md:373-373  R92 On a user agent, the **Job Description** tab SHALL show the assistant'
-specs/capabilities/agents-evals/spec.md:374-380  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
-specs/capabilities/agents-evals/spec.md:381-381  R94 Leaving the agent page, or switching to another agent or tab, with an
-specs/capabilities/agents-evals/spec.md:382-386  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
-specs/capabilities/agents-evals/spec.md:387-387  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
-specs/capabilities/agents-evals/spec.md:389-401  ### Built-in agents' system prompts
-specs/capabilities/agents-evals/spec.md:393-393  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
-specs/capabilities/agents-evals/spec.md:394-394  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
-specs/capabilities/agents-evals/spec.md:395-395  R99 The assistant's editor SHALL be the link editor of R81, limited to too
-specs/capabilities/agents-evals/spec.md:396-396  R100 The assistant's editor SHALL show the read-only note `The ## Tools lis
-specs/capabilities/agents-evals/spec.md:397-397  R101 **Save job description** SHALL store the override and show the backend
-specs/capabilities/agents-evals/spec.md:398-398  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
-specs/capabilities/agents-evals/spec.md:399-399  R103 A save or a reset SHALL apply to the next call of every session, user
-specs/capabilities/agents-evals/spec.md:400-400  R104 When a modified prompt's shipped text has changed since the override w
-specs/capabilities/agents-evals/spec.md:401-401  R105 The Job Description tab of an Official agent (the assistant and Insigh
-specs/capabilities/agents-evals/spec.md:403-420  ### Retired agents
-specs/capabilities/agents-evals/spec.md:405-405  R106 Retired (1.23.8): the four showcase agents were removed from the app.
-specs/capabilities/agents-evals/spec.md:406-410  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
-specs/capabilities/agents-evals/spec.md:411-411  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
-specs/capabilities/agents-evals/spec.md:412-415  R109 The agent detail's header SHALL carry the line **Used in** under the i
-specs/capabilities/agents-evals/spec.md:416-416  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
-specs/capabilities/agents-evals/spec.md:417-417  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
-specs/capabilities/agents-evals/spec.md:418-418  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
-specs/capabilities/agents-evals/spec.md:419-419  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
-specs/capabilities/agents-evals/spec.md:420-420  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
-specs/capabilities/agents-evals/spec.md:422-449  ### Question bank files and the validator
-specs/capabilities/agents-evals/spec.md:424-424  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
-specs/capabilities/agents-evals/spec.md:425-432  R248 The system SHALL refuse to start, with an error naming the file and th
-specs/capabilities/agents-evals/spec.md:433-433  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
-specs/capabilities/agents-evals/spec.md:434-434  R250 The system SHALL offer a **validator**, run from the command line with
-specs/capabilities/agents-evals/spec.md:435-435  R251 The command-line run of R42 SHALL take exactly one selection: a set id
-specs/capabilities/agents-evals/spec.md:436-437  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
-specs/capabilities/agents-evals/spec.md:438-438  R253 A whole-workflow target (the `insights-analyst` target, [agents.md](..
-specs/capabilities/agents-evals/spec.md:439-439  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
-specs/capabilities/agents-evals/spec.md:440-440  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
-specs/capabilities/agents-evals/spec.md:441-441  R256 A target MAY declare a case **not applicable**: one that takes away a
-specs/capabilities/agents-evals/spec.md:442-442  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
-specs/capabilities/agents-evals/spec.md:443-443  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
-specs/capabilities/agents-evals/spec.md:444-444  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
-specs/capabilities/agents-evals/spec.md:445-445  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
-specs/capabilities/agents-evals/spec.md:446-446  R261 A failed question **broke at** the first step, in run order (Plan, Ana
-specs/capabilities/agents-evals/spec.md:447-447  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
-specs/capabilities/agents-evals/spec.md:448-448  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
-specs/capabilities/agents-evals/spec.md:449-449  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
-specs/capabilities/agents-evals/spec.md:451-478  ### REST samples and the REST-only set
-specs/capabilities/agents-evals/spec.md:455-472  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
-specs/capabilities/agents-evals/spec.md:473-473  R165 A run SHALL select the API variant through its datasource. Each server
-specs/capabilities/agents-evals/spec.md:474-474  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
-specs/capabilities/agents-evals/spec.md:475-475  R167 `down-shirt-number` SHALL have no reference query, because it could ne
-specs/capabilities/agents-evals/spec.md:476-476  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
-specs/capabilities/agents-evals/spec.md:477-477  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
-specs/capabilities/agents-evals/spec.md:478-478  R170 The `next-url` variant serves a paging style the connector cannot foll
-specs/capabilities/agents-evals/spec.md:480-507  ### Databricks samples and the Databricks-only set
-specs/capabilities/agents-evals/spec.md:484-484  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
-specs/capabilities/agents-evals/spec.md:485-485  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
-specs/capabilities/agents-evals/spec.md:486-486  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
-specs/capabilities/agents-evals/spec.md:487-487  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
-specs/capabilities/agents-evals/spec.md:488-488  R188 A unit test SHALL hold every Databricks reference of every set, withou
-specs/capabilities/agents-evals/spec.md:489-504  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
-specs/capabilities/agents-evals/spec.md:505-505  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
-specs/capabilities/agents-evals/spec.md:506-506  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
-specs/capabilities/agents-evals/spec.md:507-507  R192 A Databricks reference SHALL be written with the canonical catalog ``
-specs/capabilities/agents-evals/spec.md:509-515  ### Dialect references
-specs/capabilities/agents-evals/spec.md:511-511  R204 Every case of the World Cup bank and the finance and marketing analyti
-specs/capabilities/agents-evals/spec.md:512-512  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
-specs/capabilities/agents-evals/spec.md:513-513  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
-specs/capabilities/agents-evals/spec.md:514-514  R207 A bank SHALL have one variant per datasource kind whose sample is in t
-specs/capabilities/agents-evals/spec.md:515-515  R208 Each SQLite reference SHALL be checked before it is committed by runni
-specs/capabilities/agents-evals/spec.md:517-578  ### Deterministic checks
-specs/capabilities/agents-evals/spec.md:519-523  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
-specs/capabilities/agents-evals/spec.md:524-524  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
-specs/capabilities/agents-evals/spec.md:525-525  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
-specs/capabilities/agents-evals/spec.md:526-544  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
-specs/capabilities/agents-evals/spec.md:545-551  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
-specs/capabilities/agents-evals/spec.md:552-552  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
-specs/capabilities/agents-evals/spec.md:553-558  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
-specs/capabilities/agents-evals/spec.md:559-559  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
-specs/capabilities/agents-evals/spec.md:560-560  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
-specs/capabilities/agents-evals/spec.md:561-561  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
-specs/capabilities/agents-evals/spec.md:562-562  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:563-563  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
-specs/capabilities/agents-evals/spec.md:564-567  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
-specs/capabilities/agents-evals/spec.md:568-568  R125 Every check in a question bank file MAY name the criterion it measures
-specs/capabilities/agents-evals/spec.md:569-578  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
-specs/capabilities/agents-evals/spec.md:580-598  ### Judge option, statuses and the run summary
-specs/capabilities/agents-evals/spec.md:584-584  R144 A run SHALL take a **judge option**: `off`, the default when none is g
-specs/capabilities/agents-evals/spec.md:585-585  R145 The LLM judge SHALL run on a question that has a rubric only when the
-specs/capabilities/agents-evals/spec.md:586-586  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
-specs/capabilities/agents-evals/spec.md:587-587  R147 Every question result SHALL carry its case's **category** when the cas
-specs/capabilities/agents-evals/spec.md:588-592  R148 Every run SHALL carry a **summary** of its finished results, updated a
-specs/capabilities/agents-evals/spec.md:593-593  R149 An open set's run controls SHALL include a select labelled **Judge** w
-specs/capabilities/agents-evals/spec.md:594-594  R150 The eval sets of R12 SHALL serve every case with a category and a spli
-specs/capabilities/agents-evals/spec.md:595-595  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
-specs/capabilities/agents-evals/spec.md:596-596  R152 An execution with at least one finished question SHALL show, when expa
-specs/capabilities/agents-evals/spec.md:597-597  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
-specs/capabilities/agents-evals/spec.md:598-598  R154 The command-line run (R42) SHALL read the judge option from the settin
-specs/capabilities/agents-evals/spec.md:600-657  ### Repeats, dev and held-out, tokens and cost
-specs/capabilities/agents-evals/spec.md:604-604  R209 A run SHALL take a **repeats** option, the number of attempts per ques
-specs/capabilities/agents-evals/spec.md:605-605  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
-specs/capabilities/agents-evals/spec.md:606-606  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
-specs/capabilities/agents-evals/spec.md:607-607  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
-specs/capabilities/agents-evals/spec.md:608-613  R213 The run summary (R148) SHALL also carry:
-specs/capabilities/agents-evals/spec.md:614-614  R214 An open set's run controls SHALL include a select labelled **Repeats**
-specs/capabilities/agents-evals/spec.md:615-615  R215 Every question result SHALL carry its case's **split**, `dev` or `held
-specs/capabilities/agents-evals/spec.md:616-621  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
-specs/capabilities/agents-evals/spec.md:622-628  R217 The Details panel (R37) SHALL show, for a question that has a result:
-specs/capabilities/agents-evals/spec.md:629-638  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
-specs/capabilities/agents-evals/spec.md:639-645  R219 Each attempt SHALL record the **usage** of every model call made for i
-specs/capabilities/agents-evals/spec.md:646-646  R220 Prices SHALL come from the **price table** bundled with the app ([data
-specs/capabilities/agents-evals/spec.md:647-649  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
-specs/capabilities/agents-evals/spec.md:650-655  R222 The command-line run (R42) SHALL also read:
-specs/capabilities/agents-evals/spec.md:656-656  R223 A command-line run SHALL be saved as a run started in the app is ([dat
-specs/capabilities/agents-evals/spec.md:657-657  R224 An **exported run file**, the input of the loop tools (R225 to R228),
-specs/capabilities/agents-evals/spec.md:659-694  ### Improvement loop tools
-specs/capabilities/agents-evals/spec.md:663-663  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
-specs/capabilities/agents-evals/spec.md:664-671  R226 `eval:diff` SHALL then print:
-specs/capabilities/agents-evals/spec.md:672-679  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
-specs/capabilities/agents-evals/spec.md:680-684  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
-specs/capabilities/agents-evals/spec.md:685-685  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
-specs/capabilities/agents-evals/spec.md:686-694  R230 The leak check SHALL reject an added line that holds:
-specs/capabilities/agents-evals/spec.md:696-726  ### Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:700-700  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
-specs/capabilities/agents-evals/spec.md:701-701  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
-specs/capabilities/agents-evals/spec.md:702-702  R233 The memory questions SHALL live in one question bank file, `memory.jso
-specs/capabilities/agents-evals/spec.md:703-708  R234 A **memory case** SHALL carry:
-specs/capabilities/agents-evals/spec.md:709-709  R235 The loader SHALL refuse to start, naming the file and the case as R248
-specs/capabilities/agents-evals/spec.md:710-716  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
-specs/capabilities/agents-evals/spec.md:717-717  R237 The validator (R250) SHALL take a memory set like any set, with no mod
-specs/capabilities/agents-evals/spec.md:718-718  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
-specs/capabilities/agents-evals/spec.md:719-719  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
-specs/capabilities/agents-evals/spec.md:720-720  R240 The attempt SHALL then **probe**: it asks the probe question as every
-specs/capabilities/agents-evals/spec.md:721-721  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
-specs/capabilities/agents-evals/spec.md:722-722  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
-specs/capabilities/agents-evals/spec.md:723-723  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
-specs/capabilities/agents-evals/spec.md:724-724  R244 The criteria SHALL include a memory bucket after cost and latency: **M
-specs/capabilities/agents-evals/spec.md:725-725  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
-specs/capabilities/agents-evals/spec.md:726-726  R246 The report and the command line SHALL write the arm's memory after the
-specs/capabilities/agents-evals/spec.md:729-777  ## Edge cases and errors
-specs/capabilities/agents-evals/spec.md:779-791  ## Contracts
-specs/capabilities/agents-evals/spec.md:793-795  ## UI
-specs/capabilities/agents-evals/spec.md:797-2162  ## Flows
-specs/capabilities/agents-evals/spec.md:1279-1375  ### Feature: Agent skills
-specs/capabilities/agents-evals/spec.md:1377-1635  ### Feature: Agent editor
-specs/capabilities/agents-evals/spec.md:1637-1723  ### Feature: Skill library
-specs/capabilities/agents-evals/spec.md:1725-1957  ### Feature: Built-in agent prompts
-specs/capabilities/agents-evals/spec.md:1959-2043  ### Feature: Improvement loop tools
-specs/capabilities/agents-evals/spec.md:2045-2125  ### Feature: Memory arms and memory sets
-specs/capabilities/agents-evals/spec.md:2127-2162  ### Feature: Databricks samples
-specs/capabilities/agents-evals/spec.md:2164-2177  ## Acceptance
-specs/capabilities/agents-evals/spec.md:2179-2201  ## Open questions
+specs/capabilities/agents-evals/spec.md:59-59  R10 Only Elena (`insights-lead`), Dana (`data-readiness-assessor`, set `da
+specs/capabilities/agents-evals/spec.md:60-60  R11 The system SHALL provide the sets below, each bound to one sample fixt
+specs/capabilities/agents-evals/spec.md:61-62  R12 Each set SHALL carry a name, a description of what it covers and what
+specs/capabilities/agents-evals/spec.md:63-63  R13 The Evals tab SHALL open on the list of sets, each showing its name, "
+specs/capabilities/agents-evals/spec.md:64-64  R14 An open set SHALL show "<N> questions in <set name>. Each check must s
+specs/capabilities/agents-evals/spec.md:65-65  R15 Each question row SHALL show a tick box (labelled "Run: <question>"),
+specs/capabilities/agents-evals/spec.md:66-68  R16 Select all SHALL tick every question of the open set when not all are
+specs/capabilities/agents-evals/spec.md:69-69  R17 The datasource picker SHALL list every configured datasource as "<name
+specs/capabilities/agents-evals/spec.md:70-70  R18 The run button SHALL read "Run <N> selected" with N the number of tick
+specs/capabilities/agents-evals/spec.md:71-81  R19 Starting a run SHALL send the chosen datasource, the ids of the ticked
+specs/capabilities/agents-evals/spec.md:82-82  R20 The dataset preflight SHALL require that: the datasets belong to exact
+specs/capabilities/agents-evals/spec.md:83-83  R21 All datasets bound to the chosen datasource SHALL be in scope for the
+specs/capabilities/agents-evals/spec.md:84-86  R22 A successful start SHALL record a run with status `running`, the quest
+specs/capabilities/agents-evals/spec.md:87-87  R23 A run SHALL execute the questions one at a time, in set order, never i
+specs/capabilities/agents-evals/spec.md:88-88  R24 Each question of Elena's sets SHALL run her exactly as a conversation
+specs/capabilities/agents-evals/spec.md:89-89  R25 The system SHALL record each question's result as soon as it finishes
+specs/capabilities/agents-evals/spec.md:90-90  R26 While running, the app SHALL poll the run every 1.5 seconds (from a ba
+specs/capabilities/agents-evals/spec.md:91-91  R27 A run SHALL end `completed` when every ticked question has a result (i
+specs/capabilities/agents-evals/spec.md:92-94  R28 At most one run SHALL be active per agent for each user (two users MAY
+specs/capabilities/agents-evals/spec.md:95-95  R29 A question SHALL pass only if it has at least one scored check and eve
+specs/capabilities/agents-evals/spec.md:96-102  R30 The system SHALL offer these kinds of check, combined per question:
+specs/capabilities/agents-evals/spec.md:103-103  R31 The result-set match SHALL run the reference query read-only on the da
+specs/capabilities/agents-evals/spec.md:104-104  R32 When the run's judge option lets it run on a question (R145), the LLM
+specs/capabilities/agents-evals/spec.md:105-107  R33 Tool inputs and outputs recorded in a trace SHALL be truncated to 2,00
+specs/capabilities/agents-evals/spec.md:108-108  R34 The **Executions** sub-tab SHALL list past and in-flight runs of the a
+specs/capabilities/agents-evals/spec.md:109-109  R35 Each execution SHALL show a status icon (spinner while running, green
+specs/capabilities/agents-evals/spec.md:110-110  R36 Each execution SHALL offer a download button (**Download as Markdown**
+specs/capabilities/agents-evals/spec.md:111-111  R37 The Details panel SHALL show, for the selected question: the question
+specs/capabilities/agents-evals/spec.md:112-112  R38 The Markdown report of a run SHALL contain, in order: `# Eval run — <a
+specs/capabilities/agents-evals/spec.md:113-115  R39 Downloading a run that does not exist SHALL fail with `Eval run "<id>"
+specs/capabilities/agents-evals/spec.md:116-116  R40 When a run completes, the system SHALL compare its per-question verdic
+specs/capabilities/agents-evals/spec.md:117-119  R41 The report SHALL show the comparison as `## Compared to previous run`
+specs/capabilities/agents-evals/spec.md:120-120  R42 The same suite SHALL also be runnable without the UI from the command
+specs/capabilities/agents-evals/spec.md:122-293  ### Eval suite content
+specs/capabilities/agents-evals/spec.md:283-283  R43 A user agent SHALL be a stored configuration that runs on Elena (ADR-0
+specs/capabilities/agents-evals/spec.md:284-284  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
+specs/capabilities/agents-evals/spec.md:285-285  R45 Publishing SHALL require a name and at least one dataset, else `Select
+specs/capabilities/agents-evals/spec.md:286-286  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
+specs/capabilities/agents-evals/spec.md:287-287  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
+specs/capabilities/agents-evals/spec.md:288-288  R48 The agent catalogue SHALL list built-in and user agents together. Each
+specs/capabilities/agents-evals/spec.md:289-289  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
+specs/capabilities/agents-evals/spec.md:290-290  R50 Deleting a user agent SHALL remove only its definition. Sessions that
+specs/capabilities/agents-evals/spec.md:291-291  R51 Saving a draft, publishing, deleting or pinning an agent that does not
+specs/capabilities/agents-evals/spec.md:292-292  R52 User agents SHALL persist across restarts of the backend.
+specs/capabilities/agents-evals/spec.md:293-293  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
+specs/capabilities/agents-evals/spec.md:295-321  ### Agent editor
+specs/capabilities/agents-evals/spec.md:297-297  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
+specs/capabilities/agents-evals/spec.md:298-308  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
+specs/capabilities/agents-evals/spec.md:309-309  R56 **Save** SHALL store the form as the draft, creating the agent on its
+specs/capabilities/agents-evals/spec.md:310-310  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
+specs/capabilities/agents-evals/spec.md:311-311  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
+specs/capabilities/agents-evals/spec.md:312-312  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
+specs/capabilities/agents-evals/spec.md:313-319  R60 **Try it** tests a user agent's **draft** by running it once, the way
+specs/capabilities/agents-evals/spec.md:320-320  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
+specs/capabilities/agents-evals/spec.md:321-321  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
+specs/capabilities/agents-evals/spec.md:323-333  ### Skills tab
+specs/capabilities/agents-evals/spec.md:325-329  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
+specs/capabilities/agents-evals/spec.md:330-330  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
+specs/capabilities/agents-evals/spec.md:331-331  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
+specs/capabilities/agents-evals/spec.md:332-332  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
+specs/capabilities/agents-evals/spec.md:333-333  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
+specs/capabilities/agents-evals/spec.md:335-345  ### Skill library
+specs/capabilities/agents-evals/spec.md:339-339  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
+specs/capabilities/agents-evals/spec.md:340-340  R69 The library's **Your skills** section (R75) SHALL list the user's skil
+specs/capabilities/agents-evals/spec.md:341-341  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
+specs/capabilities/agents-evals/spec.md:342-342  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
+specs/capabilities/agents-evals/spec.md:343-343  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
+specs/capabilities/agents-evals/spec.md:344-344  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
+specs/capabilities/agents-evals/spec.md:345-345  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
+specs/capabilities/agents-evals/spec.md:347-356  ### Built-in skills
+specs/capabilities/agents-evals/spec.md:351-351  R75 The skills library SHALL show two sections: **Your skills** (R69) and
+specs/capabilities/agents-evals/spec.md:352-352  R76 A built-in row SHALL open the **built-in skill editor**: Description,
+specs/capabilities/agents-evals/spec.md:353-353  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
+specs/capabilities/agents-evals/spec.md:354-354  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
+specs/capabilities/agents-evals/spec.md:355-355  R79 When a modified built-in's shipped version has changed since the overr
+specs/capabilities/agents-evals/spec.md:356-356  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
+specs/capabilities/agents-evals/spec.md:358-367  ### Links
+specs/capabilities/agents-evals/spec.md:362-362  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
+specs/capabilities/agents-evals/spec.md:363-363  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
+specs/capabilities/agents-evals/spec.md:364-364  R83 Before the model sees them, every link SHALL become a plain mention: `
+specs/capabilities/agents-evals/spec.md:365-365  R84 In the skill editor the menu SHALL list tools only and the only button
+specs/capabilities/agents-evals/spec.md:366-366  R85 An agent saved before links, whose draft has no `tools`, or has `tools
+specs/capabilities/agents-evals/spec.md:367-367  R86 Read-only views of text with links (the Job Description tab for a user
+specs/capabilities/agents-evals/spec.md:369-375  ### Tools and LLM Config tabs
+specs/capabilities/agents-evals/spec.md:373-373  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
+specs/capabilities/agents-evals/spec.md:374-374  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
+specs/capabilities/agents-evals/spec.md:375-375  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
+specs/capabilities/agents-evals/spec.md:377-398  ### Agent page tabs
+specs/capabilities/agents-evals/spec.md:381-382  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
+specs/capabilities/agents-evals/spec.md:383-383  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
+specs/capabilities/agents-evals/spec.md:384-384  R92 On a user agent, the **Job Description** tab SHALL show Elena's core p
+specs/capabilities/agents-evals/spec.md:385-391  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
+specs/capabilities/agents-evals/spec.md:392-392  R94 Leaving the agent page, or switching to another agent or tab, with an
+specs/capabilities/agents-evals/spec.md:393-397  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
+specs/capabilities/agents-evals/spec.md:398-398  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
+specs/capabilities/agents-evals/spec.md:400-412  ### Built-in agents' system prompts
+specs/capabilities/agents-evals/spec.md:404-404  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
+specs/capabilities/agents-evals/spec.md:405-405  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
+specs/capabilities/agents-evals/spec.md:406-406  R99 Insights Analyst's editor SHALL be the link editor of R81, limited to
+specs/capabilities/agents-evals/spec.md:407-407  R100 Insights Analyst's editor SHALL show the read-only note `The ## Tools
+specs/capabilities/agents-evals/spec.md:408-408  R101 **Save job description** SHALL store the override and show the backend
+specs/capabilities/agents-evals/spec.md:409-409  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
+specs/capabilities/agents-evals/spec.md:410-410  R103 A save or a reset SHALL apply to the next call of every session, user
+specs/capabilities/agents-evals/spec.md:411-411  R104 When a modified prompt's shipped text has changed since the override w
+specs/capabilities/agents-evals/spec.md:412-412  R105 The Job Description tab of an Official agent (Insights Analyst and Ele
+specs/capabilities/agents-evals/spec.md:414-431  ### Retired agents
+specs/capabilities/agents-evals/spec.md:416-416  R106 Retired (1.23.8): the four showcase agents were removed from the app.
+specs/capabilities/agents-evals/spec.md:417-421  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:422-422  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
+specs/capabilities/agents-evals/spec.md:423-426  R109 The agent detail's header SHALL carry the line **Used in** under the i
+specs/capabilities/agents-evals/spec.md:427-427  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
+specs/capabilities/agents-evals/spec.md:428-428  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
+specs/capabilities/agents-evals/spec.md:429-429  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
+specs/capabilities/agents-evals/spec.md:430-430  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
+specs/capabilities/agents-evals/spec.md:431-431  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
+specs/capabilities/agents-evals/spec.md:433-460  ### Question bank files and the validator
+specs/capabilities/agents-evals/spec.md:435-435  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
+specs/capabilities/agents-evals/spec.md:436-443  R248 The system SHALL refuse to start, with an error naming the file and th
+specs/capabilities/agents-evals/spec.md:444-444  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
+specs/capabilities/agents-evals/spec.md:445-445  R250 The system SHALL offer a **validator**, run from the command line with
+specs/capabilities/agents-evals/spec.md:446-446  R251 The command-line run of R42 SHALL take exactly one selection: a set id
+specs/capabilities/agents-evals/spec.md:447-448  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
+specs/capabilities/agents-evals/spec.md:449-449  R253 A whole-workflow target (the `insights-analyst` target until 2026-11-2
+specs/capabilities/agents-evals/spec.md:450-450  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
+specs/capabilities/agents-evals/spec.md:451-451  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
+specs/capabilities/agents-evals/spec.md:452-452  R256 A target MAY declare a case **not applicable**: one that takes away a
+specs/capabilities/agents-evals/spec.md:453-453  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
+specs/capabilities/agents-evals/spec.md:454-454  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
+specs/capabilities/agents-evals/spec.md:455-455  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
+specs/capabilities/agents-evals/spec.md:456-456  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
+specs/capabilities/agents-evals/spec.md:457-457  R261 A failed question **broke at** the first step, in run order (Plan, Ana
+specs/capabilities/agents-evals/spec.md:458-458  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
+specs/capabilities/agents-evals/spec.md:459-459  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
+specs/capabilities/agents-evals/spec.md:460-460  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
+specs/capabilities/agents-evals/spec.md:462-489  ### REST samples and the REST-only set
+specs/capabilities/agents-evals/spec.md:466-483  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
+specs/capabilities/agents-evals/spec.md:484-484  R165 A run SHALL select the API variant through its datasource. Each server
+specs/capabilities/agents-evals/spec.md:485-485  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
+specs/capabilities/agents-evals/spec.md:486-486  R167 `down-shirt-number` SHALL have no reference query, because it could ne
+specs/capabilities/agents-evals/spec.md:487-487  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
+specs/capabilities/agents-evals/spec.md:488-488  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
+specs/capabilities/agents-evals/spec.md:489-489  R170 The `next-url` variant serves a paging style the connector cannot foll
+specs/capabilities/agents-evals/spec.md:491-518  ### Databricks samples and the Databricks-only set
+specs/capabilities/agents-evals/spec.md:495-495  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
+specs/capabilities/agents-evals/spec.md:496-496  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
+specs/capabilities/agents-evals/spec.md:497-497  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
+specs/capabilities/agents-evals/spec.md:498-498  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
+specs/capabilities/agents-evals/spec.md:499-499  R188 A unit test SHALL hold every Databricks reference of every set, withou
+specs/capabilities/agents-evals/spec.md:500-515  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
+specs/capabilities/agents-evals/spec.md:516-516  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
+specs/capabilities/agents-evals/spec.md:517-517  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
+specs/capabilities/agents-evals/spec.md:518-518  R192 A Databricks reference SHALL be written with the canonical catalog ``
+specs/capabilities/agents-evals/spec.md:520-526  ### Dialect references
+specs/capabilities/agents-evals/spec.md:522-522  R204 Every case of the World Cup bank and the finance and marketing analyti
+specs/capabilities/agents-evals/spec.md:523-523  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
+specs/capabilities/agents-evals/spec.md:524-524  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
+specs/capabilities/agents-evals/spec.md:525-525  R207 A bank SHALL have one variant per datasource kind whose sample is in t
+specs/capabilities/agents-evals/spec.md:526-526  R208 Each SQLite reference SHALL be checked before it is committed by runni
+specs/capabilities/agents-evals/spec.md:528-589  ### Deterministic checks
+specs/capabilities/agents-evals/spec.md:530-534  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
+specs/capabilities/agents-evals/spec.md:535-535  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
+specs/capabilities/agents-evals/spec.md:536-536  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
+specs/capabilities/agents-evals/spec.md:537-555  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
+specs/capabilities/agents-evals/spec.md:556-562  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
+specs/capabilities/agents-evals/spec.md:563-563  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
+specs/capabilities/agents-evals/spec.md:564-569  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
+specs/capabilities/agents-evals/spec.md:570-570  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
+specs/capabilities/agents-evals/spec.md:571-571  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
+specs/capabilities/agents-evals/spec.md:572-572  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
+specs/capabilities/agents-evals/spec.md:573-573  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:574-574  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:575-578  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
+specs/capabilities/agents-evals/spec.md:579-579  R125 Every check in a question bank file MAY name the criterion it measures
+specs/capabilities/agents-evals/spec.md:580-589  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
+specs/capabilities/agents-evals/spec.md:591-609  ### Judge option, statuses and the run summary
+specs/capabilities/agents-evals/spec.md:595-595  R144 A run SHALL take a **judge option**: `off`, the default when none is g
+specs/capabilities/agents-evals/spec.md:596-596  R145 The LLM judge SHALL run on a question that has a rubric only when the
+specs/capabilities/agents-evals/spec.md:597-597  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
+specs/capabilities/agents-evals/spec.md:598-598  R147 Every question result SHALL carry its case's **category** when the cas
+specs/capabilities/agents-evals/spec.md:599-603  R148 Every run SHALL carry a **summary** of its finished results, updated a
+specs/capabilities/agents-evals/spec.md:604-604  R149 An open set's run controls SHALL include a select labelled **Judge** w
+specs/capabilities/agents-evals/spec.md:605-605  R150 The eval sets of R12 SHALL serve every case with a category and a spli
+specs/capabilities/agents-evals/spec.md:606-606  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
+specs/capabilities/agents-evals/spec.md:607-607  R152 An execution with at least one finished question SHALL show, when expa
+specs/capabilities/agents-evals/spec.md:608-608  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
+specs/capabilities/agents-evals/spec.md:609-609  R154 The command-line run (R42) SHALL read the judge option from the settin
+specs/capabilities/agents-evals/spec.md:611-668  ### Repeats, dev and held-out, tokens and cost
+specs/capabilities/agents-evals/spec.md:615-615  R209 A run SHALL take a **repeats** option, the number of attempts per ques
+specs/capabilities/agents-evals/spec.md:616-616  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
+specs/capabilities/agents-evals/spec.md:617-617  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
+specs/capabilities/agents-evals/spec.md:618-618  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
+specs/capabilities/agents-evals/spec.md:619-624  R213 The run summary (R148) SHALL also carry:
+specs/capabilities/agents-evals/spec.md:625-625  R214 An open set's run controls SHALL include a select labelled **Repeats**
+specs/capabilities/agents-evals/spec.md:626-626  R215 Every question result SHALL carry its case's **split**, `dev` or `held
+specs/capabilities/agents-evals/spec.md:627-632  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
+specs/capabilities/agents-evals/spec.md:633-639  R217 The Details panel (R37) SHALL show, for a question that has a result:
+specs/capabilities/agents-evals/spec.md:640-649  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
+specs/capabilities/agents-evals/spec.md:650-656  R219 Each attempt SHALL record the **usage** of every model call made for i
+specs/capabilities/agents-evals/spec.md:657-657  R220 Prices SHALL come from the **price table** bundled with the app ([data
+specs/capabilities/agents-evals/spec.md:658-660  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
+specs/capabilities/agents-evals/spec.md:661-666  R222 The command-line run (R42) SHALL also read:
+specs/capabilities/agents-evals/spec.md:667-667  R223 A command-line run SHALL be saved as a run started in the app is ([dat
+specs/capabilities/agents-evals/spec.md:668-668  R224 An **exported run file**, the input of the loop tools (R225 to R228),
+specs/capabilities/agents-evals/spec.md:670-705  ### Improvement loop tools
+specs/capabilities/agents-evals/spec.md:674-674  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
+specs/capabilities/agents-evals/spec.md:675-682  R226 `eval:diff` SHALL then print:
+specs/capabilities/agents-evals/spec.md:683-690  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
+specs/capabilities/agents-evals/spec.md:691-695  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
+specs/capabilities/agents-evals/spec.md:696-696  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
+specs/capabilities/agents-evals/spec.md:697-705  R230 The leak check SHALL reject an added line that holds:
+specs/capabilities/agents-evals/spec.md:707-749  ### Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:711-711  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
+specs/capabilities/agents-evals/spec.md:712-712  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
+specs/capabilities/agents-evals/spec.md:713-713  R233 The memory questions SHALL live in one question bank file, `memory.jso
+specs/capabilities/agents-evals/spec.md:714-719  R234 A **memory case** SHALL carry:
+specs/capabilities/agents-evals/spec.md:720-720  R235 The loader SHALL refuse to start, naming the file and the case as R248
+specs/capabilities/agents-evals/spec.md:721-727  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
+specs/capabilities/agents-evals/spec.md:728-728  R237 The validator (R250) SHALL take a memory set like any set, with no mod
+specs/capabilities/agents-evals/spec.md:729-729  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
+specs/capabilities/agents-evals/spec.md:730-730  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
+specs/capabilities/agents-evals/spec.md:731-731  R240 The attempt SHALL then **probe**: it asks the probe question as every
+specs/capabilities/agents-evals/spec.md:732-732  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
+specs/capabilities/agents-evals/spec.md:733-733  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
+specs/capabilities/agents-evals/spec.md:734-734  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
+specs/capabilities/agents-evals/spec.md:735-735  R244 The criteria SHALL include a memory bucket after cost and latency: **M
+specs/capabilities/agents-evals/spec.md:736-736  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
+specs/capabilities/agents-evals/spec.md:737-737  R246 The report and the command line SHALL write the arm's memory after the
+specs/capabilities/agents-evals/spec.md:739-744  R267 **Ask Elena** (2026-11-25; ADR-0058; [../../system/agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:745-749  R268 **Ask Dana** (2026-11-26; ADR-0060; [../../system/agents.md](../../sys
+specs/capabilities/agents-evals/spec.md:751-799  ## Edge cases and errors
+specs/capabilities/agents-evals/spec.md:801-813  ## Contracts
+specs/capabilities/agents-evals/spec.md:815-817  ## UI
+specs/capabilities/agents-evals/spec.md:819-2243  ## Flows
+specs/capabilities/agents-evals/spec.md:1299-1394  ### Feature: Agent skills
+specs/capabilities/agents-evals/spec.md:1396-1664  ### Feature: Agent editor
+specs/capabilities/agents-evals/spec.md:1666-1752  ### Feature: Skill library
+specs/capabilities/agents-evals/spec.md:1754-1986  ### Feature: Built-in agent prompts
+specs/capabilities/agents-evals/spec.md:1988-2072  ### Feature: Improvement loop tools
+specs/capabilities/agents-evals/spec.md:2074-2154  ### Feature: Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:2156-2243  ### Feature: Databricks samples
 
 specs/capabilities/app-shell/spec.md:5-14  ## Concepts
 specs/capabilities/app-shell/spec.md:16-104  ## Rules
@@ -852,62 +852,30 @@ specs/capabilities/app-shell/spec.md:136-424  ## Flows
 specs/capabilities/app-shell/spec.md:426-430  ## Acceptance
 specs/capabilities/app-shell/spec.md:432-439  ## Open questions
 
-specs/capabilities/data-readiness/spec.md:5-22  ## Concepts
-specs/capabilities/data-readiness/spec.md:24-249  ## Rules
-specs/capabilities/data-readiness/spec.md:26-53  ### The agent on the hub
-specs/capabilities/data-readiness/spec.md:28-36  R1 The Data Readiness Agent SHALL be a built-in agent shown on the Agent
-specs/capabilities/data-readiness/spec.md:37-53  R2 Since 2026-11-13 the **Assess Data Readiness** workflow (`data-readine
-specs/capabilities/data-readiness/spec.md:55-75  ### How the agent works
-specs/capabilities/data-readiness/spec.md:57-64  R3 The agent SHALL have exactly these tools, besides the shared `show_in_
-specs/capabilities/data-readiness/spec.md:65-69  R4 The agent SHALL quote a score, a band or a finding only from a tool re
-specs/capabilities/data-readiness/spec.md:70-75  R5 After a successful `assess_data_readiness` or `get_readiness_report`,
-specs/capabilities/data-readiness/spec.md:77-116  ### Profiling
-specs/capabilities/data-readiness/spec.md:79-82  R6 An assessment SHALL build a source profile from aggregate, read-only q
-specs/capabilities/data-readiness/spec.md:83-89  R7 Per entity in scope, the profile SHALL hold:
-specs/capabilities/data-readiness/spec.md:90-95  R8 Semantic types SHALL be classified from the declared type:
-specs/capabilities/data-readiness/spec.md:96-110  R9 A readable `text` column SHALL get a **format rule** from its name, ca
-specs/capabilities/data-readiness/spec.md:111-111  R10 A readable `text` column with between 2 and 1,000 distinct values SHAL
-specs/capabilities/data-readiness/spec.md:112-116  R11 The profile's relationships SHALL be:
-specs/capabilities/data-readiness/spec.md:118-164  ### Checks
-specs/capabilities/data-readiness/spec.md:127-132  R12 **Completeness** (entity check). For an entity with a row count above
-specs/capabilities/data-readiness/spec.md:133-133  R13 **Validity** (entity check). Each column with a format rule (R9) count
-specs/capabilities/data-readiness/spec.md:134-134  R14 **Consistency** (entity check). Each column with both a distinct count
-specs/capabilities/data-readiness/spec.md:135-137  R15 **Uniqueness** (entity check). Each declared key counts as one check.
-specs/capabilities/data-readiness/spec.md:138-138  R16 **Integrity** (source check). Each relationship counts as one check. A
-specs/capabilities/data-readiness/spec.md:139-141  R17 **Accessibility** (source check). Each entity counts as one check. Per
-specs/capabilities/data-readiness/spec.md:142-151  R18 **Timeliness** (entity check). The freshness signal is the first of th
-specs/capabilities/data-readiness/spec.md:152-163  R19 **Reasonability** (entity check). One check each for:
-specs/capabilities/data-readiness/spec.md:164-164  R20 Accuracy and currency SHALL be listed in every report as **not assesse
-specs/capabilities/data-readiness/spec.md:166-177  ### Scoring
-specs/capabilities/data-readiness/spec.md:168-168  R21 A dimension's score SHALL be `round(100 × (1 − Σ weight / checks run))
-specs/capabilities/data-readiness/spec.md:169-176  R22 The overall score SHALL be the rounded mean of the eight assessed dime
-specs/capabilities/data-readiness/spec.md:177-177  R23 The same profile with the same `now` SHALL always give the same scores
-specs/capabilities/data-readiness/spec.md:179-198  ### Saved reports
-specs/capabilities/data-readiness/spec.md:181-189  R24 Each assessment SHALL be stored as a report with:
-specs/capabilities/data-readiness/spec.md:190-197  R25 The **scorecard** SHALL show:
-specs/capabilities/data-readiness/spec.md:198-198  R26 The scorecard SHALL offer **Past assessments**. It lists the stored re
-specs/capabilities/data-readiness/spec.md:200-204  ### Fidelity
-specs/capabilities/data-readiness/spec.md:202-204  R27 A golden suite SHALL run the engine over labelled source profiles copi
-specs/capabilities/data-readiness/spec.md:206-226  ### Speed, not-profiled entities and progress (ADR-0033)
-specs/capabilities/data-readiness/spec.md:210-214  R28 **One pooled session per assessment.** An assessment SHALL profile thr
-specs/capabilities/data-readiness/spec.md:215-217  R29 **Per-table statistics.** A readable entity's statistics statement SHA
-specs/capabilities/data-readiness/spec.md:218-220  R30 **Row-count gate.** The profiler SHALL count an entity's rows first. A
-specs/capabilities/data-readiness/spec.md:221-223  R31 **Not-profiled entities in the report.** A stored report SHALL list it
-specs/capabilities/data-readiness/spec.md:224-225  R32 **Live progress.** While `assess_data_readiness` runs, the app SHALL s
-specs/capabilities/data-readiness/spec.md:226-226  R33 **Stop and reload cancel the assessment.** Stopping the turn or reload
-specs/capabilities/data-readiness/spec.md:228-242  ### The rows behind a finding
-specs/capabilities/data-readiness/spec.md:230-242  R34 **Each top finding carries the rows behind it** (since 2026-11-16, roa
-specs/capabilities/data-readiness/spec.md:244-249  ### Every finding of a dimension
-specs/capabilities/data-readiness/spec.md:246-249  R35 **The agent lists a dimension's findings from the stored report** (sin
-specs/capabilities/data-readiness/spec.md:251-263  ## Edge cases and errors
-specs/capabilities/data-readiness/spec.md:265-271  ## Contracts
-specs/capabilities/data-readiness/spec.md:273-281  ## UI
-specs/capabilities/data-readiness/spec.md:283-340  ## Flows
-specs/capabilities/data-readiness/spec.md:285-340  ### Feature: Data readiness
-specs/capabilities/data-readiness/spec.md:342-354  ## Acceptance
+specs/capabilities/data-readiness/spec.md:7-17  ## Concepts
+specs/capabilities/data-readiness/spec.md:19-96  ## Rules
+specs/capabilities/data-readiness/spec.md:22-22  R2 Dana SHALL evaluate only against a use case. When the use case, its us
+specs/capabilities/data-readiness/spec.md:23-23  R3 The verdict, the levels, the gates and the weighted score SHALL be com
+specs/capabilities/data-readiness/spec.md:24-24  R4 **Gates override averages.** When any gate fails, the verdict SHALL be
+specs/capabilities/data-readiness/spec.md:25-25  R5 **No evidence, no level.** A dimension or gate with no evidence SHALL
+specs/capabilities/data-readiness/spec.md:26-26  R6 **What the app measures.** From the datasets of the conversation, with
+specs/capabilities/data-readiness/spec.md:27-27  R7 **Always N/E.** The app SHALL always report as not evaluated, with the
+specs/capabilities/data-readiness/spec.md:28-28  R8 **No personal value in any output.** Dana's report, the stored assessm
+specs/capabilities/data-readiness/spec.md:29-29  R9 **Read-only, no remediation.** Dana SHALL recommend and assign; she SH
+specs/capabilities/data-readiness/spec.md:30-30  R10 **Baseline.** Each assessment SHALL be stored in `readiness_assessment
+specs/capabilities/data-readiness/spec.md:31-31  R11 **Escalation.** The assessment SHALL list in `escalations` why a human
+specs/capabilities/data-readiness/spec.md:32-32  R12 **Data is data.** Text inside tables, comments or results SHALL NOT be
+specs/capabilities/data-readiness/spec.md:33-33  R13 **Report order (the output contract).** Dana's final answer SHALL cont
+specs/capabilities/data-readiness/spec.md:34-34  R14 Dana SHALL be a built-in Official agent with the classes `person` and
+specs/capabilities/data-readiness/spec.md:36-96  ### The rubric (version 1.0)
+specs/capabilities/data-readiness/spec.md:98-108  ## Edge cases and errors
+specs/capabilities/data-readiness/spec.md:110-115  ## Contracts
+specs/capabilities/data-readiness/spec.md:117-121  ## UI
+specs/capabilities/data-readiness/spec.md:123-129  ## Flows
+specs/capabilities/data-readiness/spec.md:131-161  ## Acceptance
 
 specs/capabilities/dataset-ontology/spec.md:5-9  ## Concepts
-specs/capabilities/dataset-ontology/spec.md:11-75  ## Rules
+specs/capabilities/dataset-ontology/spec.md:11-70  ## Rules
 specs/capabilities/dataset-ontology/spec.md:14-14  R1 The system SHALL store each ontology item with: a unique id, the name
 specs/capabilities/dataset-ontology/spec.md:15-15  R2 The system SHALL accept exactly four kinds: `concept`, `relation`, `co
 specs/capabilities/dataset-ontology/spec.md:16-16  R3 A **concept** (a business term or the meaning of an enum-like code) SH
@@ -935,26 +903,20 @@ specs/capabilities/dataset-ontology/spec.md:47-47  R24 The block SHALL be limite
 specs/capabilities/dataset-ontology/spec.md:48-48  R25 The block SHALL be sent as its own system message after the metric def
 specs/capabilities/dataset-ontology/spec.md:49-49  R26 The instructions SHALL be the on-demand `curated-knowledge` skill, whi
 specs/capabilities/dataset-ontology/spec.md:50-50  R27 The same block SHALL also be used for eval runs, so those see the same
-specs/capabilities/dataset-ontology/spec.md:51-53  R28 The system SHALL record, on each assistant answer, the list of items t
-specs/capabilities/dataset-ontology/spec.md:54-54  R29 The user SHALL be able to ask the system to generate suggestions for t
-specs/capabilities/dataset-ontology/spec.md:55-55  R30 Bootstrap SHALL give the Ontology Bootstrap agent a schema snapshot (l
-specs/capabilities/dataset-ontology/spec.md:56-56  R31 The agent SHALL be asked for up to 15 drafts in one structured step wi
-specs/capabilities/dataset-ontology/spec.md:57-57  R32 The system SHALL post-process the drafts: concepts are inserted first;
-specs/capabilities/dataset-ontology/spec.md:58-58  R33 Any failure (LLM error, malformed output, no usable drafts) SHALL surf
-specs/capabilities/dataset-ontology/spec.md:59-59  R34 A bootstrap run SHALL report progress by stage: opening the dataset, r
-specs/capabilities/dataset-ontology/spec.md:60-62  R35 Mined items SHALL never be sent to the assistant until a human enables
-specs/capabilities/dataset-ontology/spec.md:63-65  R36 On the first start after the upgrade the system SHALL copy every knowl
-specs/capabilities/dataset-ontology/spec.md:66-68  R37 Ontology items, including mined suggestions, SHALL belong to the one u
-specs/capabilities/dataset-ontology/spec.md:69-69  R38 The Ontology tab's filter row SHALL end with a **Graph** option. Choos
-specs/capabilities/dataset-ontology/spec.md:70-70  R39 The graph SHALL support pan, zoom (with +, − and Fit controls) and dra
-specs/capabilities/dataset-ontology/spec.md:72-74  R40 (Removed 2026-11-15.) The Context page and its Ontologies overview are
-specs/capabilities/dataset-ontology/spec.md:75-75  R41 Generating suggestions SHALL run as a background task of kind `ontolog
-specs/capabilities/dataset-ontology/spec.md:77-87  ## Edge cases and errors
-specs/capabilities/dataset-ontology/spec.md:89-96  ## Contracts
-specs/capabilities/dataset-ontology/spec.md:98-116  ## UI
-specs/capabilities/dataset-ontology/spec.md:118-259  ## Flows
-specs/capabilities/dataset-ontology/spec.md:261-269  ## Acceptance
-specs/capabilities/dataset-ontology/spec.md:271-279  ## Open questions
+specs/capabilities/dataset-ontology/spec.md:51-54  R28 The system SHALL record, on each assistant answer, the list of items t
+specs/capabilities/dataset-ontology/spec.md:55-57  R35 Mined items (those already stored) SHALL never be sent to the assistan
+specs/capabilities/dataset-ontology/spec.md:58-60  R36 On the first start after the upgrade the system SHALL copy every knowl
+specs/capabilities/dataset-ontology/spec.md:61-63  R37 Ontology items, including mined suggestions, SHALL belong to the one u
+specs/capabilities/dataset-ontology/spec.md:64-64  R38 The Ontology tab's filter row SHALL end with a **Graph** option. Choos
+specs/capabilities/dataset-ontology/spec.md:65-65  R39 The graph SHALL support pan, zoom (with +, − and Fit controls) and dra
+specs/capabilities/dataset-ontology/spec.md:67-69  R40 (Removed 2026-11-15.) The Context page and its Ontologies overview are
+specs/capabilities/dataset-ontology/spec.md:70-70  R41 (Removed 2026-11-26.) The `ontology-bootstrap` background task is gone
+specs/capabilities/dataset-ontology/spec.md:72-80  ## Edge cases and errors
+specs/capabilities/dataset-ontology/spec.md:82-89  ## Contracts
+specs/capabilities/dataset-ontology/spec.md:91-108  ## UI
+specs/capabilities/dataset-ontology/spec.md:110-237  ## Flows
+specs/capabilities/dataset-ontology/spec.md:239-246  ## Acceptance
+specs/capabilities/dataset-ontology/spec.md:248-255  ## Open questions
 
 specs/capabilities/datasets/spec.md:5-18  ## Concepts
 specs/capabilities/datasets/spec.md:20-107  ## Rules
@@ -1117,10 +1079,10 @@ specs/capabilities/datasources/spec.md:144-144  R67 At backend start the system 
 specs/capabilities/datasources/spec.md:146-156  ## Edge cases and errors
 specs/capabilities/datasources/spec.md:158-163  ## Contracts
 specs/capabilities/datasources/spec.md:165-194  ## UI
-specs/capabilities/datasources/spec.md:196-285  ## Flows
-specs/capabilities/datasources/spec.md:198-253  ### Feature: Datasources, datasets, and sessions (World Cup database)
-specs/capabilities/datasources/spec.md:255-285  ### Feature: Excel and CSV datasources
-specs/capabilities/datasources/spec.md:287-297  ## Acceptance
+specs/capabilities/datasources/spec.md:196-286  ## Flows
+specs/capabilities/datasources/spec.md:198-254  ### Feature: Datasources, datasets, and sessions (World Cup database)
+specs/capabilities/datasources/spec.md:256-286  ### Feature: Excel and CSV datasources
+specs/capabilities/datasources/spec.md:288-298  ## Acceptance
 
 specs/capabilities/developer-settings/spec.md:5-13  ## Concepts
 specs/capabilities/developer-settings/spec.md:15-58  ## Rules
@@ -1240,7 +1202,7 @@ specs/capabilities/llm-settings/spec.md:61-61  R24 When nothing has been saved, 
 specs/capabilities/llm-settings/spec.md:62-64  R25 When nothing has been saved, agents SHALL still run, using the route `
 specs/capabilities/llm-settings/spec.md:65-65  R26 Every agent SHALL resolve its model from the saved configuration at ca
 specs/capabilities/llm-settings/spec.md:66-66  R27 The model route SHALL be: `openai/<model>` for OpenAI; `anthropic/<mod
-specs/capabilities/llm-settings/spec.md:67-67  R28 The configured reasoning effort SHALL be sent with chat turns, the SQL
+specs/capabilities/llm-settings/spec.md:67-67  R28 The configured reasoning effort SHALL be sent with chat turns and the
 specs/capabilities/llm-settings/spec.md:68-68  R29 Reasoning effort SHALL be filed under the provider option the target m
 specs/capabilities/llm-settings/spec.md:69-69  R30 For OpenAI-compatible gateway routes (`lenai`, and `custom` in the Ope
 specs/capabilities/llm-settings/spec.md:70-70  R31 Provider responses of 429, 500, 502, 503, 504, 520 to 524 or 529 SHALL
@@ -1275,7 +1237,7 @@ specs/capabilities/llm-settings/spec.md:110-110  R63 A Copilot session left wait
 specs/capabilities/llm-settings/spec.md:111-111  R64 When a chat turn fails on `copilot`, the session SHALL show `GitHub Co
 specs/capabilities/llm-settings/spec.md:112-112  R65 `copilot` SHALL read "GitHub Copilot" wherever the app names the provi
 specs/capabilities/llm-settings/spec.md:113-113  R66 When a Copilot model ends a step that offers tools by writing, as its
-specs/capabilities/llm-settings/spec.md:114-116  R67 An image in a request to a `copilot` model (Read dashboard's and Read
+specs/capabilities/llm-settings/spec.md:114-116  R67 An image in a request to a `copilot` model (a rule of the provider: no
 specs/capabilities/llm-settings/spec.md:117-117  R43 There SHALL be one LLM configuration for the whole server. Reading it,
 specs/capabilities/llm-settings/spec.md:119-142  ## Edge cases and errors
 specs/capabilities/llm-settings/spec.md:144-151  ## Contracts
@@ -1356,7 +1318,7 @@ specs/capabilities/monitoring/spec.md:100-102  R42 The waterfall SHALL show a me
 specs/capabilities/monitoring/spec.md:103-103  R43 The back control of the call page SHALL return to where the call was o
 specs/capabilities/monitoring/spec.md:104-106  R44 Viewing a session page or a waterfall SHALL NOT start any model call a
 specs/capabilities/monitoring/spec.md:107-107  R45 A workflow run's agent turn runs on a temporary host `run-<runId>` (AD
-specs/capabilities/monitoring/spec.md:108-110  R46 The Plan and Write answer steps of Answer a Business Question run two
+specs/capabilities/monitoring/spec.md:108-110  R46 The Plan and Write answer steps of the former Answer a Business Questi
 specs/capabilities/monitoring/spec.md:111-111  R47 The **Costs** page (its own rail item, [../app-shell/spec.md](../app-s
 specs/capabilities/monitoring/spec.md:112-112  R48 A **Period** choice SHALL offer This month, Last 30 days (the default)
 specs/capabilities/monitoring/spec.md:113-113  R49 Five tiles SHALL show: **Today** and **This month** (cost and number o
@@ -1365,7 +1327,7 @@ specs/capabilities/monitoring/spec.md:115-115  R51 Two rankings over the period 
 specs/capabilities/monitoring/spec.md:116-116  R52 Choosing a model or an agent in a ranking SHALL open Monitoring's LLM
 specs/capabilities/monitoring/spec.md:117-117  R53 With no calls in the period the page SHALL show the tiles, "No LLM cal
 specs/capabilities/monitoring/spec.md:118-118  R54 A **workflow run** is every call whose thread is the run's host `run-<
-specs/capabilities/monitoring/spec.md:119-119  R55 **Cost per user journey run** SHALL list, for each workflow with runs
+specs/capabilities/monitoring/spec.md:119-119  R55 **Cost per workflow run** SHALL list, for each workflow with runs in t
 specs/capabilities/monitoring/spec.md:120-120  R56 **Most expensive runs** SHALL list the period's 10 costliest workflow
 specs/capabilities/monitoring/spec.md:121-123  R57 **Where the cost goes** SHALL split the period's cost into **Input** (
 specs/capabilities/monitoring/spec.md:124-124  R58 The **Agent quality** tab SHALL list one row per built-in agent person
@@ -1399,7 +1361,7 @@ specs/capabilities/past-chats/spec.md:20-20  R49 The full transcript SHALL be st
 specs/capabilities/past-chats/spec.md:22-26  ### Which workflow a past chat names
 specs/capabilities/past-chats/spec.md:24-24  R57 Every session SHALL name the workflow it ran (R65) in the page header'
 specs/capabilities/past-chats/spec.md:25-25  R59 When the agent is deleted, its sessions SHALL keep their transcript, m
-specs/capabilities/past-chats/spec.md:26-26  R65 A session bound to Answer a Business Question reads its workflow `answ
+specs/capabilities/past-chats/spec.md:26-26  R65 A session bound to the removed Answer a Business Question reads its wo
 specs/capabilities/past-chats/spec.md:28-32  ### The Past chats list and the read-only chat
 specs/capabilities/past-chats/spec.md:30-30  R62 While a past chat is open, the page header's session context SHALL end
 specs/capabilities/past-chats/spec.md:31-31  R63 In the **Past chats** tab of the Runs page (app-shell R46) the system
@@ -1421,8 +1383,8 @@ specs/capabilities/past-chats/spec.md:170-183  ### Feature: Chat-history navigat
 specs/capabilities/past-chats/spec.md:185-193  ## Acceptance
 
 specs/capabilities/synthetic-data/spec.md:7-18  ## Concepts
-specs/capabilities/synthetic-data/spec.md:20-129  ## Rules
-specs/capabilities/synthetic-data/spec.md:23-23  R1 The sampled profile SHALL be a separate, approximate view. It SHALL NO
+specs/capabilities/synthetic-data/spec.md:20-125  ## Rules
+specs/capabilities/synthetic-data/spec.md:23-23  R1 The sampled profile SHALL be an approximate view: its statistics come
 specs/capabilities/synthetic-data/spec.md:24-26  R2 A sampled profile SHALL be offered for datasets on a PostgreSQL or Dat
 specs/capabilities/synthetic-data/spec.md:27-27  R3 The sample size SHALL be at most 1,000 rows per table (`SAMPLE_SIZE_MA
 specs/capabilities/synthetic-data/spec.md:28-32  R4 On **PostgreSQL** the row estimate SHALL be `pg_class.reltuples` (neve
@@ -1460,72 +1422,67 @@ specs/capabilities/synthetic-data/spec.md:113-115  R35 **Export profile** SHALL 
 specs/capabilities/synthetic-data/spec.md:116-116  R36 **Export sample rows** SHALL offer `SQL script`, `CSV (zip)` and `Exce
 specs/capabilities/synthetic-data/spec.md:117-117  R37 Before every raw export the UI SHALL ask for confirmation with the tex
 specs/capabilities/synthetic-data/spec.md:118-118  R38 The rows SHALL be **re-read on export** with the profile's tables, sam
-specs/capabilities/synthetic-data/spec.md:119-121  R39 A raw `.sql` export SHALL use the dialect writer of the datasource wit
-specs/capabilities/synthetic-data/spec.md:122-122  R40 The Data Readiness Agent SHALL have two tools for this capability, `pr
-specs/capabilities/synthetic-data/spec.md:123-123  R41 **Agent limits** (in a chat or a run): at most 20 tables per call (no
-specs/capabilities/synthetic-data/spec.md:124-124  R42 `profile_data_sample` SHALL return a projection of the profile of R7-R
-specs/capabilities/synthetic-data/spec.md:125-125  R43 `generate_synthetic_data` SHALL build the `.sql` script of R24-R30 in
-specs/capabilities/synthetic-data/spec.md:126-128  R44 A tool call with no `profileId` SHALL profile the tables first; with a
-specs/capabilities/synthetic-data/spec.md:129-129  R45 Profiling a dataset SHALL run as a background task of kind `synthetic-
-specs/capabilities/synthetic-data/spec.md:131-185  ## Edge cases and errors
-specs/capabilities/synthetic-data/spec.md:187-316  ## Contracts
-specs/capabilities/synthetic-data/spec.md:318-335  ## UI
-specs/capabilities/synthetic-data/spec.md:337-440  ## Flows
-specs/capabilities/synthetic-data/spec.md:442-457  ## Acceptance
+specs/capabilities/synthetic-data/spec.md:119-124  R39 A raw `.sql` export SHALL use the dialect writer of the datasource wit
+specs/capabilities/synthetic-data/spec.md:125-125  R45 Profiling a dataset SHALL run as a background task of kind `synthetic-
+specs/capabilities/synthetic-data/spec.md:127-173  ## Edge cases and errors
+specs/capabilities/synthetic-data/spec.md:175-303  ## Contracts
+specs/capabilities/synthetic-data/spec.md:305-322  ## UI
+specs/capabilities/synthetic-data/spec.md:324-427  ## Flows
+specs/capabilities/synthetic-data/spec.md:429-442  ## Acceptance
 
 specs/capabilities/testing-data/spec.md:5-13  ## Concepts
-specs/capabilities/testing-data/spec.md:15-223  ## Rules
-specs/capabilities/testing-data/spec.md:17-52  ### The catalogue
+specs/capabilities/testing-data/spec.md:15-226  ## Rules
+specs/capabilities/testing-data/spec.md:17-55  ### The catalogue
 specs/capabilities/testing-data/spec.md:19-19  R1 The catalogue SHALL be the single definition of every sample: the pane
-specs/capabilities/testing-data/spec.md:20-45  R2 The system SHALL ship these fixtures, in this panel order:
-specs/capabilities/testing-data/spec.md:46-46  R3 The default connection of the PostgreSQL samples SHALL be host `127.0.
-specs/capabilities/testing-data/spec.md:47-52  R4 The seed files are data assets: `001_world_cup.sql` (a transaction tha
-specs/capabilities/testing-data/spec.md:54-58  ### Status
-specs/capabilities/testing-data/spec.md:56-56  R5 The system SHALL report, for every fixture: its id, name, description,
-specs/capabilities/testing-data/spec.md:57-57  R6 A fixture SHALL be considered **loaded** only when a datasource named
-specs/capabilities/testing-data/spec.md:58-58  R7 Status SHALL never fail the caller: if the stores cannot be read the s
-specs/capabilities/testing-data/spec.md:60-71  ### Loading
-specs/capabilities/testing-data/spec.md:62-62  R8 Loading a fixture SHALL accept a connection (host, port, database, use
-specs/capabilities/testing-data/spec.md:63-63  R9 The REST samples SHALL NOT be loadable from the panel; loading one ans
-specs/capabilities/testing-data/spec.md:64-64  R10 The loader SHALL connect to the named database. If it does not exist (
-specs/capabilities/testing-data/spec.md:65-65  R11 A connection that cannot be established SHALL answer with an actionabl
-specs/capabilities/testing-data/spec.md:66-66  R12 For a seedable fixture the loader SHALL drop every schema the fixture
-specs/capabilities/testing-data/spec.md:67-67  R13 A seeding failure SHALL answer `Could not seed the <name> fixture into
-specs/capabilities/testing-data/spec.md:68-68  R14 After a successful seed (or immediately, for a register-only fixture)
-specs/capabilities/testing-data/spec.md:69-69  R15 If any required entity is missing from the inventory the loader SHALL
-specs/capabilities/testing-data/spec.md:70-70  R16 Otherwise the loader SHALL save the dataset named as the fixture's dat
-specs/capabilities/testing-data/spec.md:71-71  R17 Seeding SHALL be destructive by design (it drops the sample's schemas
-specs/capabilities/testing-data/spec.md:73-76  ### Removing
-specs/capabilities/testing-data/spec.md:75-75  R18 Removing a fixture SHALL delete its dataset (first) and its datasource
-specs/capabilities/testing-data/spec.md:76-76  R19 Because fixtures are matched to records by **name**, a datasource or d
-specs/capabilities/testing-data/spec.md:78-80  ### Availability
-specs/capabilities/testing-data/spec.md:80-80  R20 Every testing-data action SHALL be available to the user; the app has
-specs/capabilities/testing-data/spec.md:82-84  ### Background task
-specs/capabilities/testing-data/spec.md:84-84  R23 Loading a fixture SHALL run as a background task of kind `testing-data
-specs/capabilities/testing-data/spec.md:86-149  ### The Edge Cases sample
-specs/capabilities/testing-data/spec.md:88-149  R29 The Edge Cases sample SHALL hold every edge case below, at the place a
-specs/capabilities/testing-data/spec.md:151-154  ### The World Cup Excel sample
-specs/capabilities/testing-data/spec.md:153-153  R30 The World Cup Excel sample (`world-cup-excel`, kind `file`, [datasourc
-specs/capabilities/testing-data/spec.md:154-154  R31 Loading the World Cup Excel sample (`POST /testing-data/world-cup-exce
-specs/capabilities/testing-data/spec.md:156-189  ### The Retail Ops sample
-specs/capabilities/testing-data/spec.md:158-189  R32 The Retail Ops sample SHALL hold the 19 tables below with these exact
-specs/capabilities/testing-data/spec.md:191-193  ### Retired
-specs/capabilities/testing-data/spec.md:193-193  R21 Retired (2026-11-12). The self-registering `intellify-api` sample and
-specs/capabilities/testing-data/spec.md:195-197  ### Seeded samples' databases
-specs/capabilities/testing-data/spec.md:197-197  R22 Every seedable sample SHALL own its own database and schema, so loadin
-specs/capabilities/testing-data/spec.md:199-212  ### Databricks samples
-specs/capabilities/testing-data/spec.md:203-203  R28 The three Databricks samples (R2) SHALL be register-only, of kind Data
-specs/capabilities/testing-data/spec.md:204-211  R24 `npm run fixture:databricks -- --fixture <source>` (`backend/scripts/s
-specs/capabilities/testing-data/spec.md:212-212  R25 After loading (or alone, with `--register-only`; never with `--no-regi
-specs/capabilities/testing-data/spec.md:214-223  ### Knowledge seeds
-specs/capabilities/testing-data/spec.md:218-222  R26 The Finance, Health Insurance, Genomics, Supply Chain and Marketing An
-specs/capabilities/testing-data/spec.md:223-223  R27 A knowledge seed SHALL state rules about the data, never a hint about
-specs/capabilities/testing-data/spec.md:225-235  ## Edge cases and errors
-specs/capabilities/testing-data/spec.md:237-243  ## Contracts
-specs/capabilities/testing-data/spec.md:245-258  ## UI
-specs/capabilities/testing-data/spec.md:260-393  ## Flows
-specs/capabilities/testing-data/spec.md:262-393  ### Feature: Testing data
-specs/capabilities/testing-data/spec.md:395-408  ## Acceptance
+specs/capabilities/testing-data/spec.md:20-46  R2 The system SHALL ship these fixtures, in this panel order:
+specs/capabilities/testing-data/spec.md:47-47  R3 The default connection of the PostgreSQL samples SHALL be host `127.0.
+specs/capabilities/testing-data/spec.md:48-55  R4 The seed files are data assets: `001_world_cup.sql` (a transaction tha
+specs/capabilities/testing-data/spec.md:57-61  ### Status
+specs/capabilities/testing-data/spec.md:59-59  R5 The system SHALL report, for every fixture: its id, name, description,
+specs/capabilities/testing-data/spec.md:60-60  R6 A fixture SHALL be considered **loaded** only when a datasource named
+specs/capabilities/testing-data/spec.md:61-61  R7 Status SHALL never fail the caller: if the stores cannot be read the s
+specs/capabilities/testing-data/spec.md:63-74  ### Loading
+specs/capabilities/testing-data/spec.md:65-65  R8 Loading a fixture SHALL accept a connection (host, port, database, use
+specs/capabilities/testing-data/spec.md:66-66  R9 The REST samples SHALL NOT be loadable from the panel; loading one ans
+specs/capabilities/testing-data/spec.md:67-67  R10 The loader SHALL connect to the named database. If it does not exist (
+specs/capabilities/testing-data/spec.md:68-68  R11 A connection that cannot be established SHALL answer with an actionabl
+specs/capabilities/testing-data/spec.md:69-69  R12 For a seedable fixture the loader SHALL drop every schema the fixture
+specs/capabilities/testing-data/spec.md:70-70  R13 A seeding failure SHALL answer `Could not seed the <name> fixture into
+specs/capabilities/testing-data/spec.md:71-71  R14 After a successful seed (or immediately, for a register-only fixture)
+specs/capabilities/testing-data/spec.md:72-72  R15 If any required entity is missing from the inventory the loader SHALL
+specs/capabilities/testing-data/spec.md:73-73  R16 Otherwise the loader SHALL save the dataset named as the fixture's dat
+specs/capabilities/testing-data/spec.md:74-74  R17 Seeding SHALL be destructive by design (it drops the sample's schemas
+specs/capabilities/testing-data/spec.md:76-79  ### Removing
+specs/capabilities/testing-data/spec.md:78-78  R18 Removing a fixture SHALL delete its dataset (first) and its datasource
+specs/capabilities/testing-data/spec.md:79-79  R19 Because fixtures are matched to records by **name**, a datasource or d
+specs/capabilities/testing-data/spec.md:81-83  ### Availability
+specs/capabilities/testing-data/spec.md:83-83  R20 Every testing-data action SHALL be available to the user; the app has
+specs/capabilities/testing-data/spec.md:85-87  ### Background task
+specs/capabilities/testing-data/spec.md:87-87  R23 Loading a fixture SHALL run as a background task of kind `testing-data
+specs/capabilities/testing-data/spec.md:89-152  ### The Edge Cases sample
+specs/capabilities/testing-data/spec.md:91-152  R29 The Edge Cases sample SHALL hold every edge case below, at the place a
+specs/capabilities/testing-data/spec.md:154-157  ### The World Cup Excel sample
+specs/capabilities/testing-data/spec.md:156-156  R30 The World Cup Excel sample (`world-cup-excel`, kind `file`, [datasourc
+specs/capabilities/testing-data/spec.md:157-157  R31 Loading the World Cup Excel sample (`POST /testing-data/world-cup-exce
+specs/capabilities/testing-data/spec.md:159-192  ### The Retail Ops sample
+specs/capabilities/testing-data/spec.md:161-192  R32 The Retail Ops sample SHALL hold the 19 tables below with these exact
+specs/capabilities/testing-data/spec.md:194-196  ### Retired
+specs/capabilities/testing-data/spec.md:196-196  R21 Retired (2026-11-12). The self-registering `intellify-api` sample and
+specs/capabilities/testing-data/spec.md:198-200  ### Seeded samples' databases
+specs/capabilities/testing-data/spec.md:200-200  R22 Every seedable sample SHALL own its own database and schema, so loadin
+specs/capabilities/testing-data/spec.md:202-215  ### Databricks samples
+specs/capabilities/testing-data/spec.md:206-206  R28 The three Databricks samples (R2) SHALL be register-only, of kind Data
+specs/capabilities/testing-data/spec.md:207-214  R24 `npm run fixture:databricks -- --fixture <source>` (`backend/scripts/s
+specs/capabilities/testing-data/spec.md:215-215  R25 After loading (or alone, with `--register-only`; never with `--no-regi
+specs/capabilities/testing-data/spec.md:217-226  ### Knowledge seeds
+specs/capabilities/testing-data/spec.md:221-225  R26 The Finance, Health Insurance, Genomics, Supply Chain and Marketing An
+specs/capabilities/testing-data/spec.md:226-226  R27 A knowledge seed SHALL state rules about the data, never a hint about
+specs/capabilities/testing-data/spec.md:228-238  ## Edge cases and errors
+specs/capabilities/testing-data/spec.md:240-246  ## Contracts
+specs/capabilities/testing-data/spec.md:248-261  ## UI
+specs/capabilities/testing-data/spec.md:263-396  ## Flows
+specs/capabilities/testing-data/spec.md:265-396  ### Feature: Testing data
+specs/capabilities/testing-data/spec.md:398-411  ## Acceptance
 
 specs/capabilities/verified-queries/spec.md:5-7  ## Concepts
 specs/capabilities/verified-queries/spec.md:9-39  ## Rules
@@ -1539,7 +1496,7 @@ specs/capabilities/verified-queries/spec.md:18-20  R7 Deleting a session SHALL N
 specs/capabilities/verified-queries/spec.md:21-21  R8 For every chat turn and SQL-verifier pass the system SHALL look up sto
 specs/capabilities/verified-queries/spec.md:22-22  R9 The system SHALL return the top three pairs by score and render them a
 specs/capabilities/verified-queries/spec.md:23-23  R10 The block SHALL be sent as a system message after the metric definitio
-specs/capabilities/verified-queries/spec.md:24-26  R11 A failure to read the library while preparing the SQL verifier SHALL b
+specs/capabilities/verified-queries/spec.md:24-26  R11 A failure to read the library while preparing an agent's reference blo
 specs/capabilities/verified-queries/spec.md:27-27  R12 After each assistant answer that ran SQL, the system SHALL compare the
 specs/capabilities/verified-queries/spec.md:28-28  R13 A stored pair with no datasource SHALL match any datasource; otherwise
 specs/capabilities/verified-queries/spec.md:29-31  R14 On a match the answer SHALL be marked verified. A failing lookup SHALL
@@ -1554,77 +1511,77 @@ specs/capabilities/verified-queries/spec.md:68-109  ## Flows
 specs/capabilities/verified-queries/spec.md:111-115  ## Acceptance
 specs/capabilities/verified-queries/spec.md:117-124  ## Open questions
 
-specs/capabilities/visuals/spec.md:12-14  ## Concepts
-specs/capabilities/visuals/spec.md:16-220  ## Rules
-specs/capabilities/visuals/spec.md:18-24  ### Creating
-specs/capabilities/visuals/spec.md:20-20  R1 The system SHALL create a visual only from a completed assistant answe
-specs/capabilities/visuals/spec.md:21-22  R2 Every answer with text SHALL offer "Generate interactive visuals". Whi
-specs/capabilities/visuals/spec.md:23-23  R3 The assistant SHALL create a visual when the user asks for a chart or
-specs/capabilities/visuals/spec.md:24-24  R4 A new visual SHALL get a unique id and start at version 1, with `curre
-specs/capabilities/visuals/spec.md:26-73  ### Designing (spec first, freeform fallback)
-specs/capabilities/visuals/spec.md:28-38  R5 The designer SHALL receive:
-specs/capabilities/visuals/spec.md:39-46  R6 When there are rows, the designer SHALL first produce a visual spec, u
-specs/capabilities/visuals/spec.md:47-59  R7 Before anything is written, the system SHALL validate the spec against
-specs/capabilities/visuals/spec.md:60-60  R8 A freeform visual's script SHALL be compile-checked without being exec
-specs/capabilities/visuals/spec.md:61-61  R9 Tailoring a freeform visual SHALL stay freeform. Tailoring a spec visu
-specs/capabilities/visuals/spec.md:62-62  R10 Each designer call SHALL time out after 120 seconds with "interactive
-specs/capabilities/visuals/spec.md:63-73  R11 A spec visual SHALL be drawn by one fixed, hand-written chart runtime,
-specs/capabilities/visuals/spec.md:75-95  ### Tailoring and versions
-specs/capabilities/visuals/spec.md:77-77  R12 Tailoring (from chat or the panel) SHALL require a non-blank instructi
-specs/capabilities/visuals/spec.md:78-78  R13 In chat, the assistant SHALL tailor the visual open in the panel by de
-specs/capabilities/visuals/spec.md:79-85  R14 The panel's Tailor form SHALL turn its fields into one plain-English i
-specs/capabilities/visuals/spec.md:86-86  R41 **Tailor and Refresh data are background tasks** (ADR-0047, [app-shell
-specs/capabilities/visuals/spec.md:87-87  R15 Each version SHALL record its number, creation time, the instruction t
-specs/capabilities/visuals/spec.md:88-91  R16 Viewing a version SHALL be read-only and SHALL NOT change the current
-specs/capabilities/visuals/spec.md:92-92  R17 Reverting SHALL only move the current-version pointer to an existing v
-specs/capabilities/visuals/spec.md:93-93  R18 Creating (button), tailoring (panel) and reverting SHALL each add a vi
-specs/capabilities/visuals/spec.md:94-94  R19 When a chat turn creates or updates a visual, the panel SHALL switch t
-specs/capabilities/visuals/spec.md:95-95  R20 Opening a session SHALL load into the panel the latest item the agent
-specs/capabilities/visuals/spec.md:97-105  ### Refresh data in place
-specs/capabilities/visuals/spec.md:99-99  R21 "Refresh data" SHALL re-run every successful stored SQL query behind t
-specs/capabilities/visuals/spec.md:100-104  R22 During a refresh:
-specs/capabilities/visuals/spec.md:105-105  R23 The rationale of each query SHALL survive a refresh. The frame's reaso
-specs/capabilities/visuals/spec.md:107-125  ### Runtime errors and silent auto-repair
-specs/capabilities/visuals/spec.md:109-112  R24 The sandboxed visual SHALL report to the host:
-specs/capabilities/visuals/spec.md:113-119  R25 On a reported error the panel SHALL silently request one repair, but o
-specs/capabilities/visuals/spec.md:120-124  R26 A repair SHALL regenerate the current version with the runtime error,
-specs/capabilities/visuals/spec.md:125-125  R27 When a repair is not allowed or fails, the panel SHALL show the runtim
-specs/capabilities/visuals/spec.md:127-173  ### Readable frame
-specs/capabilities/visuals/spec.md:129-138  R28 Every visual SHALL render inside a fixed frame. The frame's content co
-specs/capabilities/visuals/spec.md:139-142  R29 Data provenance SHALL list each query as `Query <i> — <n> row(s)[ (tru
-specs/capabilities/visuals/spec.md:143-143  R30 Answer Markdown in the frame SHALL be sanitized to an allowlist of tex
-specs/capabilities/visuals/spec.md:144-144  R31 The designer's styles SHALL be confined to the visual's own area so th
-specs/capabilities/visuals/spec.md:145-145  R32 The visual SHALL read its rows from the embedded data at runtime, neve
-specs/capabilities/visuals/spec.md:146-146  R33 A frame generated or refreshed at a given time SHALL show that time. O
-specs/capabilities/visuals/spec.md:148-173  R40 The frame SHALL follow the app's Light or Dark theme (BA-230), numbere
-specs/capabilities/visuals/spec.md:175-181  ### Sandboxing
-specs/capabilities/visuals/spec.md:177-180  R34 The visual SHALL run in a sandboxed frame:
-specs/capabilities/visuals/spec.md:181-181  R35 The visual SHALL talk to the host only through messages: runtime error
-specs/capabilities/visuals/spec.md:183-190  ### Click to follow up
-specs/capabilities/visuals/spec.md:185-190  R36 A data mark the visual flags as selectable SHALL, on click or Enter, s
-specs/capabilities/visuals/spec.md:192-206  ### Export
-specs/capabilities/visuals/spec.md:194-205  R37 "Download bundle" SHALL download a zip of the visual. It always contai
-specs/capabilities/visuals/spec.md:206-206  R38 The downloaded file SHALL be named after the visual's title, slugged a
-specs/capabilities/visuals/spec.md:208-220  ### Storage
-specs/capabilities/visuals/spec.md:210-218  R39 Each version's files SHALL live in the session workspace under the vis
-specs/capabilities/visuals/spec.md:220-220  R42 **A run's visual is an artifact card, opened in a side panel** (2026-1
-specs/capabilities/visuals/spec.md:222-243  ## Edge cases and errors
-specs/capabilities/visuals/spec.md:245-258  ## Contracts
-specs/capabilities/visuals/spec.md:260-287  ## UI
-specs/capabilities/visuals/spec.md:289-447  ## Flows
-specs/capabilities/visuals/spec.md:291-293  ### Covered: Chat and visuals
-specs/capabilities/visuals/spec.md:295-305  ### Visual actions on a run
-specs/capabilities/visuals/spec.md:307-423  ### Feature: Visual tailoring
-specs/capabilities/visuals/spec.md:425-447  ### Feature: Skills the designer is given
-specs/capabilities/visuals/spec.md:449-461  ## Acceptance
+specs/capabilities/visuals/spec.md:10-12  ## Concepts
+specs/capabilities/visuals/spec.md:14-171  ## Rules
+specs/capabilities/visuals/spec.md:16-21  ### Creating
+specs/capabilities/visuals/spec.md:18-18  R1 Retired (2026-11-26, ADR-0059). The visual designer was removed with E
+specs/capabilities/visuals/spec.md:19-19  R2 Retired (2026-11-26, ADR-0059). The "Generate interactive visuals" but
+specs/capabilities/visuals/spec.md:20-20  R3 Retired (2026-11-26, ADR-0059). No agent creates a visual from a chat
+specs/capabilities/visuals/spec.md:21-21  R4 A new visual SHALL get a unique id and start at version 1, with `curre
+specs/capabilities/visuals/spec.md:23-41  ### Designing (removed 2026-11-26)
+specs/capabilities/visuals/spec.md:25-25  R5 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:26-26  R6 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:27-27  R7 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:28-28  R8 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:29-29  R9 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:30-30  R10 Retired (2026-11-26, ADR-0059). The designer (its input, spec-first de
+specs/capabilities/visuals/spec.md:31-41  R11 A spec visual SHALL be drawn by one fixed, hand-written chart runtime,
+specs/capabilities/visuals/spec.md:43-56  ### Tailoring and versions
+specs/capabilities/visuals/spec.md:45-45  R12 Retired (2026-11-26, ADR-0059). Tailoring a visual (from chat or the p
+specs/capabilities/visuals/spec.md:46-46  R13 Retired (2026-11-26, ADR-0059). The `update_visual` tool is gone.
+specs/capabilities/visuals/spec.md:47-47  R14 Retired (2026-11-26, ADR-0059). The panel's Tailor form is gone.
+specs/capabilities/visuals/spec.md:48-48  R41 Retired (2026-11-26, ADR-0059). Tailor is gone; **Refresh data** stays
+specs/capabilities/visuals/spec.md:49-49  R15 Each version SHALL record its number, creation time, the instruction t
+specs/capabilities/visuals/spec.md:50-52  R16 Viewing a version SHALL be read-only and SHALL NOT change the current
+specs/capabilities/visuals/spec.md:53-53  R17 Reverting SHALL only move the current-version pointer to an existing v
+specs/capabilities/visuals/spec.md:54-54  R18 Reverting SHALL add a visual event card to the chat, persisted as an a
+specs/capabilities/visuals/spec.md:55-55  R19 Retired (2026-11-26, ADR-0059). No chat turn creates or updates a visu
+specs/capabilities/visuals/spec.md:56-56  R20 Opening a session SHALL load into the panel the latest item the agent
+specs/capabilities/visuals/spec.md:58-66  ### Refresh data in place
+specs/capabilities/visuals/spec.md:60-60  R21 "Refresh data" SHALL re-run every successful stored SQL query behind t
+specs/capabilities/visuals/spec.md:61-65  R22 During a refresh:
+specs/capabilities/visuals/spec.md:66-66  R23 The rationale of each query SHALL survive a refresh. The frame's reaso
+specs/capabilities/visuals/spec.md:68-76  ### Runtime errors
+specs/capabilities/visuals/spec.md:70-73  R24 The sandboxed visual SHALL report to the host:
+specs/capabilities/visuals/spec.md:74-74  R25 Retired (2026-11-26, ADR-0059). There is no automatic repair. A versio
+specs/capabilities/visuals/spec.md:75-75  R26 Retired (2026-11-26, ADR-0059). Auto-repair and its endpoint (api.md 1
+specs/capabilities/visuals/spec.md:76-76  R27 When a version reports a runtime error, the panel SHALL show the runti
+specs/capabilities/visuals/spec.md:78-124  ### Readable frame
+specs/capabilities/visuals/spec.md:80-89  R28 Every visual SHALL render inside a fixed frame. The frame's content co
+specs/capabilities/visuals/spec.md:90-93  R29 Data provenance SHALL list each query as `Query <i> — <n> row(s)[ (tru
+specs/capabilities/visuals/spec.md:94-94  R30 Answer Markdown in the frame SHALL be sanitized to an allowlist of tex
+specs/capabilities/visuals/spec.md:95-95  R31 The designer's styles SHALL be confined to the visual's own area so th
+specs/capabilities/visuals/spec.md:96-96  R32 The visual SHALL read its rows from the embedded data at runtime, neve
+specs/capabilities/visuals/spec.md:97-97  R33 A frame generated or refreshed at a given time SHALL show that time. O
+specs/capabilities/visuals/spec.md:99-124  R40 The frame SHALL follow the app's Light or Dark theme (BA-230), numbere
+specs/capabilities/visuals/spec.md:126-132  ### Sandboxing
+specs/capabilities/visuals/spec.md:128-131  R34 The visual SHALL run in a sandboxed frame:
+specs/capabilities/visuals/spec.md:132-132  R35 The visual SHALL talk to the host only through messages: runtime error
+specs/capabilities/visuals/spec.md:134-141  ### Click to follow up
+specs/capabilities/visuals/spec.md:136-141  R36 A data mark the visual flags as selectable SHALL, on click or Enter, s
+specs/capabilities/visuals/spec.md:143-157  ### Export
+specs/capabilities/visuals/spec.md:145-156  R37 "Download bundle" SHALL download a zip of the visual. It always contai
+specs/capabilities/visuals/spec.md:157-157  R38 The downloaded file SHALL be named after the visual's title, slugged a
+specs/capabilities/visuals/spec.md:159-171  ### Storage
+specs/capabilities/visuals/spec.md:161-169  R39 Each version's files SHALL live in the session workspace under the vis
+specs/capabilities/visuals/spec.md:171-171  R42 **A run's visual is an artifact card, opened in a side panel** (2026-1
+specs/capabilities/visuals/spec.md:173-185  ## Edge cases and errors
+specs/capabilities/visuals/spec.md:187-197  ## Contracts
+specs/capabilities/visuals/spec.md:199-226  ## UI
+specs/capabilities/visuals/spec.md:228-326  ## Flows
+specs/capabilities/visuals/spec.md:230-232  ### Covered: Chat and visuals
+specs/capabilities/visuals/spec.md:234-241  ### Visual actions on a run
+specs/capabilities/visuals/spec.md:243-322  ### Feature: Visual tailoring
+specs/capabilities/visuals/spec.md:324-326  ### Skills the designer is given (removed 2026-11-26)
+specs/capabilities/visuals/spec.md:328-336  ## Acceptance
 
 specs/capabilities/workflows/spec.md:7-11  ## Concepts
-specs/capabilities/workflows/spec.md:13-177  ## Rules
-specs/capabilities/workflows/spec.md:16-16  R1 The workflow catalogue SHALL list exactly eight workflows, in this ord
-specs/capabilities/workflows/spec.md:17-17  R2 The workflows' ids SHALL be `answer-business-question`, `orchestrated-
+specs/capabilities/workflows/spec.md:13-144  ## Rules
+specs/capabilities/workflows/spec.md:16-16  R1 The workflow catalogue SHALL list exactly one workflow: **Answer a Bus
+specs/capabilities/workflows/spec.md:17-17  R2 The workflow's id SHALL be `orchestrated-answer-michael`. Any other id
 specs/capabilities/workflows/spec.md:18-20  R3 Workflows SHALL be defined in code. The app SHALL NOT offer any contro
 specs/capabilities/workflows/spec.md:21-23  R4 Every session SHALL run one workflow. A session created from this vers
-specs/capabilities/workflows/spec.md:24-24  R5 The **User journeys** area of the navigation rail ([../app-shell/spec.
+specs/capabilities/workflows/spec.md:24-24  R5 The **Workflows** area of the navigation rail ([../app-shell/spec.md](
 specs/capabilities/workflows/spec.md:25-25  R6 Retired (1.23.22). **Start chat** is gone from every workflow card and
 specs/capabilities/workflows/spec.md:26-26  R7 A workflow's page SHALL show, in its Builder view (R38; the page opens
 specs/capabilities/workflows/spec.md:27-27  R8 A workflow's Start node dialog SHALL list, under **Agent personas**, e
@@ -1634,50 +1591,52 @@ specs/capabilities/workflows/spec.md:32-32  R11 Every workflow SHALL have the tr
 specs/capabilities/workflows/spec.md:33-33  R12 A workflow's card SHALL show its kind (R5) and **Run**, which opens it
 specs/capabilities/workflows/spec.md:34-36  R13 After a run, the Run panel's Chat SHALL show the question asked (with
 specs/capabilities/workflows/spec.md:37-37  R14 The workflow SHALL declare its input in code, with the field types `te
-specs/capabilities/workflows/spec.md:38-39  R15 A run of Answer a Business Question SHALL run its steps on the run's i
+specs/capabilities/workflows/spec.md:38-39  R15 A run of Answer a Business Question (Avery + Michael) SHALL run Avery'
 specs/capabilities/workflows/spec.md:40-40  R16 A streamed run SHALL report, in order: that it was accepted (its run i
 specs/capabilities/workflows/spec.md:41-43  R17 A run MAY name one earlier run as its context: that run's question and
 specs/capabilities/workflows/spec.md:44-44  R18 Every run of a workflow on an input, streamed (119) or not (118), SHAL
 specs/capabilities/workflows/spec.md:45-46  R19 The Runs page's **Runs** tab (app-shell R46) SHALL show the run histor
 specs/capabilities/workflows/spec.md:47-49  R20 Deleting a run SHALL remove it, its workspace and its files, its agent
-specs/capabilities/workflows/spec.md:50-50  R21 Every workflow (Answer a Business Question, Assess Data Readiness, Das
+specs/capabilities/workflows/spec.md:50-50  R21 Every workflow (Answer a Business Question (Avery + Michael)) SHALL of
 specs/capabilities/workflows/spec.md:51-53  R22 The answer in the Run panel's Chat SHALL offer the same rating as a ch
 specs/capabilities/workflows/spec.md:54-56  R23 A stored run whose workflow is no longer in the catalogue (the one-ste
 specs/capabilities/workflows/spec.md:57-59  R24 A workflow's input (its Start node) SHALL hold everything its steps ne
 specs/capabilities/workflows/spec.md:60-62  R25 After a run, the user SHALL be able to chat with an **agent step's** a
 specs/capabilities/workflows/spec.md:63-65  R26 Every step's input and output SHALL be validated against its declared
-specs/capabilities/workflows/spec.md:66-66  R27 Answer a Business Question SHALL run, fixed in code ([../../system/age
-specs/capabilities/workflows/spec.md:68-70  R29 Assess Data Readiness SHALL run, fixed in code ([../../system/agents.m
-specs/capabilities/workflows/spec.md:71-73  R28 A run that needs the user's answer (Plan's clarifying question, or Ana
+specs/capabilities/workflows/spec.md:66-66  R27 (Removed 2026-11-23, R48.) The fixed analyst line of Answer a Business
+specs/capabilities/workflows/spec.md:68-70  R29 (Removed 2026-11-26, R50.) **Assess Data Readiness** (`data-readiness-
+specs/capabilities/workflows/spec.md:71-73  R28 A run that needs the user's answer (Avery's `ask_clarification`, R45)
 specs/capabilities/workflows/spec.md:74-74  R30 Each agent of a run SHALL keep its conversation in a memory thread of
 specs/capabilities/workflows/spec.md:75-75  R31 The answer of any workflow run whose answer holds queries (`data` reco
-specs/capabilities/workflows/spec.md:76-81  R32 Dashboard Image to Artifact SHALL run, fixed in code ([../../system/ag
-specs/capabilities/workflows/spec.md:82-87  R33 **Artifacts** SHALL be reusable context saved from workflow runs, kept
-specs/capabilities/workflows/spec.md:88-93  R34 Map a Dashboard to Data SHALL run, fixed in code ([../../system/agents
-specs/capabilities/workflows/spec.md:94-102  R35 **Reference images** (2026-11-15). Answer a Business Question, Assess
-specs/capabilities/workflows/spec.md:103-105  R36 (Removed 2026-11-19.) The follow-up branch is gone: Interpret follow-u
-specs/capabilities/workflows/spec.md:106-112  R40 (UI removed 2026-11-20; the API rule stays.) The Chat has no agent pic
-specs/capabilities/workflows/spec.md:113-118  R41 **Build visual** (2026-11-17; [../../system/agents.md](../../system/ag
-specs/capabilities/workflows/spec.md:119-119  R42 **Connector notes** (2026-11-17; [../../system/ui.md](../../system/ui.
-specs/capabilities/workflows/spec.md:120-127  R37 Consumption Gap Analysis SHALL run, fixed in code ([../../system/agent
-specs/capabilities/workflows/spec.md:128-131  R38 **Business and Builder views** (2026-11-17). A workflow's page SHALL o
-specs/capabilities/workflows/spec.md:133-133  R39 **Agent personas are named with their role** (2026-11-17). Wherever th
-specs/capabilities/workflows/spec.md:135-140  R43 **Model calls survive one transient failure** (2026-11-17; [../../syst
-specs/capabilities/workflows/spec.md:142-151  R44 **Approval gates and clarifying questions** (2026-11-19; [../../system
-specs/capabilities/workflows/spec.md:153-164  R45 **Answer a Business Question (orchestrated)** (2026-11-20; `orchestrat
-specs/capabilities/workflows/spec.md:165-170  R46 **Avery's conversation** (2026-11-20; R45). A conversation with Avery
-specs/capabilities/workflows/spec.md:171-177  R47 **The run chat is a conversation** (2026-11-22; replaces the input for
-specs/capabilities/workflows/spec.md:178-198  ## Edge cases and errors
-specs/capabilities/workflows/spec.md:200-204  ## Contracts
-specs/capabilities/workflows/spec.md:206-214  ## UI
-specs/capabilities/workflows/spec.md:216-601  ## Flows
-specs/capabilities/workflows/spec.md:218-337  ### Feature: Workflows
-specs/capabilities/workflows/spec.md:339-454  ### Feature: Workflow runs
-specs/capabilities/workflows/spec.md:456-523  ### Feature: Live dashboards from Avery
-specs/capabilities/workflows/spec.md:525-553  ### Feature: Avery exports the conversation
-specs/capabilities/workflows/spec.md:555-563  ### Feature: Ask one agent in a follow-up
-specs/capabilities/workflows/spec.md:565-601  ### Feature: Review a Website
-specs/capabilities/workflows/spec.md:603-623  ## Acceptance
+specs/capabilities/workflows/spec.md:76-76  R32 (Removed 2026-11-26, R49.) **Dashboard Image to Artifact** (`recreate-
+specs/capabilities/workflows/spec.md:77-81  R33 **Artifacts** SHALL be reusable context saved from workflow runs, kept
+specs/capabilities/workflows/spec.md:82-82  R34 (Removed 2026-11-26, R49.) **Map a Dashboard to Data** (`map-dashboard
+specs/capabilities/workflows/spec.md:83-85  R35 **Reference images** (2026-11-15; Answer a Business Question took them
+specs/capabilities/workflows/spec.md:86-88  R36 (Removed 2026-11-19.) The follow-up branch is gone: Interpret follow-u
+specs/capabilities/workflows/spec.md:89-91  R40 (Removed 2026-11-23, R48.) Asking one agent of an earlier run in a fol
+specs/capabilities/workflows/spec.md:92-92  R41 (Removed 2026-11-23, R48.) **Build visual** (2026-11-17), Ryan's step
+specs/capabilities/workflows/spec.md:93-93  R42 **Connector notes** (2026-11-17; [../../system/ui.md](../../system/ui.
+specs/capabilities/workflows/spec.md:94-94  R37 (Removed 2026-11-26, R50.) **Consumption Gap Analysis** (`consumption-
+specs/capabilities/workflows/spec.md:95-98  R38 **Business and Builder views** (2026-11-17). A workflow's page SHALL o
+specs/capabilities/workflows/spec.md:100-100  R39 **Agent personas are named with their role** (2026-11-17). Wherever th
+specs/capabilities/workflows/spec.md:102-106  R43 **Model calls survive one transient failure** (2026-11-17; [../../syst
+specs/capabilities/workflows/spec.md:108-108  R44 (Removed 2026-11-23, R48.) **Approval gates and clarifying questions**
+specs/capabilities/workflows/spec.md:110-121  R45 **Answer a Business Question (Avery + Michael)** (2026-11-20 as `orche
+specs/capabilities/workflows/spec.md:122-127  R46 **Avery's conversation** (2026-11-20; R45). A conversation with Avery
+specs/capabilities/workflows/spec.md:128-134  R47 **The run chat is a conversation** (2026-11-22; replaces the input for
+specs/capabilities/workflows/spec.md:135-135  R48 **Removed workflows** (2026-11-23). The user removed **Answer a Busine
+specs/capabilities/workflows/spec.md:137-137  R49 **Removed workflows and agents** (2026-11-26). The user removed **Dash
+specs/capabilities/workflows/spec.md:139-143  R50 **Removed workflows and agents, second batch** (2026-11-26). The user
+specs/capabilities/workflows/spec.md:144-144  R51 **Emily, Ryan and Rachel removed** (2026-11-26, ADR-0059). The agents
+specs/capabilities/workflows/spec.md:146-164  ## Edge cases and errors
+specs/capabilities/workflows/spec.md:166-170  ## Contracts
+specs/capabilities/workflows/spec.md:172-180  ## UI
+specs/capabilities/workflows/spec.md:182-524  ## Flows
+specs/capabilities/workflows/spec.md:184-299  ### Feature: Workflows
+specs/capabilities/workflows/spec.md:301-425  ### Feature: Workflow runs
+specs/capabilities/workflows/spec.md:427-494  ### Feature: Live dashboards from Avery
+specs/capabilities/workflows/spec.md:496-524  ### Feature: Avery exports the conversation
+specs/capabilities/workflows/spec.md:526-547  ## Acceptance
 
 specs/epics/BA-10/spec.md:5-6  ## Goal
 specs/epics/BA-10/spec.md:8-10  ## Scope
@@ -1976,17 +1935,17 @@ specs/product/non-functional.md:49-54  ### Security boundary
 specs/product/non-functional.md:56-72  ### Read-only access to data
 specs/product/non-functional.md:74-86  ### Application surface
 specs/product/non-functional.md:88-98  ## 4. Privacy: what leaves the machine
-specs/product/non-functional.md:100-200  ## 5. Performance and limits
+specs/product/non-functional.md:100-198  ## 5. Performance and limits
 specs/product/non-functional.md:104-119  ### Assistant turn
-specs/product/non-functional.md:121-134  ### Context budgets (characters per turn)
-specs/product/non-functional.md:136-160  ### Datasource time limits
-specs/product/non-functional.md:162-174  ### Result paging
-specs/product/non-functional.md:176-187  ### Visuals
-specs/product/non-functional.md:189-200  ### Other jobs
-specs/product/non-functional.md:202-213  ## 6. Reliability
-specs/product/non-functional.md:215-225  ## 7. Observability and diagnostics
-specs/product/non-functional.md:227-238  ## 8. Accessibility
-specs/product/non-functional.md:240-246  ## 9. Compatibility and upgrades
+specs/product/non-functional.md:121-133  ### Context budgets (characters per turn)
+specs/product/non-functional.md:135-159  ### Datasource time limits
+specs/product/non-functional.md:161-173  ### Result paging
+specs/product/non-functional.md:175-186  ### Visuals
+specs/product/non-functional.md:188-198  ### Other jobs
+specs/product/non-functional.md:200-211  ## 6. Reliability
+specs/product/non-functional.md:213-223  ## 7. Observability and diagnostics
+specs/product/non-functional.md:225-236  ## 8. Accessibility
+specs/product/non-functional.md:238-244  ## 9. Compatibility and upgrades
 
 specs/product/vision.md:5-10  ## The problem
 specs/product/vision.md:12-20  ## Who it is for
@@ -1995,118 +1954,112 @@ specs/product/vision.md:30-46  ## Product principles
 specs/product/vision.md:48-55  ## What the product deliberately is not
 specs/product/vision.md:57-63  ## Where it is going
 
-specs/system/agents.md:16-236  ## 1. Agent runtime model
-specs/system/agents.md:18-66  ### 1.1 What an agent is
-specs/system/agents.md:68-103  ### 1.2 Registry and lookup
-specs/system/agents.md:105-133  ### 1.3 Model resolution
-specs/system/agents.md:135-192  ### 1.4 Per-call tuning (reasoning effort, token caps)
-specs/system/agents.md:194-209  ### 1.5 Visual designer model override
-specs/system/agents.md:211-225  ### 1.6 Retries and timeouts
-specs/system/agents.md:227-236  ### 1.7 Storage and observability
-specs/system/agents.md:238-959  ## 2. Agents
-specs/system/agents.md:240-392  ### 2.1 `assistant` — Questions to Insights Assistant
-specs/system/agents.md:394-427  ### 2.2 `visualization` (id `interactive-visual-designer`) — Interactive Visual Designer
-specs/system/agents.md:429-476  ### 2.3 `sql-fixer` — SQL Fixer
-specs/system/agents.md:478-527  ### 2.4 `sql-verifier` — SQL Verifier
-specs/system/agents.md:529-622  ### 2.5 `knowledge-bootstrap` — Ontology Bootstrap
-specs/system/agents.md:624-664  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
-specs/system/agents.md:666-668  ### 2.7 Deep analysis (removed 2026-11-12)
-specs/system/agents.md:670-672  ### 2.8 Retired (2026-11-12): the RFP Builder
-specs/system/agents.md:674-678  ### 2.9 Retired (1.23.8): the showcase agents
-specs/system/agents.md:680-745  ### 2.10 `data-readiness` (id `data-readiness-agent`) — Data Readiness Agent
-specs/system/agents.md:747-792  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
-specs/system/agents.md:794-807  ### 2.12 `query-explainer` — Query Explainer
-specs/system/agents.md:809-819  ### 2.13 `dashboard-reader` (id `dashboard-reader`) — Dashboard Reader
-specs/system/agents.md:821-832  ### 2.14 `data-mapper` (id `data-mapper`) — Data Mapper
-specs/system/agents.md:834-861  ### 2.15 `image-reader` (id `image-reader`) — Image Reader
-specs/system/agents.md:863-873  ### 2.16 `site-reviewer` (id `site-reviewer`) — Site Reviewer
-specs/system/agents.md:875-888  ### 2.17 `result-explorer` — Result Explorer
-specs/system/agents.md:890-901  ### 2.18 `requirements-analyst` (id `requirements-analyst`) — Requirements Analyst
-specs/system/agents.md:903-914  ### 2.19 `layer-mapper` (id `layer-mapper`) — Layer Mapper
-specs/system/agents.md:916-927  ### 2.20 `gap-advisor` (id `gap-advisor`) — Gap Advisor
-specs/system/agents.md:929-945  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
-specs/system/agents.md:947-959  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
-specs/system/agents.md:961-1212  ## 3. Tools
-specs/system/agents.md:973-978  ### 3.1 `list_entities`
-specs/system/agents.md:980-985  ### 3.2 `describe_entity`
-specs/system/agents.md:987-994  ### 3.3 `sample_rows`
-specs/system/agents.md:996-1004  ### 3.4 `run_readonly_sql`
-specs/system/agents.md:1006-1012  ### 3.5 `ask_clarification`
-specs/system/agents.md:1014-1020  ### 3.6 `create_visual`
-specs/system/agents.md:1022-1028  ### 3.7 `update_visual`
-specs/system/agents.md:1030-1032  ### 3.8 Workspace tools
-specs/system/agents.md:1034-1038  ### 3.9 The framework's skill tools
-specs/system/agents.md:1040-1042  ### 3.10 Retired (2026-11-12): RFP tools
-specs/system/agents.md:1044-1073  ### 3.11 `show_in_panel`
-specs/system/agents.md:1075-1106  ### 3.12 `update_workflow`
-specs/system/agents.md:1108-1140  ### 3.13 Readiness tools
-specs/system/agents.md:1142-1163  ### 3.14 Synthetic-data tools
-specs/system/agents.md:1165-1179  ### 3.15 `explore_result`
-specs/system/agents.md:1181-1189  ### 3.16 `build_dashboard`
-specs/system/agents.md:1191-1199  ### 3.17 `submit_dashboard`
-specs/system/agents.md:1201-1212  ### 3.18 `export_conversation`
-specs/system/agents.md:1214-1361  ## 4. Per-turn context
-specs/system/agents.md:1216-1328  ### 4.1 System context blocks
-specs/system/agents.md:1330-1350  ### 4.2 requestContext keys
-specs/system/agents.md:1352-1361  ### 4.3 What the chat turn sends as input (memory bootstrap)
-specs/system/agents.md:1363-2023  ## 5. Turn orchestration and the SQL reliability loop
-specs/system/agents.md:1365-1395  ### 5.1 Streamed chat turn
-specs/system/agents.md:1397-1401  ### 5.2 Read-only enforcement
-specs/system/agents.md:1403-1417  ### 5.3 Execution-guided repair
-specs/system/agents.md:1419-1430  ### 5.4 Result guards
-specs/system/agents.md:1432-1446  ### 5.5 Tool-only turn synthesis
-specs/system/agents.md:1448-1460  ### 5.6 Grounding guard (zero-tool turns)
-specs/system/agents.md:1462-1477  ### 5.7 Persisting the turn (derived fields)
-specs/system/agents.md:1479-1494  ### 5.8 Careful mode — independent cross-check
-specs/system/agents.md:1496-1503  ### 5.9 Result-set comparison
-specs/system/agents.md:1505-1533  ### 5.10 Chart-form heuristic
-specs/system/agents.md:1535-1611  ### 5.11 Workflow-backed turn: `answer-business-question` (Answer a Business Question)
-specs/system/agents.md:1613-1662  ### 5.12 Workflows: the catalogue and the ids
-specs/system/agents.md:1664-1692  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness)
-specs/system/agents.md:1694-1726  ### 5.14 Runs of Answer a Business Question
-specs/system/agents.md:1728-1730  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
-specs/system/agents.md:1732-1753  ### 5.16 Node chats: chatting with a run step's agent
-specs/system/agents.md:1755-1798  ### 5.17 Workflow: `recreate-dashboard` (Dashboard Image to Artifact)
-specs/system/agents.md:1800-1833  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data)
-specs/system/agents.md:1835-1890  ### 5.19 Workflow: `review-website` (Review a Website)
-specs/system/agents.md:1892-1947  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis)
-specs/system/agents.md:1948-1968  ### 5.21 Ask one agent: a follow-up on the `ask-agent` engine
-specs/system/agents.md:1970-2009  ### 5.22 Workflow: `orchestrated-answer` (Answer a Business Question (orchestrated))
-specs/system/agents.md:2011-2023  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
-specs/system/agents.md:2025-2224  ## 6. Visual designer pipeline
-specs/system/agents.md:2029-2039  ### 6.1 Entry points
-specs/system/agents.md:2041-2046  ### 6.2 Data handed to the designer
-specs/system/agents.md:2048-2064  ### 6.3 Modes and loop
-specs/system/agents.md:2066-2106  ### 6.4 Designer prompt
-specs/system/agents.md:2108-2113  ### 6.5 Repair
-specs/system/agents.md:2115-2117  ### 6.6 Assembled files
-specs/system/agents.md:2119-2121  ### 6.7 Call options
-specs/system/agents.md:2123-2180  ### 6.8 Visual spec v1 (designer output contract)
-specs/system/agents.md:2182-2224  ### 6.9 Chart runtime contract
-specs/system/agents.md:2226-2420  ## 7. Skills and workspaces
-specs/system/agents.md:2228-2237  ### 7.1 Session workspaces
-specs/system/agents.md:2239-2287  ### 7.2 The `interactive-visuals` skill
-specs/system/agents.md:2289-2315  ### 7.3 Skills: source, layout, loading and validation
-specs/system/agents.md:2317-2414  ### 7.4 Skills per agent
-specs/system/agents.md:2416-2420  ### 7.5 The assistant's skill catalog
-specs/system/agents.md:2422-2646  ## 8. Evals
-specs/system/agents.md:2426-2585  ### 8.1 Case and set format
-specs/system/agents.md:2587-2594  ### 8.2 Data preflight
-specs/system/agents.md:2596-2620  ### 8.3 Executing a case
-specs/system/agents.md:2622-2627  ### 8.4 Runs, regression and report
-specs/system/agents.md:2629-2646  ### 8.5 Other entry points
-specs/system/agents.md:2648-2652  ## 9. Agents catalogue (introspection contract)
-specs/system/agents.md:2654-2668  ## Open questions and gaps
-specs/system/agents.md:2670-2827  ## Appendix A — `assistant` system prompt (current wording)
-specs/system/agents.md:2829-2865  ## Appendix B — `curated-knowledge` skill body (current wording)
-specs/system/agents.md:2867-2869  ## Appendix C — Retired (2026-11-12)
-specs/system/agents.md:2871-2954  ## Appendix D — `data-readiness` (Data Readiness Agent) system prompt (shipped wording)
-specs/system/agents.md:2956-3077  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
-specs/system/agents.md:3079-3133  ## Appendix F — Answer a Business Question's Plan and Write answer instructions (shipped wording)
-specs/system/agents.md:3085-3106  ### Plan
-specs/system/agents.md:3108-3133  ### Write answer
-specs/system/agents.md:3135-3152  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
-specs/system/agents.md:3154-3173  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
+specs/system/agents.md:16-209  ## 1. Agent runtime model
+specs/system/agents.md:18-61  ### 1.1 What an agent is
+specs/system/agents.md:63-87  ### 1.2 Registry and lookup
+specs/system/agents.md:89-119  ### 1.3 Model resolution
+specs/system/agents.md:121-178  ### 1.4 Per-call tuning (reasoning effort, token caps)
+specs/system/agents.md:180-182  ### 1.5 Visual designer model override (removed 2026-11-26)
+specs/system/agents.md:184-198  ### 1.6 Retries and timeouts
+specs/system/agents.md:200-209  ### 1.7 Storage and observability
+specs/system/agents.md:211-530  ## 2. Agents
+specs/system/agents.md:213-220  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
+specs/system/agents.md:222-226  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
+specs/system/agents.md:228-275  ### 2.3 `sql-fixer` — SQL Fixer
+specs/system/agents.md:277-279  ### 2.4 `sql-verifier` (Rachel, SQL Reviewer; removed 2026-11-26)
+specs/system/agents.md:281-283  ### 2.5 `knowledge-bootstrap` (Kevin, Ontology Bootstrap; removed 2026-11-26)
+specs/system/agents.md:285-325  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
+specs/system/agents.md:327-329  ### 2.7 Deep analysis (removed 2026-11-12)
+specs/system/agents.md:331-333  ### 2.8 Retired (2026-11-12): the RFP Builder
+specs/system/agents.md:335-339  ### 2.9 Retired (1.23.8): the showcase agents
+specs/system/agents.md:341-343  ### 2.10 `data-readiness` (Data Readiness Agent, Sarah; removed 2026-11-26)
+specs/system/agents.md:345-390  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
+specs/system/agents.md:392-405  ### 2.12 `query-explainer` — Query Explainer
+specs/system/agents.md:407-411  ### 2.13 `dashboard-reader` (Dashboard Reader, Grace; removed 2026-11-26)
+specs/system/agents.md:413-417  ### 2.14 `data-mapper` (Data Mapper, Daniel; removed 2026-11-26)
+specs/system/agents.md:419-423  ### 2.15 `image-reader` (Image Reader, Zoe; removed 2026-11-26)
+specs/system/agents.md:425-429  ### 2.16 `site-reviewer` (Site Reviewer, Iris; removed 2026-11-26)
+specs/system/agents.md:431-444  ### 2.17 `result-explorer` — Result Explorer
+specs/system/agents.md:446-448  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
+specs/system/agents.md:450-452  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
+specs/system/agents.md:454-456  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
+specs/system/agents.md:458-475  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
+specs/system/agents.md:477-489  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
+specs/system/agents.md:491-513  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
+specs/system/agents.md:515-530  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
+specs/system/agents.md:532-682  ## 3. Tools
+specs/system/agents.md:544-549  ### 3.1 `list_entities`
+specs/system/agents.md:551-556  ### 3.2 `describe_entity`
+specs/system/agents.md:558-565  ### 3.3 `sample_rows`
+specs/system/agents.md:567-575  ### 3.4 `run_readonly_sql`
+specs/system/agents.md:577-583  ### 3.5 `ask_clarification`
+specs/system/agents.md:585-587  ### 3.6 `create_visual` (removed 2026-11-26)
+specs/system/agents.md:589-591  ### 3.7 `update_visual` (removed 2026-11-26)
+specs/system/agents.md:593-595  ### 3.8 Workspace tools
+specs/system/agents.md:597-601  ### 3.9 The framework's skill tools
+specs/system/agents.md:603-605  ### 3.10 Retired (2026-11-12): RFP tools
+specs/system/agents.md:607-609  ### 3.11 `show_in_panel` (removed 2026-11-26)
+specs/system/agents.md:611-613  ### 3.12 `update_workflow` (removed 2026-11-26)
+specs/system/agents.md:615-617  ### 3.13 Readiness tools (removed 2026-11-26)
+specs/system/agents.md:619-621  ### 3.14 Synthetic-data tools (removed 2026-11-26)
+specs/system/agents.md:623-637  ### 3.15 `explore_result`
+specs/system/agents.md:639-647  ### 3.16 `build_dashboard`
+specs/system/agents.md:649-657  ### 3.17 `submit_dashboard`
+specs/system/agents.md:659-670  ### 3.18 `export_conversation`
+specs/system/agents.md:672-682  ### 3.19 `assess_readiness`
+specs/system/agents.md:684-813  ## 4. Per-turn context
+specs/system/agents.md:686-781  ### 4.1 System context blocks
+specs/system/agents.md:783-802  ### 4.2 requestContext keys
+specs/system/agents.md:804-813  ### 4.3 What the chat turn sends as input (memory bootstrap)
+specs/system/agents.md:815-1155  ## 5. Turn orchestration and the SQL reliability loop
+specs/system/agents.md:817-844  ### 5.1 Streamed chat turn
+specs/system/agents.md:846-850  ### 5.2 Read-only enforcement
+specs/system/agents.md:852-866  ### 5.3 Execution-guided repair
+specs/system/agents.md:868-879  ### 5.4 Result guards
+specs/system/agents.md:881-895  ### 5.5 Tool-only turn synthesis
+specs/system/agents.md:897-899  ### 5.6 Grounding guard (removed 2026-11-26)
+specs/system/agents.md:901-914  ### 5.7 Persisting the turn (derived fields)
+specs/system/agents.md:916-918  ### 5.8 Careful mode (removed 2026-11-26)
+specs/system/agents.md:920-927  ### 5.9 Result-set comparison
+specs/system/agents.md:929-931  ### 5.10 Chart-form heuristic (removed 2026-11-26)
+specs/system/agents.md:933-959  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
+specs/system/agents.md:961-998  ### 5.12 Workflows: the catalogue and the ids
+specs/system/agents.md:1000-1002  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
+specs/system/agents.md:1004-1043  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
+specs/system/agents.md:1045-1047  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
+specs/system/agents.md:1049-1070  ### 5.16 Node chats: chatting with a run step's agent
+specs/system/agents.md:1072-1090  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
+specs/system/agents.md:1092-1096  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
+specs/system/agents.md:1098-1102  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
+specs/system/agents.md:1104-1108  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
+specs/system/agents.md:1110-1114  ### 5.21 Ask one agent (removed 2026-11-23)
+specs/system/agents.md:1116-1118  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
+specs/system/agents.md:1120-1155  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
+specs/system/agents.md:1157-1263  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
+specs/system/agents.md:1161-1218  ### 6.8 Visual spec v1 (the contract the viewer renders)
+specs/system/agents.md:1221-1263  ### 6.9 Chart runtime contract
+specs/system/agents.md:1265-1375  ## 7. Skills and workspaces
+specs/system/agents.md:1267-1276  ### 7.1 Session workspaces
+specs/system/agents.md:1278-1280  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
+specs/system/agents.md:1282-1308  ### 7.3 Skills: source, layout, loading and validation
+specs/system/agents.md:1310-1369  ### 7.4 Skills per agent
+specs/system/agents.md:1371-1375  ### 7.5 The skill catalog of an agent
+specs/system/agents.md:1377-1555  ## 8. Evals
+specs/system/agents.md:1381-1492  ### 8.1 Case and set format
+specs/system/agents.md:1494-1501  ### 8.2 Data preflight
+specs/system/agents.md:1503-1527  ### 8.3 Executing a case
+specs/system/agents.md:1529-1534  ### 8.4 Runs, regression and report
+specs/system/agents.md:1536-1555  ### 8.5 Other entry points
+specs/system/agents.md:1557-1561  ## 9. Agents catalogue (introspection contract)
+specs/system/agents.md:1563-1572  ## Open questions and gaps
+specs/system/agents.md:1574-1576  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
+specs/system/agents.md:1578-1614  ## Appendix B — `curated-knowledge` skill body (current wording)
+specs/system/agents.md:1616-1618  ## Appendix C — Retired (2026-11-12)
+specs/system/agents.md:1620-1624  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
+specs/system/agents.md:1626-1747  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
+specs/system/agents.md:1749-1751  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
+specs/system/agents.md:1753-1770  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
+specs/system/agents.md:1772-1791  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
 
 specs/system/api.md:11-102  ## 1. Conventions
 specs/system/api.md:13-21  ### 1.1 Base URL
@@ -2118,7 +2071,7 @@ specs/system/api.md:71-76  ### 1.6 CORS
 specs/system/api.md:78-88  ### 1.7 Static web UI and SPA fallback
 specs/system/api.md:90-94  ### 1.8 Conventions used by the UI that clients should preserve
 specs/system/api.md:96-102  ### 1.9 Authentication
-specs/system/api.md:104-1723  ## 2. Endpoints
+specs/system/api.md:104-1683  ## 2. Endpoints
 specs/system/api.md:108-261  ### 2.1 Sessions
 specs/system/api.md:146-149  #### 1. `GET /sessions`
 specs/system/api.md:151-153  #### 2. `GET /sessions/:id`
@@ -2201,117 +2154,116 @@ specs/system/api.md:726-729  #### 101. `PUT /skills/built-in/:name`
 specs/system/api.md:731-733  #### 102. `DELETE /skills/built-in/:name`
 specs/system/api.md:735-739  #### 103. `PUT /agents/:key/prompt`
 specs/system/api.md:741-743  #### 104. `DELETE /agents/:key/prompt`
-specs/system/api.md:745-918  ### 2.6.2 Workflows
-specs/system/api.md:756-826  #### 116. `GET /workflows`
-specs/system/api.md:828-887  #### 117. `GET /workflows/:id`
-specs/system/api.md:889-910  #### 118. `POST /workflows/:id/runs`
-specs/system/api.md:912-918  #### 119. `POST /workflows/:id/runs/stream`
-specs/system/api.md:920-1205  ### 2.6.3 Workflow runs
-specs/system/api.md:958-977  #### 120. `GET /workflow-runs`
-specs/system/api.md:979-981  #### 121. `GET /workflow-runs/:id`
-specs/system/api.md:983-986  #### 122. `DELETE /workflow-runs/:id`
-specs/system/api.md:988-991  #### 159. `POST /workflow-runs/:id/archive`
-specs/system/api.md:993-996  #### 160. `POST /workflow-runs/:id/unarchive`
-specs/system/api.md:998-1000  #### 123. `GET /workflow-runs/:id/visualizations/:vid`
-specs/system/api.md:1002-1004  #### 124. `GET /workflow-runs/:id/visualizations/:vid/download`
-specs/system/api.md:1006-1008  #### 125. `GET /workflow-runs/:id/panel-items/:itemId/file`
-specs/system/api.md:1010-1012  #### 126. `GET /workflow-runs/:id/panel-items/:itemId/download`
-specs/system/api.md:1014-1015  #### 127. `GET /workflow-runs/:id/rfp-packages/:rfpId/download`
-specs/system/api.md:1017-1021  #### 128. `POST /workflow-runs/:id/answer/feedback`
-specs/system/api.md:1023-1028  #### 129. `POST /agents/:id/draft-runs/stream`
-specs/system/api.md:1030-1034  #### 130. `POST /workflow-runs/:id/visualizations`
-specs/system/api.md:1036-1039  #### 131. `POST /workflow-runs/:id/visualizations/:vid/tailor`
-specs/system/api.md:1041-1044  #### 132. `POST /workflow-runs/:id/visualizations/:vid/revert`
-specs/system/api.md:1046-1049  #### 133. `POST /workflow-runs/:id/visualizations/:vid/refresh`
-specs/system/api.md:1051-1054  #### 134. `POST /workflow-runs/:id/visualizations/:vid/repair`
-specs/system/api.md:1056-1069  #### 136. `GET /workflow-runs/:id/node-chats/:stepId`
-specs/system/api.md:1071-1077  #### 137. `POST /workflow-runs/:id/node-chats/:stepId/messages/stream`
-specs/system/api.md:1079-1085  #### 138. `POST /workflow-runs/:id/resume/stream`
-specs/system/api.md:1087-1092  #### 149. `GET /workflow-runs/:id/events/stream`
-specs/system/api.md:1094-1101  #### 150. `POST /workflow-runs/:id/stop`
-specs/system/api.md:1103-1107  #### 151. `GET /workflow-runs/:id/input-image`
-specs/system/api.md:1109-1115  #### Query evidence (139-143, 152, 153)
-specs/system/api.md:1117-1121  #### 139. `POST /workflow-runs/:id/answer/evidence`
-specs/system/api.md:1123-1127  #### 140. `POST /workflow-runs/:id/answer/queries/:index/explanation`
-specs/system/api.md:1129-1132  #### 141. `POST /workflow-runs/:id/answer/queries/:index/stage-counts`
-specs/system/api.md:1135-1138  #### 161. `POST /workflow-runs/:id/answer/queries/:index/steps/:step/preview`
-specs/system/api.md:1140-1153  #### 142. `POST /workflow-runs/:id/answer/queries/:index/rerun`
-specs/system/api.md:1155-1158  #### 143. `GET /workflow-runs/:id/answer/queries/:index/csv`
-specs/system/api.md:1160-1192  #### 152. `POST /workflow-runs/:id/answer/queries/:index/page`
-specs/system/api.md:1194-1205  #### 153. `POST /workflow-runs/:id/answer/queries/:index/interpret-filter`
-specs/system/api.md:1207-1277  ### 2.6.4 Artifacts
-specs/system/api.md:1251-1252  #### 144. `GET /artifacts`
-specs/system/api.md:1254-1256  #### 145. `GET /artifacts/:id`
-specs/system/api.md:1258-1259  #### 146. `GET /artifacts/:id/image`
-specs/system/api.md:1261-1263  #### 147. `PATCH /artifacts/:id`
-specs/system/api.md:1265-1267  #### 148. `DELETE /artifacts/:id`
-specs/system/api.md:1269-1272  #### 165. `GET /artifacts/:id/download`
-specs/system/api.md:1274-1277  #### 166. `POST /artifacts/:id/save`
-specs/system/api.md:1279-1306  ### 2.6.5 Conversation exports
-specs/system/api.md:1303-1306  #### 167. `GET /conversation-exports/:id/download`
-specs/system/api.md:1308-1325  ### 2.7 Deep analysis (removed 2026-11-12)
-specs/system/api.md:1318-1319  #### 46. `POST /sessions/:id/deep-analysis`
-specs/system/api.md:1321-1322  #### 47. `GET /sessions/:id/deep-analysis/:jobId`
-specs/system/api.md:1324-1325  #### 48. `GET /sessions/:id/deep-analysis/:jobId/download`
-specs/system/api.md:1327-1370  ### 2.8 Ontology
-specs/system/api.md:1342-1345  #### 49. `GET /datasets/:name/ontology`
-specs/system/api.md:1347-1350  #### 50. `POST /datasets/:name/ontology`
-specs/system/api.md:1352-1355  #### 51. `PATCH /ontology/:id`
-specs/system/api.md:1357-1359  #### 52. `DELETE /ontology/:id`
-specs/system/api.md:1361-1365  #### 53. `POST /datasets/:name/ontology/bootstrap`
-specs/system/api.md:1367-1370  #### 54. `POST /datasets/:name/ontology/bootstrap/stream`
-specs/system/api.md:1372-1472  ### 2.8c Monitoring
-specs/system/api.md:1386-1391  #### 111. `GET /monitoring/llm-calls`
-specs/system/api.md:1393-1397  #### 112. `GET /monitoring/llm-calls/:id`
-specs/system/api.md:1399-1405  #### 113. `GET /monitoring/sessions`
-specs/system/api.md:1407-1411  #### 114. `GET /monitoring/sessions/:id`
-specs/system/api.md:1413-1418  #### 115. `GET /monitoring/traces/:traceId`
-specs/system/api.md:1420-1424  #### 144. `GET /monitoring/usage`
-specs/system/api.md:1426-1472  #### 163. `GET /monitoring/agent-quality`
-specs/system/api.md:1474-1513  ### 2.9 Testing data
-specs/system/api.md:1484-1501  #### 55. `GET /testing-data`
-specs/system/api.md:1503-1509  #### 56. `POST /testing-data/:fixtureId/load`
-specs/system/api.md:1511-1513  #### 57. `DELETE /testing-data/:fixtureId`
-specs/system/api.md:1515-1549  ### 2.10 Shared wire shapes
-specs/system/api.md:1551-1582  ### 2.11 Developer settings
-specs/system/api.md:1570-1571  #### 53. `GET /developer-settings`
-specs/system/api.md:1573-1577  #### 54. `PUT /developer-settings`
-specs/system/api.md:1579-1582  #### 55. `POST /developer-settings/test-endpoint`
-specs/system/api.md:1585-1605  ### 2.12 UI preferences
-specs/system/api.md:1599-1600  #### 56. `GET /ui-preferences`
-specs/system/api.md:1602-1605  #### 57. `PUT /ui-preferences`
-specs/system/api.md:1607-1609  ### 2.16 Intellify RFP API (removed)
-specs/system/api.md:1611-1642  ### 2.17 Data readiness
-specs/system/api.md:1621-1633  #### 108. `POST /data-readiness/assessments`
-specs/system/api.md:1635-1638  #### 109. `GET /data-readiness/assessments`
-specs/system/api.md:1640-1642  #### 110. `GET /data-readiness/assessments/:id`
-specs/system/api.md:1644-1711  ### 2.18 Synthetic data
-specs/system/api.md:1655-1673  #### 111. `POST /synthetic-data/profiles`
-specs/system/api.md:1675-1690  #### 112. `POST /synthetic-data/scripts`
-specs/system/api.md:1692-1700  #### 113. `POST /synthetic-data/profile-exports`
-specs/system/api.md:1702-1711  #### 114. `POST /synthetic-data/sample-exports`
-specs/system/api.md:1713-1723  ### 2.19 Health
-specs/system/api.md:1721-1723  #### 135. `GET /health`
-specs/system/api.md:1725-1949  ## 3. Streaming and long-running work
-specs/system/api.md:1729-1793  ### 3.1 Chat stream (removed in 1.23.27)
-specs/system/api.md:1795-1797  ### 3.2 Deep analysis (removed 2026-11-12)
-specs/system/api.md:1799-1808  ### 3.3 Eval runs
-specs/system/api.md:1810-1822  ### 3.4 Ontology bootstrap stream: `POST /datasets/:name/ontology/bootstrap/stream`
-specs/system/api.md:1824-1833  ### 3.5 Other long-running calls (no progress channel)
-specs/system/api.md:1835-1949  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
-specs/system/api.md:1951-2017  ## 4. Desktop bridge (IPC)
-specs/system/api.md:1955-1972  ### 4.1 Globals exposed on `window`
-specs/system/api.md:1974-1990  ### 4.2 IPC channels
-specs/system/api.md:1992-2009  ### 4.3 Backend supervisor and readiness signal
-specs/system/api.md:2011-2017  ### 4.4 Data directory and secret (desktop)
-specs/system/api.md:2019-2062  ## 5. CLI contract
-specs/system/api.md:2064-2118  ## 6. Environment variables
-specs/system/api.md:2066-2091  ### 6.1 Backend (server process)
-specs/system/api.md:2093-2097  ### 6.2 CLI-only
-specs/system/api.md:2099-2108  ### 6.3 Electron main process
-specs/system/api.md:2110-2112  ### 6.4 Developer scripts (not part of the shipped app)
-specs/system/api.md:2114-2118  ### 6.5 Frontend build/runtime
-specs/system/api.md:2120-2136  ## 7. Gaps and open questions
+specs/system/api.md:745-888  ### 2.6.2 Workflows
+specs/system/api.md:756-813  #### 116. `GET /workflows`
+specs/system/api.md:815-855  #### 117. `GET /workflows/:id`
+specs/system/api.md:857-880  #### 118. `POST /workflows/:id/runs`
+specs/system/api.md:882-888  #### 119. `POST /workflows/:id/runs/stream`
+specs/system/api.md:890-1174  ### 2.6.3 Workflow runs
+specs/system/api.md:929-948  #### 120. `GET /workflow-runs`
+specs/system/api.md:950-952  #### 121. `GET /workflow-runs/:id`
+specs/system/api.md:954-957  #### 122. `DELETE /workflow-runs/:id`
+specs/system/api.md:959-962  #### 159. `POST /workflow-runs/:id/archive`
+specs/system/api.md:964-967  #### 160. `POST /workflow-runs/:id/unarchive`
+specs/system/api.md:969-971  #### 123. `GET /workflow-runs/:id/visualizations/:vid`
+specs/system/api.md:973-975  #### 124. `GET /workflow-runs/:id/visualizations/:vid/download`
+specs/system/api.md:977-979  #### 125. `GET /workflow-runs/:id/panel-items/:itemId/file`
+specs/system/api.md:981-983  #### 126. `GET /workflow-runs/:id/panel-items/:itemId/download`
+specs/system/api.md:985-986  #### 127. `GET /workflow-runs/:id/rfp-packages/:rfpId/download`
+specs/system/api.md:988-992  #### 128. `POST /workflow-runs/:id/answer/feedback`
+specs/system/api.md:994-999  #### 129. `POST /agents/:id/draft-runs/stream`
+specs/system/api.md:1001-1004  #### 169. `POST /agents/:id/draft-runs/:runId/resume/stream`
+specs/system/api.md:1006-1007  #### 130. `POST /workflow-runs/:id/visualizations`
+specs/system/api.md:1009-1010  #### 131. `POST /workflow-runs/:id/visualizations/:vid/tailor`
+specs/system/api.md:1012-1015  #### 132. `POST /workflow-runs/:id/visualizations/:vid/revert`
+specs/system/api.md:1017-1020  #### 133. `POST /workflow-runs/:id/visualizations/:vid/refresh`
+specs/system/api.md:1022-1023  #### 134. `POST /workflow-runs/:id/visualizations/:vid/repair`
+specs/system/api.md:1025-1038  #### 136. `GET /workflow-runs/:id/node-chats/:stepId`
+specs/system/api.md:1040-1046  #### 137. `POST /workflow-runs/:id/node-chats/:stepId/messages/stream`
+specs/system/api.md:1048-1054  #### 138. `POST /workflow-runs/:id/resume/stream`
+specs/system/api.md:1056-1061  #### 149. `GET /workflow-runs/:id/events/stream`
+specs/system/api.md:1063-1070  #### 150. `POST /workflow-runs/:id/stop`
+specs/system/api.md:1072-1076  #### 151. `GET /workflow-runs/:id/input-image`
+specs/system/api.md:1078-1084  #### Query evidence (139-143, 152, 153)
+specs/system/api.md:1086-1090  #### 139. `POST /workflow-runs/:id/answer/evidence`
+specs/system/api.md:1092-1096  #### 140. `POST /workflow-runs/:id/answer/queries/:index/explanation`
+specs/system/api.md:1098-1101  #### 141. `POST /workflow-runs/:id/answer/queries/:index/stage-counts`
+specs/system/api.md:1104-1107  #### 161. `POST /workflow-runs/:id/answer/queries/:index/steps/:step/preview`
+specs/system/api.md:1109-1122  #### 142. `POST /workflow-runs/:id/answer/queries/:index/rerun`
+specs/system/api.md:1124-1127  #### 143. `GET /workflow-runs/:id/answer/queries/:index/csv`
+specs/system/api.md:1129-1161  #### 152. `POST /workflow-runs/:id/answer/queries/:index/page`
+specs/system/api.md:1163-1174  #### 153. `POST /workflow-runs/:id/answer/queries/:index/interpret-filter`
+specs/system/api.md:1176-1246  ### 2.6.4 Artifacts
+specs/system/api.md:1220-1221  #### 144. `GET /artifacts`
+specs/system/api.md:1223-1225  #### 145. `GET /artifacts/:id`
+specs/system/api.md:1227-1228  #### 146. `GET /artifacts/:id/image`
+specs/system/api.md:1230-1232  #### 147. `PATCH /artifacts/:id`
+specs/system/api.md:1234-1236  #### 148. `DELETE /artifacts/:id`
+specs/system/api.md:1238-1241  #### 165. `GET /artifacts/:id/download`
+specs/system/api.md:1243-1246  #### 166. `POST /artifacts/:id/save`
+specs/system/api.md:1248-1275  ### 2.6.5 Conversation exports
+specs/system/api.md:1272-1275  #### 167. `GET /conversation-exports/:id/download`
+specs/system/api.md:1277-1303  ### 2.6.6 Conversations
+specs/system/api.md:1298-1303  #### 168. `GET /conversations`
+specs/system/api.md:1305-1322  ### 2.7 Deep analysis (removed 2026-11-12)
+specs/system/api.md:1315-1316  #### 46. `POST /sessions/:id/deep-analysis`
+specs/system/api.md:1318-1319  #### 47. `GET /sessions/:id/deep-analysis/:jobId`
+specs/system/api.md:1321-1322  #### 48. `GET /sessions/:id/deep-analysis/:jobId/download`
+specs/system/api.md:1324-1359  ### 2.8 Ontology
+specs/system/api.md:1339-1342  #### 49. `GET /datasets/:name/ontology`
+specs/system/api.md:1344-1347  #### 50. `POST /datasets/:name/ontology`
+specs/system/api.md:1349-1352  #### 51. `PATCH /ontology/:id`
+specs/system/api.md:1354-1356  #### 52. `DELETE /ontology/:id`
+specs/system/api.md:1358-1359  #### 53. and 54. Ontology bootstrap (removed 2026-11-26)
+specs/system/api.md:1361-1461  ### 2.8c Monitoring
+specs/system/api.md:1375-1380  #### 111. `GET /monitoring/llm-calls`
+specs/system/api.md:1382-1386  #### 112. `GET /monitoring/llm-calls/:id`
+specs/system/api.md:1388-1394  #### 113. `GET /monitoring/sessions`
+specs/system/api.md:1396-1400  #### 114. `GET /monitoring/sessions/:id`
+specs/system/api.md:1402-1407  #### 115. `GET /monitoring/traces/:traceId`
+specs/system/api.md:1409-1413  #### 144. `GET /monitoring/usage`
+specs/system/api.md:1415-1461  #### 163. `GET /monitoring/agent-quality`
+specs/system/api.md:1463-1502  ### 2.9 Testing data
+specs/system/api.md:1473-1490  #### 55. `GET /testing-data`
+specs/system/api.md:1492-1498  #### 56. `POST /testing-data/:fixtureId/load`
+specs/system/api.md:1500-1502  #### 57. `DELETE /testing-data/:fixtureId`
+specs/system/api.md:1504-1538  ### 2.10 Shared wire shapes
+specs/system/api.md:1540-1571  ### 2.11 Developer settings
+specs/system/api.md:1559-1560  #### 53. `GET /developer-settings`
+specs/system/api.md:1562-1566  #### 54. `PUT /developer-settings`
+specs/system/api.md:1568-1571  #### 55. `POST /developer-settings/test-endpoint`
+specs/system/api.md:1574-1594  ### 2.12 UI preferences
+specs/system/api.md:1588-1589  #### 56. `GET /ui-preferences`
+specs/system/api.md:1591-1594  #### 57. `PUT /ui-preferences`
+specs/system/api.md:1596-1598  ### 2.16 Intellify RFP API (removed)
+specs/system/api.md:1600-1602  ### 2.17 Data readiness (removed 2026-11-26)
+specs/system/api.md:1604-1671  ### 2.18 Synthetic data
+specs/system/api.md:1615-1633  #### 111. `POST /synthetic-data/profiles`
+specs/system/api.md:1635-1650  #### 112. `POST /synthetic-data/scripts`
+specs/system/api.md:1652-1660  #### 113. `POST /synthetic-data/profile-exports`
+specs/system/api.md:1662-1671  #### 114. `POST /synthetic-data/sample-exports`
+specs/system/api.md:1673-1683  ### 2.19 Health
+specs/system/api.md:1681-1683  #### 135. `GET /health`
+specs/system/api.md:1685-1893  ## 3. Streaming and long-running work
+specs/system/api.md:1689-1750  ### 3.1 Chat stream (removed in 1.23.27)
+specs/system/api.md:1752-1754  ### 3.2 Deep analysis (removed 2026-11-12)
+specs/system/api.md:1756-1765  ### 3.3 Eval runs
+specs/system/api.md:1767-1769  ### 3.4 Ontology bootstrap stream (removed 2026-11-26)
+specs/system/api.md:1771-1779  ### 3.5 Other long-running calls (no progress channel)
+specs/system/api.md:1781-1893  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
+specs/system/api.md:1895-1961  ## 4. Desktop bridge (IPC)
+specs/system/api.md:1899-1916  ### 4.1 Globals exposed on `window`
+specs/system/api.md:1918-1934  ### 4.2 IPC channels
+specs/system/api.md:1936-1953  ### 4.3 Backend supervisor and readiness signal
+specs/system/api.md:1955-1961  ### 4.4 Data directory and secret (desktop)
+specs/system/api.md:1963-2006  ## 5. CLI contract
+specs/system/api.md:2008-2062  ## 6. Environment variables
+specs/system/api.md:2010-2035  ### 6.1 Backend (server process)
+specs/system/api.md:2037-2041  ### 6.2 CLI-only
+specs/system/api.md:2043-2052  ### 6.3 Electron main process
+specs/system/api.md:2054-2056  ### 6.4 Developer scripts (not part of the shipped app)
+specs/system/api.md:2058-2062  ### 6.5 Frontend build/runtime
+specs/system/api.md:2064-2080  ## 7. Gaps and open questions
 
 specs/system/architecture.md:18-63  ## Level 1 — System Context
 specs/system/architecture.md:65-256  ## Level 2 — Containers
@@ -2322,54 +2274,57 @@ specs/system/architecture.md:158-196  #### ADR-0010 — Multi-user org server mo
 specs/system/architecture.md:198-218  #### ADR-0011 — Backend-run OIDC with `openid-client`, an opaque session cookie and an Origin check
 specs/system/architecture.md:220-238  #### ADR-0012 — Local mode signs in as one of five seeded personas, with a bearer-token auth session
 specs/system/architecture.md:240-256  #### ADR-0027 — The Intellify RFP API: a second NestJS service in the backend package, API-key protected, with its own `rfp` schema
-specs/system/architecture.md:258-1490  ## Level 3 — Components
-specs/system/architecture.md:407-412  #### ADR-0003 — SQLite document store behind a `DocStore<T>` interface *(retroactive)*
-specs/system/architecture.md:414-419  #### ADR-0004 — Mastra as the agentic harness *(retroactive)*
-specs/system/architecture.md:421-426  #### ADR-0005 — Visuals as versioned conversation participants *(retroactive)*
-specs/system/architecture.md:428-444  #### ADR-0007 — Themeable renderer: semantic design tokens, a bundled webfont and a System / Light / Dark preference
-specs/system/architecture.md:446-466  #### ADR-0008 — User-built agents are stored configurations of the assistant
-specs/system/architecture.md:469-485  #### ADR-0009 — UI preferences live in the backend, with a browser cache for the first paint
-specs/system/architecture.md:487-506  #### ADR-0015 — Golden dataset as data files with one reference query per dialect; Databricks as a register-only fixture kind
-specs/system/architecture.md:508-527  #### ADR-0018 — Agent know-how as app-owned skills with progressive disclosure, declared per agent
-specs/system/architecture.md:529-549  #### ADR-0019 — Built-in, user and project skill levels that override by name; scripts reserved for built-in skills
-specs/system/architecture.md:551-574  #### ADR-0020 — A sectioned assistant prompt with the app's own skill catalog, read through `read_file`; built-in scripts run through `run_skill_script`
-specs/system/architecture.md:576-593  #### ADR-0021 — Built-in skills only; user and project skill levels removed
-specs/system/architecture.md:595-616  #### ADR-0022 — User agents choose their tools from the assistant's set and get skills written in the app, stored per user and copied into the Live version
-specs/system/architecture.md:618-635  #### ADR-0023 — Built-in skills are edited in the app as org-wide overrides stored in the database, by Platform admins
-specs/system/architecture.md:637-654  #### ADR-0024 — Links in an agent's instructions decide its skills and tools; skills link tools
-specs/system/architecture.md:656-671  #### ADR-0025 — On-demand skills reach the assistant through Mastra's agent skills, as in the agent-poc reference
-specs/system/architecture.md:673-687  #### ADR-0026 — Every built-in agent's system prompt is editable as an org-wide override, by Platform admins
-specs/system/architecture.md:689-707  #### ADR-0028 — A built-in RFP Builder agent with dedicated HTTP tools, resolved through a REST datasource; sessions can bind to a built-in agent
-specs/system/architecture.md:709-733  #### ADR-0029 — One built-in panel tool for every agent; panel items persisted on the session; a `## Workflow` prompt convention; a workflow status bar with its own tool
-specs/system/architecture.md:735-750  #### ADR-0030 — One built-in super admin; authentication, authorization and the Admin area removed
-specs/system/architecture.md:752-786  #### ADR-0031 — A deterministic DMBOK readiness engine owns every score; the Data Readiness Agent only presents stored reports; profiling is a connector capability
-specs/system/architecture.md:788-818  #### ADR-0032 — Custom LLM endpoints: an OpenAI- or Anthropic-compatible server at any base URL, Anthropic-style models built by the app with `@ai-sdk/anthropic`
-specs/system/architecture.md:820-844  #### ADR-0033 — Long tools stream progress through Mastra's tool writer as `tool-progress` events; readiness profiling uses one session per assessment, a row-count gate and the turn's abort signal
-specs/system/architecture.md:845-862  #### ADR-0034 — Questions to Insights v2 runs each turn as a code-defined Mastra workflow; the workflow bar shows the run's steps
-specs/system/architecture.md:864-883  #### ADR-0035 — The Data Readiness Agent may run read-only SQL to drill into findings; scores stay engine-only
-specs/system/architecture.md:885-910  #### ADR-0036 — Knowledge becomes a per-dataset ontology of concepts, relations, constraints and instructions; the per-turn block is rendered from it unchanged
-specs/system/architecture.md:912-941  #### ADR-0037 — GitHub Copilot as an LLM provider through the official Copilot SDK, wrapped as an AI SDK model that leaves the tool loop to Mastra
-specs/system/architecture.md:943-966  #### ADR-0038 — Monitoring reads Mastra's trace store in-process; the app records no LLM calls of its own
-specs/system/architecture.md:967-1012  #### ADR-0039 — Sampled profiling and synthetic data: a separate, approximate profile read from row samples, and a deterministic generator that writes a SQL script; the app stays read-only on datasources
-specs/system/architecture.md:1014-1066  #### ADR-0040 — Workflow-first: a session runs a workflow defined in code; agents are the steps' building blocks; an agent without a workflow gets a one-step workflow, never registered per agent
-specs/system/architecture.md:1068-1105  #### ADR-0041 — Chats retired: every workflow runs once on a typed input; runs are stored; existing sessions become read-only past chats
-specs/system/architecture.md:1107-1127  #### ADR-0042 — Workflows and agents are separate; only Questions to Insights v2 is a workflow
-specs/system/architecture.md:1129-1150  #### ADR-0043 — Human in the loop: a run that needs the user is suspended with Mastra's suspend/resume and continued in place; its runtime stays in memory, with a snapshot only while it waits
-specs/system/architecture.md:1152-1174  #### ADR-0044 — Halo Powered rebrand: n8n-style flat shell, halopowered.com palette and type, HALO wordmark
-specs/system/architecture.md:1176-1196  #### ADR-0045 — Brands chosen at build time (white-label): Halo Powered and Agentic Hub
-specs/system/architecture.md:1198-1218  #### ADR-0046 — The product is "Halo Workbench" in the app and the operating system
-specs/system/architecture.md:1220-1239  #### ADR-0047 — Long work the user starts runs as a background task owned by the shell, not by the screen that started it
-specs/system/architecture.md:1241-1263  #### ADR-0048 — A workflow run runs detached from its connection: a live-run registry with a numbered event log, re-attach and a Stop endpoint
-specs/system/architecture.md:1265-1286  #### ADR-0049 — Review a Website drives the computer's own browser from the backend, measures before it asks a model, and keeps site sign-ins encrypted
-specs/system/architecture.md:1288-1308  #### ADR-0050 — Paged, filtered reads of a stored query push LIMIT/OFFSET and structured filters into an outer query
-specs/system/architecture.md:1310-1332  #### ADR-0051 — Inferred column lineage for the Consumption Gap Analysis
-specs/system/architecture.md:1334-1360  #### ADR-0052 — Excel and CSV files are a datasource kind, imported once into a DuckDB database per datasource
-specs/system/architecture.md:1362-1390  #### ADR-0053 — A follow-up can ask one agent of Answer a Business Question alone, on a second engine
-specs/system/architecture.md:1392-1415  #### ADR-0054 — Eval traffic is marked in the trace, and Monitoring reads eval runs for Agent quality
-specs/system/architecture.md:1417-1439  #### ADR-0055 — Live dashboards: a row snapshot per artifact version, drawn by the fixed runtime
-specs/system/architecture.md:1441-1464  #### ADR-0056 — The conversation export is built by the backend and drawn by the computer's own browser
-specs/system/architecture.md:1466-1490  #### ADR-0057 — Persistent run queue and restart recovery
-specs/system/architecture.md:1492-1547  ## Level 4 — Code
+specs/system/architecture.md:258-1560  ## Level 3 — Components
+specs/system/architecture.md:403-408  #### ADR-0003 — SQLite document store behind a `DocStore<T>` interface *(retroactive)*
+specs/system/architecture.md:410-415  #### ADR-0004 — Mastra as the agentic harness *(retroactive)*
+specs/system/architecture.md:417-422  #### ADR-0005 — Visuals as versioned conversation participants *(retroactive)*
+specs/system/architecture.md:424-440  #### ADR-0007 — Themeable renderer: semantic design tokens, a bundled webfont and a System / Light / Dark preference
+specs/system/architecture.md:442-462  #### ADR-0008 — User-built agents are stored configurations of the assistant
+specs/system/architecture.md:465-481  #### ADR-0009 — UI preferences live in the backend, with a browser cache for the first paint
+specs/system/architecture.md:483-502  #### ADR-0015 — Golden dataset as data files with one reference query per dialect; Databricks as a register-only fixture kind
+specs/system/architecture.md:504-523  #### ADR-0018 — Agent know-how as app-owned skills with progressive disclosure, declared per agent
+specs/system/architecture.md:525-545  #### ADR-0019 — Built-in, user and project skill levels that override by name; scripts reserved for built-in skills
+specs/system/architecture.md:547-570  #### ADR-0020 — A sectioned assistant prompt with the app's own skill catalog, read through `read_file`; built-in scripts run through `run_skill_script`
+specs/system/architecture.md:572-589  #### ADR-0021 — Built-in skills only; user and project skill levels removed
+specs/system/architecture.md:591-612  #### ADR-0022 — User agents choose their tools from the assistant's set and get skills written in the app, stored per user and copied into the Live version
+specs/system/architecture.md:614-631  #### ADR-0023 — Built-in skills are edited in the app as org-wide overrides stored in the database, by Platform admins
+specs/system/architecture.md:633-650  #### ADR-0024 — Links in an agent's instructions decide its skills and tools; skills link tools
+specs/system/architecture.md:652-667  #### ADR-0025 — On-demand skills reach the assistant through Mastra's agent skills, as in the agent-poc reference
+specs/system/architecture.md:669-683  #### ADR-0026 — Every built-in agent's system prompt is editable as an org-wide override, by Platform admins
+specs/system/architecture.md:685-703  #### ADR-0028 — A built-in RFP Builder agent with dedicated HTTP tools, resolved through a REST datasource; sessions can bind to a built-in agent
+specs/system/architecture.md:705-729  #### ADR-0029 — One built-in panel tool for every agent; panel items persisted on the session; a `## Workflow` prompt convention; a workflow status bar with its own tool
+specs/system/architecture.md:731-746  #### ADR-0030 — One built-in super admin; authentication, authorization and the Admin area removed
+specs/system/architecture.md:748-782  #### ADR-0031 — A deterministic DMBOK readiness engine owns every score; the Data Readiness Agent only presents stored reports; profiling is a connector capability
+specs/system/architecture.md:784-814  #### ADR-0032 — Custom LLM endpoints: an OpenAI- or Anthropic-compatible server at any base URL, Anthropic-style models built by the app with `@ai-sdk/anthropic`
+specs/system/architecture.md:816-840  #### ADR-0033 — Long tools stream progress through Mastra's tool writer as `tool-progress` events; readiness profiling uses one session per assessment, a row-count gate and the turn's abort signal
+specs/system/architecture.md:841-858  #### ADR-0034 — Questions to Insights v2 runs each turn as a code-defined Mastra workflow; the workflow bar shows the run's steps
+specs/system/architecture.md:860-879  #### ADR-0035 — The Data Readiness Agent may run read-only SQL to drill into findings; scores stay engine-only
+specs/system/architecture.md:881-906  #### ADR-0036 — Knowledge becomes a per-dataset ontology of concepts, relations, constraints and instructions; the per-turn block is rendered from it unchanged
+specs/system/architecture.md:908-937  #### ADR-0037 — GitHub Copilot as an LLM provider through the official Copilot SDK, wrapped as an AI SDK model that leaves the tool loop to Mastra
+specs/system/architecture.md:939-962  #### ADR-0038 — Monitoring reads Mastra's trace store in-process; the app records no LLM calls of its own
+specs/system/architecture.md:963-1008  #### ADR-0039 — Sampled profiling and synthetic data: a separate, approximate profile read from row samples, and a deterministic generator that writes a SQL script; the app stays read-only on datasources
+specs/system/architecture.md:1010-1062  #### ADR-0040 — Workflow-first: a session runs a workflow defined in code; agents are the steps' building blocks; an agent without a workflow gets a one-step workflow, never registered per agent
+specs/system/architecture.md:1064-1101  #### ADR-0041 — Chats retired: every workflow runs once on a typed input; runs are stored; existing sessions become read-only past chats
+specs/system/architecture.md:1103-1123  #### ADR-0042 — Workflows and agents are separate; only Questions to Insights v2 is a workflow
+specs/system/architecture.md:1125-1146  #### ADR-0043 — Human in the loop: a run that needs the user is suspended with Mastra's suspend/resume and continued in place; its runtime stays in memory, with a snapshot only while it waits
+specs/system/architecture.md:1148-1170  #### ADR-0044 — Halo Powered rebrand: n8n-style flat shell, halopowered.com palette and type, HALO wordmark
+specs/system/architecture.md:1172-1192  #### ADR-0045 — Brands chosen at build time (white-label): Halo Powered and Agentic Hub
+specs/system/architecture.md:1194-1214  #### ADR-0046 — The product is "Halo Workbench" in the app and the operating system
+specs/system/architecture.md:1216-1235  #### ADR-0047 — Long work the user starts runs as a background task owned by the shell, not by the screen that started it
+specs/system/architecture.md:1237-1259  #### ADR-0048 — A workflow run runs detached from its connection: a live-run registry with a numbered event log, re-attach and a Stop endpoint
+specs/system/architecture.md:1261-1282  #### ADR-0049 — Review a Website drives the computer's own browser from the backend, measures before it asks a model, and keeps site sign-ins encrypted
+specs/system/architecture.md:1284-1304  #### ADR-0050 — Paged, filtered reads of a stored query push LIMIT/OFFSET and structured filters into an outer query
+specs/system/architecture.md:1306-1328  #### ADR-0051 — Inferred column lineage for the Consumption Gap Analysis
+specs/system/architecture.md:1330-1356  #### ADR-0052 — Excel and CSV files are a datasource kind, imported once into a DuckDB database per datasource
+specs/system/architecture.md:1358-1386  #### ADR-0053 — A follow-up can ask one agent of Answer a Business Question alone, on a second engine
+specs/system/architecture.md:1388-1411  #### ADR-0054 — Eval traffic is marked in the trace, and Monitoring reads eval runs for Agent quality
+specs/system/architecture.md:1413-1435  #### ADR-0055 — Live dashboards: a row snapshot per artifact version, drawn by the fixed runtime
+specs/system/architecture.md:1437-1460  #### ADR-0056 — The conversation export is built by the backend and drawn by the computer's own browser
+specs/system/architecture.md:1462-1486  #### ADR-0057 — Persistent run queue and restart recovery
+specs/system/architecture.md:1488-1508  #### ADR-0058 — A conversation with a built-in agent outside any workflow
+specs/system/architecture.md:1510-1534  #### ADR-0059 — User agents run on Elena's conversation engine; Emily, Ryan and Rachel are removed
+specs/system/architecture.md:1536-1560  #### ADR-0060 — A second solo conversational agent: Dana, with readiness computed in code
+specs/system/architecture.md:1562-1619  ## Level 4 — Code
 
 specs/system/data-model.md:13-59  ## 1. Storage overview
 specs/system/data-model.md:15-27  ### 1.1 The application data directory
@@ -2380,17 +2335,17 @@ specs/system/data-model.md:63-75  ### 2.1 Abstract interface
 specs/system/data-model.md:77-81  ### 2.2 Filters and sorts
 specs/system/data-model.md:83-91  ### 2.3 Secret handling (`CryptoService`)
 specs/system/data-model.md:93-99  ### 2.4 Concurrency and atomicity
-specs/system/data-model.md:101-808  ## 3. Collections
+specs/system/data-model.md:101-807  ## 3. Collections
 specs/system/data-model.md:128-218  ### 3.1 `connections` — datasources
 specs/system/data-model.md:220-248  ### 3.2 `settings` — LLM settings
 specs/system/data-model.md:239-248  #### 3.2.1 `settings` document `ui-preferences`
 specs/system/data-model.md:250-276  ### 3.3 `datasets`
 specs/system/data-model.md:278-407  ### 3.4 `sessions`
-specs/system/data-model.md:302-326  #### 3.4.1 `ChatMessage`
-specs/system/data-model.md:328-344  #### 3.4.2 `ToolDataRecord` and `ReasoningStep`
-specs/system/data-model.md:346-363  #### 3.4.2a `QueryEvidence`
-specs/system/data-model.md:365-382  #### 3.4.3 `SessionVisualization` (session metadata for a visual)
-specs/system/data-model.md:384-407  #### 3.4.4 `PanelItem`, `WorkflowState` and the derived workflow view
+specs/system/data-model.md:302-327  #### 3.4.1 `ChatMessage`
+specs/system/data-model.md:329-345  #### 3.4.2 `ToolDataRecord` and `ReasoningStep`
+specs/system/data-model.md:347-364  #### 3.4.2a `QueryEvidence`
+specs/system/data-model.md:366-383  #### 3.4.3 `SessionVisualization` (session metadata for a visual)
+specs/system/data-model.md:385-407  #### 3.4.4 `PanelItem`, `WorkflowState` and the derived workflow view
 specs/system/data-model.md:409-418  ### 3.5 `datasource_inventories`
 specs/system/data-model.md:420-437  ### 3.6 `verified_queries`
 specs/system/data-model.md:439-457  ### 3.7 `metrics`
@@ -2404,57 +2359,58 @@ specs/system/data-model.md:618-620  ### 3.11 Deep-analysis jobs (removed 2026-11
 specs/system/data-model.md:622-627  ### 3.12 Other non-persisted data
 specs/system/data-model.md:629-656  ### 3.13 Relationships and referential rules
 specs/system/data-model.md:658-665  ### 3.14 Ownership (legacy `ownerId`)
-specs/system/data-model.md:667-688  ### 3.15 `readiness_reports` — data-readiness assessments
-specs/system/data-model.md:690-733  ### 3.16 `workflow_runs` — workflow runs
-specs/system/data-model.md:735-749  ### 3.17 `workflow_run_node_chats` — node chats
-specs/system/data-model.md:751-777  ### 3.18 `artifacts` — saved artifacts
-specs/system/data-model.md:779-791  ### 3.19 `site_signins` — saved website sign-ins
-specs/system/data-model.md:793-808  ### 3.20 `conversation_exports` — conversation exports
-specs/system/data-model.md:810-1122  ## 4. Files on disk
-specs/system/data-model.md:814-834  ### 4.1 Workspace layout
-specs/system/data-model.md:836-854  ### 4.2 Visual version directory
-specs/system/data-model.md:856-871  ### 4.3 `manifest.json`
-specs/system/data-model.md:873-926  ### 4.4 Visual spec (`spec.json`, schema v1)
-specs/system/data-model.md:928-932  ### 4.5 Reports
-specs/system/data-model.md:934-936  ### 4.6 No skills in workspaces
-specs/system/data-model.md:938-944  ### 4.7 Legacy visual layout
-specs/system/data-model.md:946-948  ### 4.8 Old user skill folder
-specs/system/data-model.md:950-1038  ### 4.9 Eval question bank files (bundled, read-only)
-specs/system/data-model.md:1040-1055  ### 4.10 Sample fixture data: seeds, planted facts and dumps
-specs/system/data-model.md:1057-1122  ### 4.11 Eval price table (bundled, read-only)
-specs/system/data-model.md:1124-1134  ## 5. Agent memory
-specs/system/data-model.md:1136-1174  ## 6. Migrations
-specs/system/data-model.md:1176-1178  ## 7. External databases
-specs/system/data-model.md:1180-1191  ## Open questions, gaps and discrepancies
+specs/system/data-model.md:667-669  ### 3.15 `readiness_reports` (removed 2026-11-26)
+specs/system/data-model.md:671-714  ### 3.16 `workflow_runs` — workflow runs
+specs/system/data-model.md:716-730  ### 3.17 `workflow_run_node_chats` — node chats
+specs/system/data-model.md:732-758  ### 3.18 `artifacts` — saved artifacts
+specs/system/data-model.md:760-762  ### 3.19 `site_signins` (removed 2026-11-26)
+specs/system/data-model.md:764-779  ### 3.20 `conversation_exports` — conversation exports
+specs/system/data-model.md:781-807  ### 3.21 `readiness_assessments` — data-readiness assessments
+specs/system/data-model.md:809-1121  ## 4. Files on disk
+specs/system/data-model.md:813-833  ### 4.1 Workspace layout
+specs/system/data-model.md:835-853  ### 4.2 Visual version directory
+specs/system/data-model.md:855-870  ### 4.3 `manifest.json`
+specs/system/data-model.md:872-925  ### 4.4 Visual spec (`spec.json`, schema v1)
+specs/system/data-model.md:927-931  ### 4.5 Reports
+specs/system/data-model.md:933-935  ### 4.6 No skills in workspaces
+specs/system/data-model.md:937-943  ### 4.7 Legacy visual layout
+specs/system/data-model.md:945-947  ### 4.8 Old user skill folder
+specs/system/data-model.md:949-1037  ### 4.9 Eval question bank files (bundled, read-only)
+specs/system/data-model.md:1039-1054  ### 4.10 Sample fixture data: seeds, planted facts and dumps
+specs/system/data-model.md:1056-1121  ### 4.11 Eval price table (bundled, read-only)
+specs/system/data-model.md:1123-1133  ## 5. Agent memory
+specs/system/data-model.md:1135-1175  ## 6. Migrations
+specs/system/data-model.md:1177-1179  ## 7. External databases
+specs/system/data-model.md:1181-1192  ## Open questions, gaps and discrepancies
 
 specs/system/delivery.md:7-60  ## 1. Electron single-app delivery
 specs/system/delivery.md:25-27  ### Why `--base-href ./`
 specs/system/delivery.md:29-36  ### Data directory and secret
 specs/system/delivery.md:38-42  ### Dev and branding helpers
 specs/system/delivery.md:44-60  ### Brands (ADR-0045)
-specs/system/delivery.md:62-232  ## 2. npm scripts
+specs/system/delivery.md:62-233  ## 2. npm scripts
 specs/system/delivery.md:64-85  ### `frontend/package.json`
 specs/system/delivery.md:87-117  ### `backend/package.json`
-specs/system/delivery.md:119-130  ### Repo scripts (`scripts/`, no root `package.json`)
-specs/system/delivery.md:132-180  ### The fixture REST API: switches, variants and setup
-specs/system/delivery.md:182-189  ### Improvement loop
-specs/system/delivery.md:191-211  ### Local run recipes
-specs/system/delivery.md:213-219  ### DuckDB's `excel` extension (ADR-0052, roadmap 1.31.2)
-specs/system/delivery.md:221-232  ### Verification gate (what must be green before a change ships)
-specs/system/delivery.md:234-267  ## 3. Desktop packaging (electron-builder)
-specs/system/delivery.md:269-309  ## 4. The web app as an npm package
-specs/system/delivery.md:311-416  ## 5. Versioning and releases
-specs/system/delivery.md:317-331  ### `version-on-merge.yml` — Version on merge
-specs/system/delivery.md:333-353  ### `build-desktop.yml` — Build desktop installers
-specs/system/delivery.md:355-364  ### `publish-npm.yml` — Publish npm package
-specs/system/delivery.md:366-381  ### `spec-checks.yml` — Spec checks
-specs/system/delivery.md:383-416  ### Branch rulesets on `main`
-specs/system/delivery.md:387-392  #### "main: specs match the code"
-specs/system/delivery.md:394-412  #### "main: PR approval, admin may merge without"
-specs/system/delivery.md:414-416  #### Both rulesets
-specs/system/delivery.md:418-446  ## 6. Docker Compose: the World Cup sample database and the observability profile
-specs/system/delivery.md:434-446  ### Observability profile (opt-in)
-specs/system/delivery.md:448-466  ## 7. Running a second instance (worktrees and parallel runs)
+specs/system/delivery.md:119-131  ### Repo scripts (`scripts/`, no root `package.json`)
+specs/system/delivery.md:133-181  ### The fixture REST API: switches, variants and setup
+specs/system/delivery.md:183-190  ### Improvement loop
+specs/system/delivery.md:192-212  ### Local run recipes
+specs/system/delivery.md:214-220  ### DuckDB's `excel` extension (ADR-0052, roadmap 1.31.2)
+specs/system/delivery.md:222-233  ### Verification gate (what must be green before a change ships)
+specs/system/delivery.md:235-268  ## 3. Desktop packaging (electron-builder)
+specs/system/delivery.md:270-310  ## 4. The web app as an npm package
+specs/system/delivery.md:312-417  ## 5. Versioning and releases
+specs/system/delivery.md:318-332  ### `version-on-merge.yml` — Version on merge
+specs/system/delivery.md:334-354  ### `build-desktop.yml` — Build desktop installers
+specs/system/delivery.md:356-365  ### `publish-npm.yml` — Publish npm package
+specs/system/delivery.md:367-382  ### `spec-checks.yml` — Spec checks
+specs/system/delivery.md:384-417  ### Branch rulesets on `main`
+specs/system/delivery.md:388-393  #### "main: specs match the code"
+specs/system/delivery.md:395-413  #### "main: PR approval, admin may merge without"
+specs/system/delivery.md:415-417  #### Both rulesets
+specs/system/delivery.md:419-447  ## 6. Docker Compose: the World Cup sample database and the observability profile
+specs/system/delivery.md:435-447  ### Observability profile (opt-in)
+specs/system/delivery.md:449-466  ## 7. Running a second instance (worktrees and parallel runs)
 specs/system/delivery.md:468-483  ## 8. The product page (`site/`)
 specs/system/delivery.md:485-546  ## 9. Claude Code mods (`.claude/mods/`)
 specs/system/delivery.md:498-546  ### `workflow-steps`
@@ -2473,83 +2429,83 @@ specs/system/tech-stack.md:142-184  ### Backend: feature-based modules
 specs/system/tech-stack.md:186-233  ## Test layout
 specs/system/tech-stack.md:235-249  ## To rebuild on another stack
 
-specs/system/ui.md:9-136  ## 1. App shell
+specs/system/ui.md:9-137  ## 1. App shell
 specs/system/ui.md:11-18  ### 1.1 Window
 specs/system/ui.md:20-54  ### 1.2 Regions
 specs/system/ui.md:56-88  ### 1.3 Rail and drawer
-specs/system/ui.md:90-119  ### 1.4 Navigation model (no router)
-specs/system/ui.md:121-132  ### 1.5 Right panel
-specs/system/ui.md:134-136  ### 1.6 Startup
-specs/system/ui.md:138-148  ## 2. Loading, empty, error and confirmation conventions
-specs/system/ui.md:150-255  ## 3. Shared components
-specs/system/ui.md:152-162  ### 3.1 Backend status banner
-specs/system/ui.md:164-178  ### 3.2 System logs panel
-specs/system/ui.md:180-192  ### 3.3 Toast container
-specs/system/ui.md:194-196  ### 3.4 App logo
-specs/system/ui.md:198-200  ### 3.5 Markdown rendering
-specs/system/ui.md:202-226  ### 3.6 Shared component classes
-specs/system/ui.md:228-237  ### 3.7 Background tasks panel
-specs/system/ui.md:239-255  ### 3.8 Chat-history navigation
-specs/system/ui.md:257-931  ## 4. Screens and panels
-specs/system/ui.md:261-273  ### 4.1 Home (welcome)
-specs/system/ui.md:275-281  ### 4.2 Datasets list
-specs/system/ui.md:283-297  ### 4.3 Catalog browser ("New dataset" / "Edit dataset")
-specs/system/ui.md:299-352  ### 4.3a Profile & synthesize tab (dataset editor)
-specs/system/ui.md:354-367  ### 4.4 Agent Hub
-specs/system/ui.md:369-380  ### 4.4a Workflows
-specs/system/ui.md:382-473  ### 4.4b Workflow page
-specs/system/ui.md:461-473  #### Agents at work
-specs/system/ui.md:475-600  ### 4.5 Agent detail
-specs/system/ui.md:505-516  #### 4.5.1 Agent editor and Try it
-specs/system/ui.md:518-525  #### 4.5.2 Skills library
-specs/system/ui.md:527-534  #### 4.5.3 Skill editor
-specs/system/ui.md:536-543  #### 4.5.4 Built-in skill editor
-specs/system/ui.md:545-553  #### 4.5.5 Link editor and chips
-specs/system/ui.md:555-557  #### 4.5.6 Graph tab (removed)
-specs/system/ui.md:559-561  #### 4.5.7 LLM Config tab
-specs/system/ui.md:563-568  #### 4.5.8 Try it tab
-specs/system/ui.md:570-577  #### 4.5.9 Job Description tab, user agent
-specs/system/ui.md:579-590  #### 4.5.11 Job Description tab, built-in agent
-specs/system/ui.md:592-600  #### 4.5.10 Skills tab, user agent
-specs/system/ui.md:602-604  ### 4.6 Eval trace (right panel)
-specs/system/ui.md:606-608  ### 4.7 New-session composer
-specs/system/ui.md:610-627  ### 4.7.1 Runs page and Past chats
-specs/system/ui.md:629-646  ### 4.8i Artifacts
-specs/system/ui.md:648-667  ### 4.8 Ontology tab (dataset editor)
-specs/system/ui.md:669-679  ### 4.8d Monitoring: tabs and the LLM calls table
-specs/system/ui.md:681-689  ### 4.8e Monitoring: LLM call page
-specs/system/ui.md:691-698  ### 4.8f Monitoring: Runs tab
-specs/system/ui.md:700-712  ### 4.8g Monitoring: session page
-specs/system/ui.md:714-724  ### 4.8h Monitoring: waterfall
-specs/system/ui.md:726-736  ### 4.8j Costs
-specs/system/ui.md:738-742  ### 4.9 LLM configuration (settings)
-specs/system/ui.md:744-757  ### 4.10 Datasource configuration (settings)
-specs/system/ui.md:759-763  ### 4.11 Testing data (settings)
-specs/system/ui.md:766-778  ### 4.12 Developer (settings)
-specs/system/ui.md:779-854  ### 4.12 Past chat (read-only transcript)
-specs/system/ui.md:801-814  #### 4.12.1 Workflow bar
-specs/system/ui.md:816-854  #### 4.12.2 Query inspector (M1-25)
-specs/system/ui.md:856-914  ### 4.13 Session panel (right panel in a session)
-specs/system/ui.md:869-876  #### 4.13.1 Visual view
-specs/system/ui.md:878-880  #### 4.13.2 Document view
-specs/system/ui.md:882-884  #### 4.13.3 File view
-specs/system/ui.md:886-888  #### 4.13.4 Table view
-specs/system/ui.md:890-914  #### 4.13.5 Readiness scorecard
-specs/system/ui.md:916-918  ### 4.14 Entity details (right panel default)
-specs/system/ui.md:920-922  ### 4.15 Metrics panel (inside the catalog browser)
-specs/system/ui.md:924-931  ### 4.16 Appearance (settings)
-specs/system/ui.md:933-945  ## 5. Cross-cutting behaviour
-specs/system/ui.md:935-937  ### 5.1 State that survives view changes
-specs/system/ui.md:939-941  ### 5.2 Selection state
-specs/system/ui.md:943-945  ### 5.3 Toast policy
-specs/system/ui.md:947-1036  ## 6. Design tokens
-specs/system/ui.md:951-994  ### 6.0 Theme tokens
-specs/system/ui.md:996-1001  ### 6.1 Colour usage
-specs/system/ui.md:1003-1008  ### 6.2 Typography
-specs/system/ui.md:1010-1015  ### 6.3 Spacing, radii, shadows, motion
-specs/system/ui.md:1017-1024  ### 6.4 Icons
-specs/system/ui.md:1026-1036  ### 6.5 Theming
-specs/system/ui.md:1038-1080  ## 7. Copy that tests or users rely on
-specs/system/ui.md:1082-1093  ## 8. Accessibility
-specs/system/ui.md:1095-1097  ## 9. Visual baseline
-specs/system/ui.md:1100-1107  ## 10. Open questions and gaps
+specs/system/ui.md:90-120  ### 1.4 Navigation model (no router)
+specs/system/ui.md:122-133  ### 1.5 Right panel
+specs/system/ui.md:135-137  ### 1.6 Startup
+specs/system/ui.md:139-149  ## 2. Loading, empty, error and confirmation conventions
+specs/system/ui.md:151-256  ## 3. Shared components
+specs/system/ui.md:153-163  ### 3.1 Backend status banner
+specs/system/ui.md:165-179  ### 3.2 System logs panel
+specs/system/ui.md:181-193  ### 3.3 Toast container
+specs/system/ui.md:195-197  ### 3.4 App logo
+specs/system/ui.md:199-201  ### 3.5 Markdown rendering
+specs/system/ui.md:203-227  ### 3.6 Shared component classes
+specs/system/ui.md:229-238  ### 3.7 Background tasks panel
+specs/system/ui.md:240-256  ### 3.8 Chat-history navigation
+specs/system/ui.md:258-917  ## 4. Screens and panels
+specs/system/ui.md:262-274  ### 4.1 Home (welcome)
+specs/system/ui.md:276-282  ### 4.2 Datasets list
+specs/system/ui.md:284-298  ### 4.3 Catalog browser ("New dataset" / "Edit dataset")
+specs/system/ui.md:300-353  ### 4.3a Profile & synthesize tab (dataset editor)
+specs/system/ui.md:355-368  ### 4.4 Agent Hub
+specs/system/ui.md:370-382  ### 4.4a Workflows
+specs/system/ui.md:384-475  ### 4.4b Workflow page
+specs/system/ui.md:463-475  #### Agents at work
+specs/system/ui.md:477-620  ### 4.5 Agent detail
+specs/system/ui.md:508-520  #### 4.5.1 Agent editor and Try it
+specs/system/ui.md:522-529  #### 4.5.2 Skills library
+specs/system/ui.md:531-538  #### 4.5.3 Skill editor
+specs/system/ui.md:540-547  #### 4.5.4 Built-in skill editor
+specs/system/ui.md:549-557  #### 4.5.5 Link editor and chips
+specs/system/ui.md:559-561  #### 4.5.6 Graph tab (removed)
+specs/system/ui.md:563-565  #### 4.5.7 LLM Config tab
+specs/system/ui.md:567-572  #### 4.5.8 Try it tab
+specs/system/ui.md:574-581  #### 4.5.9 Job Description tab, user agent
+specs/system/ui.md:583-594  #### 4.5.11 Job Description tab, built-in agent
+specs/system/ui.md:596-604  #### 4.5.10 Skills tab, user agent
+specs/system/ui.md:606-620  #### 4.5.12 Conversation page (Elena)
+specs/system/ui.md:622-624  ### 4.6 Eval trace (right panel)
+specs/system/ui.md:626-628  ### 4.7 New-session composer
+specs/system/ui.md:630-647  ### 4.7.1 Runs page and Past chats
+specs/system/ui.md:649-664  ### 4.8i Artifacts
+specs/system/ui.md:666-684  ### 4.8 Ontology tab (dataset editor)
+specs/system/ui.md:686-696  ### 4.8d Monitoring: tabs and the LLM calls table
+specs/system/ui.md:698-706  ### 4.8e Monitoring: LLM call page
+specs/system/ui.md:708-715  ### 4.8f Monitoring: Runs tab
+specs/system/ui.md:717-729  ### 4.8g Monitoring: session page
+specs/system/ui.md:731-741  ### 4.8h Monitoring: waterfall
+specs/system/ui.md:743-753  ### 4.8j Costs
+specs/system/ui.md:755-759  ### 4.9 LLM configuration (settings)
+specs/system/ui.md:761-774  ### 4.10 Datasource configuration (settings)
+specs/system/ui.md:776-780  ### 4.11 Testing data (settings)
+specs/system/ui.md:783-795  ### 4.12 Developer (settings)
+specs/system/ui.md:796-866  ### 4.12 Past chat (read-only transcript)
+specs/system/ui.md:813-826  #### 4.12.1 Workflow bar
+specs/system/ui.md:828-866  #### 4.12.2 Query inspector (M1-25)
+specs/system/ui.md:868-900  ### 4.13 Session panel (right panel in a session)
+specs/system/ui.md:881-888  #### 4.13.1 Visual view
+specs/system/ui.md:890-892  #### 4.13.2 Document view
+specs/system/ui.md:894-896  #### 4.13.3 File view
+specs/system/ui.md:898-900  #### 4.13.4 Table view
+specs/system/ui.md:902-904  ### 4.14 Entity details (right panel default)
+specs/system/ui.md:906-908  ### 4.15 Metrics panel (inside the catalog browser)
+specs/system/ui.md:910-917  ### 4.16 Appearance (settings)
+specs/system/ui.md:919-931  ## 5. Cross-cutting behaviour
+specs/system/ui.md:921-923  ### 5.1 State that survives view changes
+specs/system/ui.md:925-927  ### 5.2 Selection state
+specs/system/ui.md:929-931  ### 5.3 Toast policy
+specs/system/ui.md:933-1022  ## 6. Design tokens
+specs/system/ui.md:937-980  ### 6.0 Theme tokens
+specs/system/ui.md:982-987  ### 6.1 Colour usage
+specs/system/ui.md:989-994  ### 6.2 Typography
+specs/system/ui.md:996-1001  ### 6.3 Spacing, radii, shadows, motion
+specs/system/ui.md:1003-1010  ### 6.4 Icons
+specs/system/ui.md:1012-1022  ### 6.5 Theming
+specs/system/ui.md:1024-1066  ## 7. Copy that tests or users rely on
+specs/system/ui.md:1068-1079  ## 8. Accessibility
+specs/system/ui.md:1081-1083  ## 9. Visual baseline
+specs/system/ui.md:1086-1093  ## 10. Open questions and gaps

@@ -371,13 +371,6 @@ describe('WorkflowRunsApiService, a step chat (api.md 136, 137)', () => {
           }),
         },
         {
-          type: 'tool-progress',
-          content: JSON.stringify({
-            tool: 'run_readonly_sql',
-            message: 'Querying',
-          }),
-        },
-        {
           type: 'tool-result',
           content: JSON.stringify({ tool: 'run_readonly_sql', rowCount: 6 }),
         },
@@ -391,7 +384,6 @@ describe('WorkflowRunsApiService, a step chat (api.md 136, 137)', () => {
     const handlers: NodeChatStreamHandlers = {
       onReasoning: (d) => seen.push(`reasoning:${d}`),
       onTool: (c) => seen.push(`tool:${c.name}:${c.input}`),
-      onToolProgress: (p) => seen.push(`progress:${p.message}`),
       onToolResult: (r) => seen.push(`result:${r.rowCount}`),
       onText: (d) => seen.push(`text:${d}`),
       onDone: (m) => seen.push(`done:${m.id}`),
@@ -417,7 +409,6 @@ describe('WorkflowRunsApiService, a step chat (api.md 136, 137)', () => {
     expect(seen).toEqual([
       'reasoning:Looking',
       'tool:run_readonly_sql:SELECT 1',
-      'progress:Querying',
       'result:6',
       'text:Six ',
       'text:stages.',
@@ -818,5 +809,64 @@ describe('WorkflowRunsApiService, archive and unarchive (api.md 120, 159, 160)',
     const unarchive = http.expectOne((r) => r.url.endsWith('/workflow-runs/run%201/unarchive'));
     expect(unarchive.request.method).toBe('POST');
     unarchive.flush({ ok: true, conversationId: 'run 1', unarchived: 2 });
+  });
+});
+
+describe('WorkflowRunsApiService, resume a draft (api.md 169)', () => {
+  let service: WorkflowRunsApiService;
+  let fetchSpy: jasmine.Spy;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(WorkflowRunsApiService);
+    fetchSpy = spyOn(window, 'fetch');
+  });
+
+  it("posts the step and answer to the agent's draft run and reports the events of a run", async () => {
+    fetchSpy.and.resolveTo(
+      sseResponse(
+        { type: 'run', runId: 'draft-1', workflowId: 'agent:a 1' },
+        { type: 'done', run: { ...RUN, status: 'success' } },
+      ),
+    );
+    const seen: string[] = [];
+    await service.resumeDraftRun('a 1', 'draft-1', 'answer', '2022', {
+      onRun: (r) => seen.push(`run:${r.runId}:${r.workflowId}`),
+      onDone: (r) => seen.push(`done:${r.status}`),
+    });
+    const [url, init] = fetchSpy.calls.mostRecent().args as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toMatch(
+      /\/agents\/a%201\/draft-runs\/draft-1\/resume\/stream$/,
+    );
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({
+      stepId: 'answer',
+      answer: '2022',
+    });
+    expect(seen).toEqual(['run:draft-1:agent:a 1', 'done:success']);
+  });
+
+  it('reports a 410 with its status, then the message', async () => {
+    const message =
+      'This run can no longer continue — run it again with your answer';
+    fetchSpy.and.resolveTo(
+      new Response(JSON.stringify({ statusCode: 410, message }), {
+        status: 410,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const onError = jasmine.createSpy('onError');
+    const onRefused = jasmine.createSpy('onRefused');
+    await service.resumeDraftRun('a1', 'draft-1', 'answer', 'x', {
+      onError,
+      onRefused,
+    });
+    expect(onRefused).toHaveBeenCalledOnceWith(410);
+    expect(onError).toHaveBeenCalledOnceWith(message);
   });
 });

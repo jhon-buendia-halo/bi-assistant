@@ -15,7 +15,9 @@
     </h3>
     @if (designer.runResult() !== null && !designer.running()) {
       <!-- Run again: the composer opens with the shown run's whole input -->
-      @if (designer.canRunAgain() && !averyArchived()) {
+      @if (
+        designer.canRunAgain() && !averyArchived() && !isConversationVariant()
+      ) {
         <button
           type="button"
           data-testid="workflow-run-again"
@@ -26,35 +28,6 @@
           <lucide-angular [img]="RotateCcw" [size]="13" />
           <span>Run again</span>
         </button>
-      }
-      @if (!hasArtifactCard() && savedArtifactId(); as artifactId) {
-        <!-- Dashboard Image to Artifact saved the dashboard it read (ui.md 4.8i);
-             with an artifact card the card carries this (visuals R42) -->
-        <span
-          data-testid="workflow-run-artifact-saved"
-          class="flex items-center gap-1.5 text-[12px] text-fg-muted"
-          [class.ml-auto]="!designer.canRunAgain()"
-        >
-          <lucide-angular [img]="CircleCheck" [size]="13" />
-          <span>Saved to Artifacts</span>
-          <button
-            type="button"
-            data-testid="workflow-run-artifact-open"
-            (click)="openSavedArtifact(artifactId)"
-            class="btn btn-ghost px-2 py-0.5 text-[12px]"
-          >
-            Open
-          </button>
-          <button
-            type="button"
-            data-testid="workflow-run-artifact-map"
-            title="Map this dashboard to your datasets"
-            (click)="mapSavedArtifact(artifactId)"
-            class="btn btn-ghost px-2 py-0.5 text-[12px]"
-          >
-            Map to data
-          </button>
-        </span>
       }
       @if (averyOpen()) {
         <ng-container [ngTemplateOutlet]="exportMenu" />
@@ -76,12 +49,13 @@
         (click)="newQuestion()"
         class="btn btn-ghost px-2.5 py-1"
         [class.ml-auto]="
-          (!designer.canRunAgain() || averyArchived()) &&
-          savedArtifactId() === null
+          !designer.canRunAgain() || averyArchived() || isConversationVariant()
         "
       >
         <lucide-angular [img]="SquarePen" [size]="13" />
-        <span>New question</span>
+        <span>{{
+          isConversationVariant() ? 'New conversation' : 'New question'
+        }}</span>
       </button>
     }
     @if (averyLive()) {
@@ -145,7 +119,9 @@
            Builder view's Run panel header -->
       <app-execution-id data-testid="workflow-run-execution-id" [id]="runId" />
     }
-    @if (business() && designer.runResult() !== null) {
+    @if (
+      business() && !isConversationVariant() && designer.runResult() !== null
+    ) {
       <!-- The Business view's way into the run's details: the graph, each
            step's data and How it ran are in the Builder view (R38) -->
       <button
@@ -233,6 +209,13 @@
                 [bubble]="false"
               >
                 @if (turn.answer; as answer) {
+                  @if (isConversationVariant()) {
+                    <app-run-work-summary
+                      class="mb-2 block"
+                      [source]="turn.run"
+                      (openQuery)="inspectEarlierQuery(turn, $event)"
+                    />
+                  }
                   <!-- The export first: Avery's words under it speak of it -->
                   @if (answer.export; as exported) {
                     @defer (on immediate) {
@@ -264,33 +247,15 @@
           }
         }
         @if (designer.contextRun(); as earlier) {
-          <!-- In the Business view's thread the earlier question is shown above;
-             only the agent asked, if one was, is still said -->
+          <!-- In the Business view's thread the earlier question is shown above -->
           @if (!threaded() || conversation.earlier().length === 0) {
             <p
               data-testid="workflow-run-context"
               class="m-0 text-[12px] text-fg-muted"
             >
-              @if (designer.contextAgent(); as agent) {
-                <span>Asked {{ agent }} · </span>
-              }
               <span>Follows up on “{{ earlier.question }}”</span>
             </p>
-          } @else if (designer.contextAgent(); as agent) {
-            <p
-              data-testid="workflow-run-context"
-              class="m-0 text-[12px] text-fg-muted"
-            >
-              Asked {{ agent }}
-            </p>
           }
-        } @else if (designer.contextAgent(); as agent) {
-          <p
-            data-testid="workflow-run-context"
-            class="m-0 text-[12px] text-fg-muted"
-          >
-            Asked {{ agent }}
-          </p>
         }
         @if (designer.shownQuestion(); as question) {
           <p
@@ -337,10 +302,6 @@
               [busy]="designer.running()"
               [error]="designer.resumeError()"
               (answered)="designer.resume($event)"
-              (answeredWithImages)="
-                designer.resume($event.answer, $event.images)
-              "
-              (openVisual)="openGateVisual($event)"
               (rerun)="designer.rerunWithAnswer($event)"
             />
           }
@@ -357,54 +318,20 @@
 
             <!-- The run's agents as a team: who did what, and the handoffs (ui.md
            4.4b). In the Business view (R38) a step's data opens in Builder. -->
-            @defer (on immediate) {
-              <app-workflow-run-team
-                [stories]="designer.agentStories()"
-                [thought]="reasoningSnippet()"
-                [showWork]="!business()"
-                (openNode)="openStep($event)"
-                (openQuery)="openTeamQuery($event)"
-              />
+            @if (!isConversationVariant()) {
+              @defer (on immediate) {
+                <app-workflow-run-team
+                  [stories]="designer.agentStories()"
+                  [thought]="reasoningSnippet()"
+                  [showWork]="!business()"
+                  (openNode)="openStep($event)"
+                  (openQuery)="openTeamQuery($event)"
+                />
+              }
             }
           </ng-template>
           @if (!answerFirst()) {
             <ng-container [ngTemplateOutlet]="process" />
-          }
-
-          @if (liveCodeProgress(); as progress) {
-            <!-- A running code step's own progress (Review a Website's pages) -->
-            <div
-              class="flex flex-col gap-1.5"
-              data-testid="workflow-run-progress"
-              role="status"
-              aria-live="polite"
-            >
-              <div class="flex min-w-0 items-center gap-2">
-                <lucide-angular
-                  [img]="Loader2"
-                  [size]="14"
-                  class="shrink-0 animate-spin text-fg-muted"
-                />
-                <span class="text-[13px] font-medium text-fg">{{
-                  progress.title
-                }}</span>
-              </div>
-              <p
-                class="m-0 min-w-0 truncate rounded bg-surface-muted px-2 py-1 text-[12px] text-fg"
-                data-testid="workflow-run-progress-latest"
-              >
-                {{ progress.latest }}
-              </p>
-              @if (progress.recent.length) {
-                <ul class="m-0 flex list-none flex-col gap-0.5 p-0 pl-2">
-                  @for (line of progress.recent; track $index) {
-                    <li class="min-w-0 truncate text-[12px] text-fg-muted">
-                      {{ line }}
-                    </li>
-                  }
-                </ul>
-              }
-            </div>
           }
 
           @if (liveAgentStep()) {
@@ -459,16 +386,21 @@
 
           @if (result.answer; as answer) {
             <div data-testid="run-answer">
+              @if (isConversationVariant()) {
+                <!-- What she did for this answer, folded to its queries -->
+                <app-run-work-summary
+                  class="mb-2 block"
+                  [source]="result"
+                  (openQuery)="inspectQuery($event)"
+                />
+              }
               <!-- A visual the run made: its artifact card, where it was made (visuals R42) -->
               <ng-template #artifactCard let-visual>
                 @if (designer.run(); as stored) {
                   <app-run-artifact-card
                     [run]="stored"
                     [visual]="visual"
-                    [savedArtifactId]="savedArtifactId()"
                     (open)="viewVisual($event)"
-                    (mapToData)="mapSavedArtifact($event)"
-                    (openArtifact)="openSavedArtifact($event)"
                   />
                 }
               </ng-template>
@@ -492,7 +424,6 @@
                 (rate)="designer.rateAnswer($event)"
                 (optionPicked)="designer.followUp($event)"
                 (viewVisual)="viewVisual($event)"
-                (openScorecard)="openScorecard($event)"
               />
               @if (answer.dashboard; as dashboard) {
                 <app-run-dashboard-card
@@ -523,42 +454,6 @@
                 }
               }
             </div>
-            @if (shownScorecard(); as readiness) {
-              <!-- Data Readiness: the report's scorecard, with Past assessments -->
-              <section
-                class="mt-4 rounded-lg border border-border"
-                data-testid="workflow-run-scorecard"
-                aria-label="Readiness scorecard"
-              >
-                <div
-                  class="flex items-center justify-between gap-2 border-b border-border px-4 py-2"
-                >
-                  <h3 class="m-0 text-[12px] font-medium text-fg-muted">
-                    Scorecard
-                  </h3>
-                  <button
-                    type="button"
-                    data-testid="workflow-run-scorecard-close"
-                    class="btn btn-ghost btn-icon"
-                    aria-label="Close scorecard"
-                    title="Close scorecard"
-                    (click)="closeScorecard()"
-                  >
-                    <lucide-angular [img]="X" [size]="14" />
-                  </button>
-                </div>
-                <app-panel-readiness-view #scorecard [item]="readiness">
-                  @if (scorecard.report(); as shown) {
-                    <app-readiness-history
-                      readinessHistory
-                      [datasourceId]="shown.datasourceId"
-                      [currentReportId]="scorecard.shownReportId()"
-                      (openReport)="scorecard.showReport($event.id)"
-                    />
-                  }
-                </app-panel-readiness-view>
-              </section>
-            }
           }
 
           @if (answerFirst()) {
@@ -807,12 +702,6 @@
                     <div class="flex flex-col gap-1.5 px-2.5 pt-1 pb-2.5">
                       @switch (field.type) {
                         @case ("datasets") {
-                          <ng-container
-                            [ngTemplateOutlet]="menuPick"
-                            [ngTemplateOutletContext]="{ $implicit: field }"
-                          />
-                        }
-                        @case ("dataset") {
                           <ng-container
                             [ngTemplateOutlet]="menuPick"
                             [ngTemplateOutletContext]="{ $implicit: field }"
@@ -1171,10 +1060,7 @@
                         </button>
                       }
                     </div>
-                    @if (
-                      ask.field.type === "datasets" ||
-                      ask.field.type === "dataset"
-                    ) {
+                    @if (ask.field.type === "datasets") {
                       <p
                         class="m-0 flex items-center gap-1.5 text-[12px] text-fg-muted"
                       >

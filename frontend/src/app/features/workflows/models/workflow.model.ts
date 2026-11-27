@@ -17,8 +17,6 @@ export type WorkflowInputFieldType =
   | 'boolean'
   /** One or more dataset names. */
   | 'datasets'
-  /** Exactly one dataset name. */
-  | 'dataset'
   /**
    * One image (PNG, JPEG or WebP, at most 5 MB), sent as a `data:` URL; a
    * stored run holds the path of the file instead.
@@ -43,7 +41,7 @@ export interface WorkflowInputField {
   help?: string;
   /** The value of a field that is missing or empty. */
   default?: string | number | boolean;
-  /** 'dataset' / 'datasets': only datasets bound to these kinds. */
+  /** 'datasets': only datasets bound to these kinds. */
   datasourceKinds?: ('postgres' | 'databricks' | 'rest' | 'file')[];
   /** 'artifact': only artifacts of these kinds are offered. */
   artifactKinds?: ArtifactKind[];
@@ -78,12 +76,6 @@ export interface WorkflowInputError {
 
 /** One value of a run's input (api.md 118). */
 /**
- * The catalogue's Answer a Business Question workflow (api.md 116). Its run
- * is the first host of the query inspector (M1-25).
- */
-export const ANSWER_BUSINESS_QUESTION_WORKFLOW_ID = 'answer-business-question';
-
-/**
  * An answer (or follow-up event answer) that ran queries holds `data` records:
  * it gets the query inspector, whichever workflow ran it (workflows R31). The
  * same rule as past chats.
@@ -103,7 +95,7 @@ export type WorkflowInputValue = string | number | boolean | string[];
  */
 export interface WorkflowSummary {
   /**
-   * The workflow id (`answer-business-question`, `assess-data-readiness`, …). Agents are a
+   * The workflow id (`answer-business-question`, …). Agents are a
    * library and have no workflow of their own.
    */
   id: string;
@@ -112,6 +104,8 @@ export interface WorkflowSummary {
   /** Defined in code. */
   kind: 'code';
   owner: 'Official';
+  /** The Workflows section it is listed under (`data-analytics`, Data Analytics; workflows R5). */
+  category: { id: string; name: string };
   /** The agents its steps call, in step order, each once, with their role (api.md 116). */
   agents: { key: string; name: string; role?: string }[];
   stepCount: number;
@@ -126,6 +120,8 @@ export interface WorkflowSummary {
   starterQuestions: string[];
   /** Why a run can't start now; absent when it can (api.md 116). */
   runRequirement?: string;
+  /** A never-ending conversation with an agent (Avery's, Elena's; api.md 116/117). */
+  conversational?: true;
 }
 
 /** How a workflow starts, as its Start node says it (workflows R7). */
@@ -235,42 +231,6 @@ export interface WorkflowEdge {
   label?: string;
   /** What happens on this path, in business words (workflows R42); a labelled edge has one. */
   note?: string;
-}
-
-/**
- * The Plan step's output (`answer-business-question`, `PlanOutput`): what the analysis
- * answers, and the question to ask first when it can't start.
- */
-export interface PlanOutput {
-  question: string;
-  measures: string[];
-  entities: string[];
-  scope: string;
-  assumptions: string[];
-  needsClarification: boolean;
-  clarification: { question: string; options: string[] } | null;
-}
-
-/** One check of the Validate step (`ValidateOutput.findings`). */
-export interface ValidateFinding {
-  check: string;
-  passed: boolean;
-  detail: string;
-}
-
-/** The Validate step's output (`answer-business-question`, `ValidateOutput`). */
-export interface ValidateOutput {
-  ok: boolean;
-  /** 1 or 2. */
-  attempt: number;
-  findings: ValidateFinding[];
-}
-
-/** The Write answer step's output (`answer-business-question`, `AnswerOutput`). */
-export interface AnswerOutput {
-  headline: string;
-  /** Markdown, starting with the headline. */
-  answer: string;
 }
 
 /** A step's status in a streamed run (api.md 3.6 `step`). */
@@ -407,10 +367,6 @@ export interface WorkflowWaitingFor {
   expiresAt: string;
   /** The run can no longer continue (30 minutes passed, or the app restarted). */
   expired?: true;
-  /** An approval gate's outcome in words, as Markdown (workflows R44). */
-  review?: string;
-  /** The visual an approval gate holds (Build visual): it opens, takes reference images. */
-  visualId?: string;
 }
 
 /** The `input-required` event of a run stream (api.md 3.6). */
@@ -421,16 +377,12 @@ export interface WorkflowInputRequired {
   question: string;
   options: string[];
   expiresAt: string;
-  /** An approval gate's outcome in words, as Markdown (workflows R44). */
-  review?: string;
-  /** The visual an approval gate holds (Build visual): it opens, takes reference images. */
-  visualId?: string;
 }
 
 /** The body of `POST /workflows/:id/runs/stream` (api.md 118, 119). */
 export interface WorkflowRunRequest {
   input: Record<string, WorkflowInputValue>;
-  context?: { fromRunId: string; askStep?: string };
+  context?: { fromRunId: string };
 }
 
 /** `queued`: accepted, waiting for a free slot (or re-queued after a restart). */
@@ -447,8 +399,8 @@ export interface WorkflowRun {
   workflowId: string;
   workflowName: string;
   input: Record<string, WorkflowInputValue>;
-  context?: { fromRunId: string; askStep?: string };
-  /** Answer a Business Question (orchestrated): the conversation this run belongs to. */
+  context?: { fromRunId: string };
+  /** Answer a Business Question (Avery + Michael): the conversation this run belongs to. */
   conversationId?: string;
   /** Set while the run's conversation is archived (hidden, read-only). */
   archivedAt?: string;
@@ -491,8 +443,6 @@ export interface LiveToolCall {
   input?: string;
   rowCount?: number;
   error?: string;
-  /** The latest `tool-progress` message of a long-running tool. */
-  progress?: string;
   /** Its `tool-result` arrived. */
   finished: boolean;
   /** Who made it, when the step's agent delegates: Avery signs her own calls. */

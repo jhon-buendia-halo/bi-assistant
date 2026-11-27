@@ -22,6 +22,7 @@ function workflow(id: string, name: string): WorkflowSummary {
     description: `${name} does its job.`,
     kind: 'code',
     owner: 'Official',
+    category: { id: 'data-analytics', name: 'Data Analytics' },
     agents: [],
     stepCount: 1,
     trigger: 'run',
@@ -33,15 +34,15 @@ function workflow(id: string, name: string): WorkflowSummary {
 }
 
 const CATALOGUE = [
-  workflow('answer-business-question', 'Answer a Business Question'),
-  workflow('review-website', 'Review a Website'),
+  workflow('orchestrated-answer-michael', 'Answer a Business Question (Avery + Michael)'),
+  workflow('crawl-site', 'Crawl a Site'),
 ];
 
 function run(n: number): WorkflowRunSummary {
   return {
     id: `run-${n}`,
-    workflowId: 'answer-business-question',
-    workflowName: 'Answer a Business Question',
+    workflowId: 'orchestrated-answer-michael',
+    workflowName: 'Answer a Business Question (Avery + Michael)',
     status: n === 2 ? 'failed' : 'success',
     title: `Question ${n}`,
     startedAt: '2026-01-01T00:00:00Z',
@@ -68,6 +69,7 @@ describe('Welcome, the home page (app-shell R51; ui.md 4.1)', () => {
       datasets?: string[];
       configured?: boolean;
       runs?: WorkflowRunSummary[];
+      catalogue?: typeof CATALOGUE;
     } = {},
   ): Welcome {
     fixture = TestBed.createComponent(Welcome);
@@ -77,7 +79,7 @@ describe('Welcome, the home page (app-shell R51; ui.md 4.1)', () => {
       .flush({ runs: opts.runs ?? [] });
     http
       .expectOne((r) => r.url.endsWith('/workflows'))
-      .flush({ workflows: CATALOGUE });
+      .flush({ workflows: opts.catalogue ?? CATALOGUE });
     http
       .expectOne((r) => r.url.endsWith('/datasets'))
       .flush({
@@ -121,7 +123,7 @@ describe('Welcome, the home page (app-shell R51; ui.md 4.1)', () => {
     ).toBeFalse();
   });
 
-  it('Ask opens Answer a Business Question, which runs on the question and the picked datasets', () => {
+  it('Ask opens Answer a Business Question (Avery + Michael), which runs on the question and the picked datasets', () => {
     const welcome = mount();
     const designer = TestBed.inject(WorkflowDesigner);
     const nav = TestBed.inject(WorkflowsNavState);
@@ -137,7 +139,7 @@ describe('Welcome, the home page (app-shell R51; ui.md 4.1)', () => {
       { execute: true },
     );
     expect(nav.openWorkflow).toHaveBeenCalledOnceWith(
-      'answer-business-question',
+      'orchestrated-answer-michael',
     );
   });
 
@@ -204,11 +206,26 @@ describe('Welcome, the home page (app-shell R51; ui.md 4.1)', () => {
     (rows[0] as HTMLButtonElement).click();
     expect(runs.openRun).toHaveBeenCalledOnceWith('run-1');
 
-    expect(byTestId('welcome-workflow-answer-business-question')).toBeNull();
+    expect(byTestId('welcome-workflow-orchestrated-answer-michael')).toBeNull();
     const nav = TestBed.inject(WorkflowsNavState);
     spyOn(nav, 'openWorkflow');
-    byTestId<HTMLButtonElement>('welcome-workflow-review-website')!.click();
-    expect(nav.openWorkflow).toHaveBeenCalledOnceWith('review-website');
+    byTestId<HTMLButtonElement>('welcome-workflow-crawl-site')!.click();
+    expect(nav.openWorkflow).toHaveBeenCalledOnceWith('crawl-site');
+    expect(
+      el.querySelector('#welcome-workflows-title')!.textContent!.trim(),
+    ).toBe('Other workflows');
+  });
+
+  it('titles the section "Workflows" and keeps only All workflows when Avery + Michael is the only workflow', () => {
+    mount({ catalogue: [CATALOGUE[0]] });
+    expect(
+      el.querySelector('#welcome-workflows-title')!.textContent!.trim(),
+    ).toBe('Workflows');
+    const section = byTestId('welcome-workflows')!;
+    expect(
+      section.querySelectorAll('[data-testid^="welcome-workflow-"]').length,
+    ).toBe(0);
+    expect(byTestId('welcome-all-workflows')).not.toBeNull();
   });
 
   it('says so when there are no runs yet, and still links Runs, Workflows and Agents', () => {
