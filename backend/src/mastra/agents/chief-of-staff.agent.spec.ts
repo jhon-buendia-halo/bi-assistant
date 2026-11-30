@@ -168,9 +168,10 @@ describe('Avery + Michael: what Avery receives is pinned', () => {
       .digest('hex');
     // Re-pinned on 2026-11-23 (no Olivia/Jessica routing line) and on
     // 2026-11-24 (a short closing, no sentence count), and on 2026-11-25
-    // (export_conversation's description names no agent: Elena uses it).
+    // (export_conversation's description names no agent: Elena uses it),
+    // and on 2026-11-30 (the ask-back rule for a question with no measure).
     expect(digest).toBe(
-      'b8a4437ceab8502f864ddfce5f2ea1eabfef6ee6e60501537335b3dea0082524',
+      '03e959707dae32c6c90be5928ea177d308689626c13664c04ef50f135d5bd675',
     );
   });
 });

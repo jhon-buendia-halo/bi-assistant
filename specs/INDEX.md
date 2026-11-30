@@ -1962,7 +1962,7 @@ specs/system/agents.md:122-179  ### 1.4 Per-call tuning (reasoning effort, token
 specs/system/agents.md:181-183  ### 1.5 Visual designer model override (removed 2026-11-26)
 specs/system/agents.md:185-199  ### 1.6 Retries and timeouts
 specs/system/agents.md:201-210  ### 1.7 Storage and observability
-specs/system/agents.md:212-531  ## 2. Agents
+specs/system/agents.md:212-533  ## 2. Agents
 specs/system/agents.md:214-221  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
 specs/system/agents.md:223-227  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
 specs/system/agents.md:229-276  ### 2.3 `sql-fixer` — SQL Fixer
@@ -1983,83 +1983,83 @@ specs/system/agents.md:432-445  ### 2.17 `result-explorer` — Result Explorer
 specs/system/agents.md:447-449  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
 specs/system/agents.md:451-453  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
 specs/system/agents.md:455-457  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
-specs/system/agents.md:459-476  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
-specs/system/agents.md:478-490  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
-specs/system/agents.md:492-514  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
-specs/system/agents.md:516-531  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
-specs/system/agents.md:533-683  ## 3. Tools
-specs/system/agents.md:545-550  ### 3.1 `list_entities`
-specs/system/agents.md:552-557  ### 3.2 `describe_entity`
-specs/system/agents.md:559-566  ### 3.3 `sample_rows`
-specs/system/agents.md:568-576  ### 3.4 `run_readonly_sql`
-specs/system/agents.md:578-584  ### 3.5 `ask_clarification`
-specs/system/agents.md:586-588  ### 3.6 `create_visual` (removed 2026-11-26)
-specs/system/agents.md:590-592  ### 3.7 `update_visual` (removed 2026-11-26)
-specs/system/agents.md:594-596  ### 3.8 Workspace tools
-specs/system/agents.md:598-602  ### 3.9 The framework's skill tools
-specs/system/agents.md:604-606  ### 3.10 Retired (2026-11-12): RFP tools
-specs/system/agents.md:608-610  ### 3.11 `show_in_panel` (removed 2026-11-26)
-specs/system/agents.md:612-614  ### 3.12 `update_workflow` (removed 2026-11-26)
-specs/system/agents.md:616-618  ### 3.13 Readiness tools (removed 2026-11-26)
-specs/system/agents.md:620-622  ### 3.14 Synthetic-data tools (removed 2026-11-26)
-specs/system/agents.md:624-638  ### 3.15 `explore_result`
-specs/system/agents.md:640-648  ### 3.16 `build_dashboard`
-specs/system/agents.md:650-658  ### 3.17 `submit_dashboard`
-specs/system/agents.md:660-671  ### 3.18 `export_conversation`
-specs/system/agents.md:673-683  ### 3.19 `assess_readiness`
-specs/system/agents.md:685-814  ## 4. Per-turn context
-specs/system/agents.md:687-782  ### 4.1 System context blocks
-specs/system/agents.md:784-803  ### 4.2 requestContext keys
-specs/system/agents.md:805-814  ### 4.3 What the chat turn sends as input (memory bootstrap)
-specs/system/agents.md:816-1156  ## 5. Turn orchestration and the SQL reliability loop
-specs/system/agents.md:818-845  ### 5.1 Streamed chat turn
-specs/system/agents.md:847-851  ### 5.2 Read-only enforcement
-specs/system/agents.md:853-867  ### 5.3 Execution-guided repair
-specs/system/agents.md:869-880  ### 5.4 Result guards
-specs/system/agents.md:882-896  ### 5.5 Tool-only turn synthesis
-specs/system/agents.md:898-900  ### 5.6 Grounding guard (removed 2026-11-26)
-specs/system/agents.md:902-915  ### 5.7 Persisting the turn (derived fields)
-specs/system/agents.md:917-919  ### 5.8 Careful mode (removed 2026-11-26)
-specs/system/agents.md:921-928  ### 5.9 Result-set comparison
-specs/system/agents.md:930-932  ### 5.10 Chart-form heuristic (removed 2026-11-26)
-specs/system/agents.md:934-960  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
-specs/system/agents.md:962-999  ### 5.12 Workflows: the catalogue and the ids
-specs/system/agents.md:1001-1003  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
-specs/system/agents.md:1005-1044  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
-specs/system/agents.md:1046-1048  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
-specs/system/agents.md:1050-1071  ### 5.16 Node chats: chatting with a run step's agent
-specs/system/agents.md:1073-1091  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
-specs/system/agents.md:1093-1097  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
-specs/system/agents.md:1099-1103  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
-specs/system/agents.md:1105-1109  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
-specs/system/agents.md:1111-1115  ### 5.21 Ask one agent (removed 2026-11-23)
-specs/system/agents.md:1117-1119  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
-specs/system/agents.md:1121-1156  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
-specs/system/agents.md:1158-1264  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
-specs/system/agents.md:1162-1219  ### 6.8 Visual spec v1 (the contract the viewer renders)
-specs/system/agents.md:1222-1264  ### 6.9 Chart runtime contract
-specs/system/agents.md:1266-1376  ## 7. Skills and workspaces
-specs/system/agents.md:1268-1277  ### 7.1 Session workspaces
-specs/system/agents.md:1279-1281  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
-specs/system/agents.md:1283-1309  ### 7.3 Skills: source, layout, loading and validation
-specs/system/agents.md:1311-1370  ### 7.4 Skills per agent
-specs/system/agents.md:1372-1376  ### 7.5 The skill catalog of an agent
-specs/system/agents.md:1378-1558  ## 8. Evals
-specs/system/agents.md:1382-1495  ### 8.1 Case and set format
-specs/system/agents.md:1497-1504  ### 8.2 Data preflight
-specs/system/agents.md:1506-1530  ### 8.3 Executing a case
-specs/system/agents.md:1532-1537  ### 8.4 Runs, regression and report
-specs/system/agents.md:1539-1558  ### 8.5 Other entry points
-specs/system/agents.md:1560-1564  ## 9. Agents catalogue (introspection contract)
-specs/system/agents.md:1566-1575  ## Open questions and gaps
-specs/system/agents.md:1577-1579  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
-specs/system/agents.md:1581-1617  ## Appendix B — `curated-knowledge` skill body (current wording)
-specs/system/agents.md:1619-1621  ## Appendix C — Retired (2026-11-12)
-specs/system/agents.md:1623-1627  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
-specs/system/agents.md:1629-1750  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
-specs/system/agents.md:1752-1754  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
-specs/system/agents.md:1756-1773  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
-specs/system/agents.md:1775-1794  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
+specs/system/agents.md:459-477  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
+specs/system/agents.md:479-491  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
+specs/system/agents.md:493-516  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
+specs/system/agents.md:518-533  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
+specs/system/agents.md:535-685  ## 3. Tools
+specs/system/agents.md:547-552  ### 3.1 `list_entities`
+specs/system/agents.md:554-559  ### 3.2 `describe_entity`
+specs/system/agents.md:561-568  ### 3.3 `sample_rows`
+specs/system/agents.md:570-578  ### 3.4 `run_readonly_sql`
+specs/system/agents.md:580-586  ### 3.5 `ask_clarification`
+specs/system/agents.md:588-590  ### 3.6 `create_visual` (removed 2026-11-26)
+specs/system/agents.md:592-594  ### 3.7 `update_visual` (removed 2026-11-26)
+specs/system/agents.md:596-598  ### 3.8 Workspace tools
+specs/system/agents.md:600-604  ### 3.9 The framework's skill tools
+specs/system/agents.md:606-608  ### 3.10 Retired (2026-11-12): RFP tools
+specs/system/agents.md:610-612  ### 3.11 `show_in_panel` (removed 2026-11-26)
+specs/system/agents.md:614-616  ### 3.12 `update_workflow` (removed 2026-11-26)
+specs/system/agents.md:618-620  ### 3.13 Readiness tools (removed 2026-11-26)
+specs/system/agents.md:622-624  ### 3.14 Synthetic-data tools (removed 2026-11-26)
+specs/system/agents.md:626-640  ### 3.15 `explore_result`
+specs/system/agents.md:642-650  ### 3.16 `build_dashboard`
+specs/system/agents.md:652-660  ### 3.17 `submit_dashboard`
+specs/system/agents.md:662-673  ### 3.18 `export_conversation`
+specs/system/agents.md:675-685  ### 3.19 `assess_readiness`
+specs/system/agents.md:687-816  ## 4. Per-turn context
+specs/system/agents.md:689-784  ### 4.1 System context blocks
+specs/system/agents.md:786-805  ### 4.2 requestContext keys
+specs/system/agents.md:807-816  ### 4.3 What the chat turn sends as input (memory bootstrap)
+specs/system/agents.md:818-1158  ## 5. Turn orchestration and the SQL reliability loop
+specs/system/agents.md:820-847  ### 5.1 Streamed chat turn
+specs/system/agents.md:849-853  ### 5.2 Read-only enforcement
+specs/system/agents.md:855-869  ### 5.3 Execution-guided repair
+specs/system/agents.md:871-882  ### 5.4 Result guards
+specs/system/agents.md:884-898  ### 5.5 Tool-only turn synthesis
+specs/system/agents.md:900-902  ### 5.6 Grounding guard (removed 2026-11-26)
+specs/system/agents.md:904-917  ### 5.7 Persisting the turn (derived fields)
+specs/system/agents.md:919-921  ### 5.8 Careful mode (removed 2026-11-26)
+specs/system/agents.md:923-930  ### 5.9 Result-set comparison
+specs/system/agents.md:932-934  ### 5.10 Chart-form heuristic (removed 2026-11-26)
+specs/system/agents.md:936-962  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
+specs/system/agents.md:964-1001  ### 5.12 Workflows: the catalogue and the ids
+specs/system/agents.md:1003-1005  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
+specs/system/agents.md:1007-1046  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
+specs/system/agents.md:1048-1050  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
+specs/system/agents.md:1052-1073  ### 5.16 Node chats: chatting with a run step's agent
+specs/system/agents.md:1075-1093  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
+specs/system/agents.md:1095-1099  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
+specs/system/agents.md:1101-1105  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
+specs/system/agents.md:1107-1111  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
+specs/system/agents.md:1113-1117  ### 5.21 Ask one agent (removed 2026-11-23)
+specs/system/agents.md:1119-1121  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
+specs/system/agents.md:1123-1158  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
+specs/system/agents.md:1160-1266  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
+specs/system/agents.md:1164-1221  ### 6.8 Visual spec v1 (the contract the viewer renders)
+specs/system/agents.md:1224-1266  ### 6.9 Chart runtime contract
+specs/system/agents.md:1268-1378  ## 7. Skills and workspaces
+specs/system/agents.md:1270-1279  ### 7.1 Session workspaces
+specs/system/agents.md:1281-1283  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
+specs/system/agents.md:1285-1311  ### 7.3 Skills: source, layout, loading and validation
+specs/system/agents.md:1313-1372  ### 7.4 Skills per agent
+specs/system/agents.md:1374-1378  ### 7.5 The skill catalog of an agent
+specs/system/agents.md:1380-1560  ## 8. Evals
+specs/system/agents.md:1384-1497  ### 8.1 Case and set format
+specs/system/agents.md:1499-1506  ### 8.2 Data preflight
+specs/system/agents.md:1508-1532  ### 8.3 Executing a case
+specs/system/agents.md:1534-1539  ### 8.4 Runs, regression and report
+specs/system/agents.md:1541-1560  ### 8.5 Other entry points
+specs/system/agents.md:1562-1566  ## 9. Agents catalogue (introspection contract)
+specs/system/agents.md:1568-1577  ## Open questions and gaps
+specs/system/agents.md:1579-1581  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
+specs/system/agents.md:1583-1619  ## Appendix B — `curated-knowledge` skill body (current wording)
+specs/system/agents.md:1621-1623  ## Appendix C — Retired (2026-11-12)
+specs/system/agents.md:1625-1629  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
+specs/system/agents.md:1631-1752  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
+specs/system/agents.md:1754-1756  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
+specs/system/agents.md:1758-1775  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
+specs/system/agents.md:1777-1796  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
 
 specs/system/api.md:11-102  ## 1. Conventions
 specs/system/api.md:13-21  ### 1.1 Base URL

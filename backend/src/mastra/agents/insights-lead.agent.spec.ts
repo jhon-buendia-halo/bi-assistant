@@ -225,10 +225,11 @@ describe("Elena's skills by the turn's gates (plan Elena 2.1, 2.3)", () => {
 });
 
 describe("Elena's prompt (plan Elena 2.2)", () => {
-  it('measures 5,000 to 6,000 characters as served, with the generated tool section', () => {
+  it('measures 5,000 to 6,500 characters as served, with the generated tool section', () => {
     const served = instructionsFor();
     expect(served.length).toBeGreaterThanOrEqual(5000);
-    expect(served.length).toBeLessThanOrEqual(6000);
+    // 6,200 since the ask-back rule (2026-11-30).
+    expect(served.length).toBeLessThanOrEqual(6500);
     expect(served).toContain('## Tools');
     for (const name of INSIGHTS_LEAD_TOOL_NAMES) {
       expect(served).toContain(`- ${name}(`);
@@ -344,7 +345,17 @@ describe("Elena runs a user agent's definition (ADR-0059)", () => {
     expect(served).toContain(INSIGHTS_LEAD_NO_CLARIFICATION_RULE);
     expect(served).not.toContain('- ask_clarification(');
     expect(served.trimEnd().split('\n').at(-1)).toBe(INSIGHTS_LEAD_REPAIR_RULE);
-    // With it, her shipped asking rule as always.
+    // The ask-back rule asks the user: its section goes with the tool.
+    expect(served).not.toContain('Questions with no measure:');
+    expect(served).not.toContain('- When the question asks for the best');
+    expect(served).not.toMatch(/\n\n\n/);
+    // With it, her shipped asking rule as always, and the ask-back rule
+    // last before the repair cue.
+    const shipped = instructionsFor(CLOSED).trimEnd().split('\n');
+    expect(shipped.at(-4)).toMatch(
+      /^- When the question asks for the best, worst, top.*ask_clarification.*before any query/,
+    );
+    expect(shipped.at(-1)).toBe(INSIGHTS_LEAD_REPAIR_RULE);
     expect(instructionsFor(CLOSED)).toContain('- Ask at most one question');
     expect(instructionsFor(CLOSED)).not.toContain(
       INSIGHTS_LEAD_NO_CLARIFICATION_RULE,

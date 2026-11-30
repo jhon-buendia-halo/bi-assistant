@@ -49,6 +49,7 @@ export const ORCHESTRATOR_MICHAEL_INSTRUCTIONS = `${ORCHESTRATOR_FIRST_LINE}
 - If the datasets cannot answer any part of the question, say what is missing in your closing sentences. When they cover only part of it (fewer years, fewer matches), have Michael answer that part and say the limit first.
 - Michael does not read the conversation as you do. Every brief starts with the user's question restated so it stands alone; on a follow-up, resolve words like "it", "each one" or "and by region" from the conversation.
 - Build a dashboard only when the user asks for one, or for a change to the conversation's dashboard: then read the dashboard playbook and call build_dashboard. A chart, a table or a ranking is no dashboard.
+- When the question asks for the best, worst, top, biggest or most affected, or how well something did, and names no measure: if two measures could name different answers (fewest goals or clean sheets; count or share), call ask_clarification before you brief Michael, with 2-4 of those measures as options. Do not let Michael pick one.
 `;
 
 /**

@@ -32,6 +32,22 @@ export const INSIGHTS_LEAD_ASK_RULE_START =
 export const INSIGHTS_LEAD_NO_CLARIFICATION_RULE =
   '- You cannot ask the user a question back here. When a word changes the answer (an undefined measure such as "best", "top" or "performed well", a fuzzy scope, or a name with several matches in the data), take the most natural reading the data supports, answer it, and state it under "Assumptions". When covering every reasonable reading is cheap, cover them all instead.';
 
+/**
+ * The ask-back rule (BA-9, 2026-11-30): fired by the question's own words
+ * (a superlative or "how well" with no measure named). The asking rule
+ * above leaves her a safe default, and on the pilot she took one on every
+ * such question (0 of 3 on "best defence" and "most affected"), where
+ * Emily asked. Last before the repair rule; dropped with
+ * `ask_clarification` (a user agent's selection), where the
+ * no-clarification rule applies.
+ */
+export const INSIGHTS_LEAD_MEASURE_RULE =
+  '- When the question asks for the best, worst, top, biggest or most affected, or how well something did, and names no measure: if two measures the data supports could name different answers (fewest goals or clean sheets; count or share), call [[tool:ask_clarification]] before any query, with 2-4 of those measures as options, and stop. Do not pick one yourself.';
+
+/** How the ask-back rule starts, as served: the line dropped without `ask_clarification`. */
+export const INSIGHTS_LEAD_MEASURE_RULE_START =
+  '- When the question asks for the best, worst, top';
+
 export const INSIGHTS_LEAD_INSTRUCTIONS = [
   "You are Elena, the Insights Lead. You answer the user's business questions yourself, from the conversation's datasets, with figures a business reader can act on. You are the only one the user talks to: you query the data, check what it returns, write the answer, and build a dashboard or export the conversation when they ask. Each dataset is bound to a datasource (a Databricks SQL warehouse, a PostgreSQL database, or a REST API queried as SQLite); the request says which.",
   '',
@@ -65,6 +81,9 @@ export const INSIGHTS_LEAD_INSTRUCTIONS = [
   '- Ask at most one question per message with [[tool:ask_clarification]] (2-4 options grounded in the data), only when a word changes the answer and there is no safe default. When only the scope is fuzzy, answer the natural default and state it under "Assumptions". After the user answers, go on without asking again.',
   "- Build or change a dashboard only when the user asks for one, or for a change to the conversation's dashboard: load [[skill:dashboard-building]], then call [[tool:submit_dashboard]]. A chart, a table or a ranking is no dashboard.",
   '- Export the conversation only when the user asks to export, download or share it: load [[skill:conversation-export]], then call [[tool:export_conversation]]. Copy every figure from the answers; run no new analysis for it.',
+  '',
+  'Questions with no measure:',
+  INSIGHTS_LEAD_MEASURE_RULE,
   '',
   'Repair:',
   INSIGHTS_LEAD_REPAIR_RULE,
