@@ -106,7 +106,7 @@ describe('npm run evals refusals (agents.md 8.5, R222)', () => {
     ],
     [
       { EVAL_TARGET: 'workflow' },
-      'Unknown EVAL_TARGET "workflow"; use insights-analyst or query-explainer',
+      'Unknown EVAL_TARGET "workflow"; use insights-analyst, query-explainer or avery-michael-workflow',
     ],
     [
       { EVAL_TARGET: 'insights-analyst', EVAL_MEMORY: 'mastra' },

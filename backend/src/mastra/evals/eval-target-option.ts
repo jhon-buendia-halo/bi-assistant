@@ -7,13 +7,16 @@
  * question bank check reads: Insights Analyst (`insights-analyst`, Michael:
  * Elena's question banks put to him, the Emily-vs-workflow comparison of
  * 2026-11-26 now Elena vs Michael) and the Query Explainer
- * (`query-explainer`, Hannah, whose matrix set reads only the answer text).
+ * (`query-explainer`, Hannah, whose matrix set reads only the answer text)
+ * and Answer a Business Question (`avery-michael-workflow`: Avery + Michael,
+ * each case one whole run, the successor of the old workflow's side).
  *
  * Pure module: no Nest, no Mastra, no model.
  */
 export const EVAL_TARGET_OVERRIDES = [
   'insights-analyst',
   'query-explainer',
+  'avery-michael-workflow',
 ] as const;
 
 export type EvalTargetOverride = (typeof EVAL_TARGET_OVERRIDES)[number];
@@ -31,7 +34,7 @@ export function targetOverrideFromEnv(
   return target
     ? { target }
     : {
-        error: `Unknown EVAL_TARGET "${value}"; use ${EVAL_TARGET_OVERRIDES.join(' or ')}`,
+        error: `Unknown EVAL_TARGET "${value}"; use ${EVAL_TARGET_OVERRIDES.slice(0, -1).join(', ')} or ${EVAL_TARGET_OVERRIDES[EVAL_TARGET_OVERRIDES.length - 1]}`,
       };
 }
 

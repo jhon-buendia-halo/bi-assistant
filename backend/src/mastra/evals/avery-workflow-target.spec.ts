@@ -232,6 +232,78 @@ describe('averyWorkflowTurnAgent', () => {
     });
   });
 
+  it('hands the stored answer’s query rows to the result-set check', async () => {
+    const turn = averyWorkflowTurnAgent(agent, () => fakeRuns());
+    const result = (await turn.generate('How many goals?', {
+      requestContext: context(),
+    } as never)) as unknown as Record<string, unknown>;
+    // A question-bank case put to Avery (EVAL_TARGET) is compared with its
+    // expectedSql on these rows: the step keeps only Michael's row counts.
+    expect(evalDetailsOf(result).records).toEqual([
+      { tool: 'run_readonly_sql', rows: [{ goals: 24 }] },
+    ]);
+  });
+
+  it('scores a bank case on Michael’s rows and on her question, as Elena’s run', async () => {
+    const run = storedRun();
+    run.answer!.data = [
+      {
+        tool: 'run_readonly_sql',
+        input: 'SELECT count(*) FROM world_cup.goals',
+        rows: [{ goals: 24 }],
+      },
+    ];
+    const answered = (await averyWorkflowTurnAgent(agent, () =>
+      fakeRuns(run),
+    ).generate('How many goals?', {
+      requestContext: context(),
+    } as never)) as unknown as {
+      scoringData: { output: { content: { parts: unknown[] } }[] };
+    };
+    // numbersGrounded and calledTool read the scored message's calls.
+    expect(answered.scoringData.output[0].content.parts).toContainEqual({
+      type: 'tool-invocation',
+      toolInvocation: {
+        state: 'result',
+        toolCallId: 'avery-run-call-3',
+        toolName: 'run_readonly_sql',
+        args: { sql: 'SELECT count(*) FROM world_cup.goals' },
+        result: { rows: [{ goals: 24 }], rowCount: 1 },
+      },
+    });
+
+    const waiting = (await averyWorkflowTurnAgent(agent, () =>
+      fakeRuns(
+        storedRun({
+          status: 'suspended',
+          steps: [{ id: 'orchestrate', status: 'suspended' }],
+          answer: undefined,
+          waitingFor: {
+            question: 'Which measure?',
+            options: ['Goals', 'Wins'],
+          },
+        }),
+      ),
+    ).generate('Best team?', {
+      requestContext: context(),
+    } as never)) as unknown as {
+      scoringData: {
+        output: { content: { metadata?: Record<string, unknown> } }[];
+      };
+    };
+    // askedClarification reads the run's wait from the message's metadata.
+    expect(
+      Object.values(waiting.scoringData.output[0].content.metadata ?? {}),
+    ).toEqual([
+      {
+        clarification: {
+          question: 'Which measure?',
+          options: ['Goals', 'Wins'],
+        },
+      },
+    ]);
+  });
+
   it('scores a waiting run as her question with its options', async () => {
     const runs = fakeRuns(
       storedRun({
