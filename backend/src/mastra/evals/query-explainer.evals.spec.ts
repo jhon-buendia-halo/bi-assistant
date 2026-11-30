@@ -1,4 +1,13 @@
-jest.mock('@mastra/core/evals', () => ({ runEvals: jest.fn() }));
+jest.mock('@mastra/core/evals', () => ({
+  runEvals: jest.fn(),
+  createScorer: (config: Record<string, unknown>) => {
+    const scorer: Record<string, unknown> = { ...config };
+    for (const step of ['analyze', 'generateScore', 'generateReason']) {
+      scorer[step] = () => scorer;
+    }
+    return scorer;
+  },
+}));
 // The cases' scorers are built at import; they never run here.
 jest.mock('@mastra/evals/checks', () => ({
   checks: new Proxy({}, { get: () => () => ({ id: 'stub-check' }) }),
@@ -31,6 +40,7 @@ import { selectCliEvalCases } from './eval-cli-selection';
 import { fixtureForCases } from './assistant.evals';
 import {
   QUERY_EXPLAINER_EVAL_SET,
+  QUERY_EXPLAINER_TRAP_EVAL_SETS,
   queryExplainerEvalTarget,
   rationaleOfStatement,
 } from './query-explainer.evals';
@@ -40,6 +50,7 @@ import {
   installQueryExplainerEvalServices,
   queryExplainerEvalServices,
   type ExplainerEvalServices,
+  statementOf,
 } from './query-explainer-eval-target';
 import {
   countsVerified,
@@ -108,11 +119,17 @@ describe('query-explainer eval set (agents.md 8.1, 2.12)', () => {
 describe('query-explainer registration', () => {
   const ids = QUERY_EXPLAINER_EVAL_SET.cases.map((c) => c.id);
 
-  it('lists the set under the query-explainer agent only', () => {
+  it('lists its own set and the matrix explain set under the query-explainer agent', () => {
     expect(hasEvals('query-explainer')).toBe(true);
     expect(
-      EVAL_SETS.filter((set) => set.agentKey === 'query-explainer'),
-    ).toEqual([QUERY_EXPLAINER_EVAL_SET]);
+      EVAL_SETS.filter((set) => set.agentKey === 'query-explainer').map(
+        (set) => set.id,
+      ),
+    ).toEqual([
+      QUERY_EXPLAINER_EVAL_SET.id,
+      ...QUERY_EXPLAINER_TRAP_EVAL_SETS.map((set) => set.id),
+      'matrix-explain',
+    ]);
   });
 
   it('selects the set by EVAL_SET=query-explainer and names it in the errors', () => {
@@ -140,7 +157,10 @@ describe('query-explainer registration', () => {
   it('builds its target through evalTargetFor', () => {
     const target = evalTargetFor('query-explainer');
     expect(target.agentKey).toBe('query-explainer');
-    expect(target.sets).toEqual([QUERY_EXPLAINER_EVAL_SET]);
+    expect(target.sets).toEqual([
+      QUERY_EXPLAINER_EVAL_SET,
+      ...QUERY_EXPLAINER_TRAP_EVAL_SETS,
+    ]);
     expect((target.agent as unknown as { id: string }).id).toBe(
       'query-explainer',
     );
@@ -148,6 +168,13 @@ describe('query-explainer registration', () => {
 });
 
 describe('query-explainer eval target', () => {
+  it('takes the SQL out of an explain question, and a bare statement as is', () => {
+    expect(statementOf('Explain this query:\n\nSELECT 1')).toBe('SELECT 1');
+    expect(statementOf('WITH a AS (SELECT 1) SELECT * FROM a')).toBe(
+      'WITH a AS (SELECT 1) SELECT * FROM a',
+    );
+  });
+
   const SQL = QUERY_EXPLAINER_EVAL_SET.cases[1].question;
   const TABLES = [
     { entity: 'world_cup.world_cup.goals', rows: 47 },

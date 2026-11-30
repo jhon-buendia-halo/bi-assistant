@@ -145,64 +145,60 @@ roadmap-archive.md:1163-1183  #### 0.4.1 — Split CLAUDE.md into workflow-stage
 roadmap-archive.md:1185-1199  #### 0.4.2 — Jira MCP tool in `.claude/tools` for epics and stories ([BA-237](https://halo-powered.atlassian.net/browse/BA-237))  `✅ Done`
 roadmap-archive.md:1201-1238  #### 0.4.3 — Agent roles: builder, reviewer and a manager that only answers the human  `✅ Done`
 roadmap-archive.md:1240-1277  #### 0.4.5 — Deterministic QA: impacted tests, demo video, test-run evidence  `✅ Done`
-roadmap-archive.md:1279-1290  ### Milestone 1.1 — Golden Dataset and Evals ([BA-9](https://halo-powered.atlassian.net/browse/BA-9))
-roadmap-archive.md:1285-1290  #### 1.1.2 — Intellify sample as a Testing Data fixture ([BA-212](https://halo-powered.atlassian.net/browse/BA-212))  `✅ Done`
-roadmap-archive.md:1292-1321  ### Milestone 1.3 — Knowledge Store ([BA-4](https://halo-powered.atlassian.net/browse/BA-4))
-roadmap-archive.md:1296-1305  #### 1.3.1 — Research and ontology design ([BA-78](https://halo-powered.atlassian.net/browse/BA-78))  `🚫 Cut`
-roadmap-archive.md:1307-1321  #### 1.3.2 — Ontology model, knowledge graph and bootstrap ([BA-79](https://halo-powered.atlassian.net/browse/BA-79))  `🚫 Cut`
-roadmap-archive.md:1323-1348  ### Milestone 1.10 — LLM configuration ([BA-159](https://halo-powered.atlassian.net/browse/BA-159))
-roadmap-archive.md:1327-1332  #### 1.10.1 — Per-model reasoning effort in LLM Settings ([BA-160](https://halo-powered.atlassian.net/browse/BA-160))  `✅ Done`
-roadmap-archive.md:1334-1339  #### 1.10.2 — Light theme and open navigation drawer by default, remembered in the database ([BA-168](https://halo-powered.atlassian.net/browse/BA-168))  `✅ Done`
-roadmap-archive.md:1341-1348  #### 1.10.3 — GitHub Copilot as an LLM provider  `✅ Done`
-roadmap-archive.md:1350-1437  ### Milestone 1.14 — Agent Hub: tools and skills per agent ([BA-213](https://halo-powered.atlassian.net/browse/BA-213))
-roadmap-archive.md:1354-1361  #### 1.14.1 — ADR, epic spec and roadmap for agent tools and skills ([BA-214](https://halo-powered.atlassian.net/browse/BA-214))  `✅ Done`
-roadmap-archive.md:1363-1374  #### 1.14.3 — Write skills in the app ([BA-215](https://halo-powered.atlassian.net/browse/BA-215))  `✅ Done`
-roadmap-archive.md:1376-1381  #### 1.14.7 — Skills link tools ([BA-220](https://halo-powered.atlassian.net/browse/BA-220))  `✅ Done`
-roadmap-archive.md:1383-1388  #### 1.14.8 — Tools library, Graph and LLM Config tabs ([BA-221](https://halo-powered.atlassian.net/browse/BA-221))  `✅ Done`
-roadmap-archive.md:1390-1399  #### 1.14.9 — Agent page as in the reference: Chat Box, editable System Prompt and Skills tabs ([BA-222](https://halo-powered.atlassian.net/browse/BA-222))  `✅ Done`
-roadmap-archive.md:1401-1406  #### 1.14.12 — ADRs, epic amendment and specs for the RFP Builder and the Intellify RFP API ([BA-225](https://halo-powered.atlassian.net/browse/BA-225))  `✅ Done`
-roadmap-archive.md:1408-1412  #### 1.14.13 — The Intellify RFP API: read endpoints, auth, OpenAPI, embedded start and Testing Data registration ([BA-226](https://halo-powered.atlassian.net/browse/BA-226))  `✅ Done`
-roadmap-archive.md:1414-1420  #### 1.14.14 — RFP records and the RFP package in the API ([BA-227](https://halo-powered.atlassian.net/browse/BA-227))  `✅ Done`
-roadmap-archive.md:1422-1430  #### 1.14.16 — The RFP package from the chat ([BA-229](https://halo-powered.atlassian.net/browse/BA-229))  `✅ Done`
-roadmap-archive.md:1432-1437  #### 1.14.19 — Single-user app: remove authentication and authorization, keep only the super admin ([BA-232](https://halo-powered.atlassian.net/browse/BA-232))  `✅ Done`
-roadmap-archive.md:1439-1443  ### Milestone 1.2 — Data Model DSL ([BA-2](https://halo-powered.atlassian.net/browse/BA-2))
-roadmap-archive.md:1445-1449  ### Milestone 1.4 — Response Reliability Signals ([BA-12](https://halo-powered.atlassian.net/browse/BA-12))
-roadmap-archive.md:1451-1459  ### Milestone 1.5 — Data Connectors ([BA-5](https://halo-powered.atlassian.net/browse/BA-5))
-roadmap-archive.md:1461-1465  ### Milestone 1.6 — User Testing ([BA-10](https://halo-powered.atlassian.net/browse/BA-10))
+roadmap-archive.md:1279-1308  ### Milestone 1.3 — Knowledge Store ([BA-4](https://halo-powered.atlassian.net/browse/BA-4))
+roadmap-archive.md:1283-1292  #### 1.3.1 — Research and ontology design ([BA-78](https://halo-powered.atlassian.net/browse/BA-78))  `🚫 Cut`
+roadmap-archive.md:1294-1308  #### 1.3.2 — Ontology model, knowledge graph and bootstrap ([BA-79](https://halo-powered.atlassian.net/browse/BA-79))  `🚫 Cut`
+roadmap-archive.md:1310-1335  ### Milestone 1.10 — LLM configuration ([BA-159](https://halo-powered.atlassian.net/browse/BA-159))
+roadmap-archive.md:1314-1319  #### 1.10.1 — Per-model reasoning effort in LLM Settings ([BA-160](https://halo-powered.atlassian.net/browse/BA-160))  `✅ Done`
+roadmap-archive.md:1321-1326  #### 1.10.2 — Light theme and open navigation drawer by default, remembered in the database ([BA-168](https://halo-powered.atlassian.net/browse/BA-168))  `✅ Done`
+roadmap-archive.md:1328-1335  #### 1.10.3 — GitHub Copilot as an LLM provider  `✅ Done`
+roadmap-archive.md:1337-1424  ### Milestone 1.14 — Agent Hub: tools and skills per agent ([BA-213](https://halo-powered.atlassian.net/browse/BA-213))
+roadmap-archive.md:1341-1348  #### 1.14.1 — ADR, epic spec and roadmap for agent tools and skills ([BA-214](https://halo-powered.atlassian.net/browse/BA-214))  `✅ Done`
+roadmap-archive.md:1350-1361  #### 1.14.3 — Write skills in the app ([BA-215](https://halo-powered.atlassian.net/browse/BA-215))  `✅ Done`
+roadmap-archive.md:1363-1368  #### 1.14.7 — Skills link tools ([BA-220](https://halo-powered.atlassian.net/browse/BA-220))  `✅ Done`
+roadmap-archive.md:1370-1375  #### 1.14.8 — Tools library, Graph and LLM Config tabs ([BA-221](https://halo-powered.atlassian.net/browse/BA-221))  `✅ Done`
+roadmap-archive.md:1377-1386  #### 1.14.9 — Agent page as in the reference: Chat Box, editable System Prompt and Skills tabs ([BA-222](https://halo-powered.atlassian.net/browse/BA-222))  `✅ Done`
+roadmap-archive.md:1388-1393  #### 1.14.12 — ADRs, epic amendment and specs for the RFP Builder and the Intellify RFP API ([BA-225](https://halo-powered.atlassian.net/browse/BA-225))  `✅ Done`
+roadmap-archive.md:1395-1399  #### 1.14.13 — The Intellify RFP API: read endpoints, auth, OpenAPI, embedded start and Testing Data registration ([BA-226](https://halo-powered.atlassian.net/browse/BA-226))  `✅ Done`
+roadmap-archive.md:1401-1407  #### 1.14.14 — RFP records and the RFP package in the API ([BA-227](https://halo-powered.atlassian.net/browse/BA-227))  `✅ Done`
+roadmap-archive.md:1409-1417  #### 1.14.16 — The RFP package from the chat ([BA-229](https://halo-powered.atlassian.net/browse/BA-229))  `✅ Done`
+roadmap-archive.md:1419-1424  #### 1.14.19 — Single-user app: remove authentication and authorization, keep only the super admin ([BA-232](https://halo-powered.atlassian.net/browse/BA-232))  `✅ Done`
+roadmap-archive.md:1426-1430  ### Milestone 1.2 — Data Model DSL ([BA-2](https://halo-powered.atlassian.net/browse/BA-2))
+roadmap-archive.md:1432-1436  ### Milestone 1.4 — Response Reliability Signals ([BA-12](https://halo-powered.atlassian.net/browse/BA-12))
+roadmap-archive.md:1438-1446  ### Milestone 1.5 — Data Connectors ([BA-5](https://halo-powered.atlassian.net/browse/BA-5))
+roadmap-archive.md:1448-1452  ### Milestone 1.6 — User Testing ([BA-10](https://halo-powered.atlassian.net/browse/BA-10))
 
-roadmap-backlog.md:1-261  ## Backlog
+roadmap-backlog.md:1-252  ## Backlog
 roadmap-backlog.md:13-89  ### Moved from Milestone 0.4 — Harness Adjustments (2026-11-12)
 roadmap-backlog.md:15-40  #### 0.4.4 — Story pipeline: brief, build, deterministic checks, review up to 3×  `📋 Planned`
 roadmap-backlog.md:42-56  #### 0.4.6 — "ship it": a human-typed gate on the epic PR  `📋 Planned`
 roadmap-backlog.md:58-74  #### 0.4.7 — Board status and check-ins without an LLM  `📋 Planned`
 roadmap-backlog.md:76-89  #### 0.4.8 — Tagged lessons digest and token metering  `📋 Planned`
-roadmap-backlog.md:91-98  ### Moved from Milestone 1.1 — Golden Dataset and Evals (2026-11-12)
-roadmap-backlog.md:93-98  #### 1.1.1 — Golden dataset and eval suite  `📋 Planned`
-roadmap-backlog.md:100-107  ### Moved from Milestone 1.2 — Data Model DSL (2026-11-12)
-roadmap-backlog.md:102-107  #### 1.2.1 — Data Model DSL  `📋 Planned`
-roadmap-backlog.md:109-131  ### Moved from Milestone 1.3 — Knowledge Store (2026-11-12)
-roadmap-backlog.md:111-120  #### 1.3.3 — Ontology-grounded retrieval and SQL generation, measured by evals ([BA-80](https://halo-powered.atlassian.net/browse/BA-80))  `📋 Planned`
-roadmap-backlog.md:122-131  #### 1.3.4 — Curation UI, feedback learning and provenance ([BA-81](https://halo-powered.atlassian.net/browse/BA-81))  `📋 Planned`
-roadmap-backlog.md:133-146  ### Moved from Milestone 1.4 — Response Reliability Signals (2026-11-12)
-roadmap-backlog.md:135-146  #### 1.4.1 — Answer trust signals  `📋 Planned`
-roadmap-backlog.md:148-166  ### Moved from Milestone 1.5 — Data Connectors (2026-11-12)
-roadmap-backlog.md:150-154  #### 1.5.1 — Databricks ([BA-6](https://halo-powered.atlassian.net/browse/BA-6))  `📋 Planned`
-roadmap-backlog.md:156-160  #### 1.5.2 — Postgres ([BA-7](https://halo-powered.atlassian.net/browse/BA-7))  `📋 Planned`
-roadmap-backlog.md:162-166  #### 1.5.3 — REST API ([BA-8](https://halo-powered.atlassian.net/browse/BA-8))  `📋 Planned`
-roadmap-backlog.md:168-175  ### Moved from Milestone 1.6 — User Testing (2026-11-12)
-roadmap-backlog.md:170-175  #### 1.6.1 — Beta user testing round  `📋 Planned`
-roadmap-backlog.md:177-184  ### Moved from Milestone 1.10 — LLM configuration (2026-11-12)
-roadmap-backlog.md:179-184  #### 1.10.4 — Ship the Copilot runtime in the installers and the npm package  `📋 Planned`
-roadmap-backlog.md:186-261  ### Moved from Milestone 1.14 — Agent Hub: tools and skills per agent (2026-11-12)
-roadmap-backlog.md:188-194  #### 1.14.2 — Choose an agent's tools ([BA-217](https://halo-powered.atlassian.net/browse/BA-217))  `🚧 In progress`
-roadmap-backlog.md:196-202  #### 1.14.4 — Assign skills to an agent ([BA-216](https://halo-powered.atlassian.net/browse/BA-216))  `🚧 In progress`
-roadmap-backlog.md:204-210  #### 1.14.5 — Edit built-in skills in the app ([BA-218](https://halo-powered.atlassian.net/browse/BA-218))  `🚧 In progress`
-roadmap-backlog.md:212-218  #### 1.14.6 — Link skills and tools in an agent's instructions ([BA-219](https://halo-powered.atlassian.net/browse/BA-219))  `🚧 In progress`
-roadmap-backlog.md:220-226  #### 1.14.10 — Skills reach the model through Mastra's skill tool ([BA-223](https://halo-powered.atlassian.net/browse/BA-223))  `🚧 In progress`
-roadmap-backlog.md:228-234  #### 1.14.11 — Edit every agent's System Prompt, built-in agents included ([BA-224](https://halo-powered.atlassian.net/browse/BA-224))  `🚧 In progress`
-roadmap-backlog.md:236-242  #### 1.14.15 — The RFP Builder agent: prompt, skill, tools, hub and sessions ([BA-228](https://halo-powered.atlassian.net/browse/BA-228))  `🚧 In progress`
-roadmap-backlog.md:244-251  #### 1.14.17 — Visuals follow the app's Light and Dark theme ([BA-230](https://halo-powered.atlassian.net/browse/BA-230))  `🚧 In progress`
-roadmap-backlog.md:253-261  #### 1.14.18 — Agents choose what the right panel shows ([BA-231](https://halo-powered.atlassian.net/browse/BA-231))  `🚧 In progress`
+roadmap-backlog.md:91-98  ### Moved from Milestone 1.2 — Data Model DSL (2026-11-12)
+roadmap-backlog.md:93-98  #### 1.2.1 — Data Model DSL  `📋 Planned`
+roadmap-backlog.md:100-122  ### Moved from Milestone 1.3 — Knowledge Store (2026-11-12)
+roadmap-backlog.md:102-111  #### 1.3.3 — Ontology-grounded retrieval and SQL generation, measured by evals ([BA-80](https://halo-powered.atlassian.net/browse/BA-80))  `📋 Planned`
+roadmap-backlog.md:113-122  #### 1.3.4 — Curation UI, feedback learning and provenance ([BA-81](https://halo-powered.atlassian.net/browse/BA-81))  `📋 Planned`
+roadmap-backlog.md:124-137  ### Moved from Milestone 1.4 — Response Reliability Signals (2026-11-12)
+roadmap-backlog.md:126-137  #### 1.4.1 — Answer trust signals  `📋 Planned`
+roadmap-backlog.md:139-157  ### Moved from Milestone 1.5 — Data Connectors (2026-11-12)
+roadmap-backlog.md:141-145  #### 1.5.1 — Databricks ([BA-6](https://halo-powered.atlassian.net/browse/BA-6))  `📋 Planned`
+roadmap-backlog.md:147-151  #### 1.5.2 — Postgres ([BA-7](https://halo-powered.atlassian.net/browse/BA-7))  `📋 Planned`
+roadmap-backlog.md:153-157  #### 1.5.3 — REST API ([BA-8](https://halo-powered.atlassian.net/browse/BA-8))  `📋 Planned`
+roadmap-backlog.md:159-166  ### Moved from Milestone 1.6 — User Testing (2026-11-12)
+roadmap-backlog.md:161-166  #### 1.6.1 — Beta user testing round  `📋 Planned`
+roadmap-backlog.md:168-175  ### Moved from Milestone 1.10 — LLM configuration (2026-11-12)
+roadmap-backlog.md:170-175  #### 1.10.4 — Ship the Copilot runtime in the installers and the npm package  `📋 Planned`
+roadmap-backlog.md:177-252  ### Moved from Milestone 1.14 — Agent Hub: tools and skills per agent (2026-11-12)
+roadmap-backlog.md:179-185  #### 1.14.2 — Choose an agent's tools ([BA-217](https://halo-powered.atlassian.net/browse/BA-217))  `🚧 In progress`
+roadmap-backlog.md:187-193  #### 1.14.4 — Assign skills to an agent ([BA-216](https://halo-powered.atlassian.net/browse/BA-216))  `🚧 In progress`
+roadmap-backlog.md:195-201  #### 1.14.5 — Edit built-in skills in the app ([BA-218](https://halo-powered.atlassian.net/browse/BA-218))  `🚧 In progress`
+roadmap-backlog.md:203-209  #### 1.14.6 — Link skills and tools in an agent's instructions ([BA-219](https://halo-powered.atlassian.net/browse/BA-219))  `🚧 In progress`
+roadmap-backlog.md:211-217  #### 1.14.10 — Skills reach the model through Mastra's skill tool ([BA-223](https://halo-powered.atlassian.net/browse/BA-223))  `🚧 In progress`
+roadmap-backlog.md:219-225  #### 1.14.11 — Edit every agent's System Prompt, built-in agents included ([BA-224](https://halo-powered.atlassian.net/browse/BA-224))  `🚧 In progress`
+roadmap-backlog.md:227-233  #### 1.14.15 — The RFP Builder agent: prompt, skill, tools, hub and sessions ([BA-228](https://halo-powered.atlassian.net/browse/BA-228))  `🚧 In progress`
+roadmap-backlog.md:235-242  #### 1.14.17 — Visuals follow the app's Light and Dark theme ([BA-230](https://halo-powered.atlassian.net/browse/BA-230))  `🚧 In progress`
+roadmap-backlog.md:244-252  #### 1.14.18 — Agents choose what the right panel shows ([BA-231](https://halo-powered.atlassian.net/browse/BA-231))  `🚧 In progress`
 
 roadmap.md:24-74  ## Release 0 — Maintenance
 roadmap.md:28-28  ### Milestone 0.1 — Desktop runtime correctness — archived, see roadmap-archive.md
@@ -216,163 +212,188 @@ roadmap.md:49-54  #### 0.6.2 — Strict workflow skill  `✅ Done`
 roadmap.md:56-61  #### 0.6.3 — Free style workflow skill  `✅ Done`
 roadmap.md:63-68  #### 0.6.4 — QA checks without a story (`qa.mjs --free`)  `✅ Done`
 roadmap.md:70-74  #### 0.6.5 — Workflow pane reads the strict skill  `✅ Done`
-roadmap.md:76-850  ## Release 1 — 1.0 Beta  (target 2026-10-31)
-roadmap.md:96-96  ### Milestone 1.1 — Golden Dataset and Evals ([BA-9](https://halo-powered.atlassian.net/browse/BA-9)) — archived, see roadmap-archive.md
-roadmap.md:98-98  ### Milestone 1.2 — Data Model DSL ([BA-2](https://halo-powered.atlassian.net/browse/BA-2)) — archived, see roadmap-archive.md
-roadmap.md:100-100  ### Milestone 1.3 — Knowledge Store ([BA-4](https://halo-powered.atlassian.net/browse/BA-4)) — archived, see roadmap-archive.md
-roadmap.md:102-102  ### Milestone 1.4 — Response Reliability Signals ([BA-12](https://halo-powered.atlassian.net/browse/BA-12)) — archived, see roadmap-archive.md
-roadmap.md:104-104  ### Milestone 1.5 — Data Connectors ([BA-5](https://halo-powered.atlassian.net/browse/BA-5)) — archived, see roadmap-archive.md
-roadmap.md:106-106  ### Milestone 1.6 — User Testing ([BA-10](https://halo-powered.atlassian.net/browse/BA-10)) — archived, see roadmap-archive.md
-roadmap.md:108-257  ### Milestone 1.7 — Bug Fixes ([BA-11](https://halo-powered.atlassian.net/browse/BA-11))
-roadmap.md:112-119  #### 1.7.1 — Session thread is empty after navigating away and back ([BA-83](https://halo-powered.atlassian.net/browse/BA-83))  `📋 Planned`
-roadmap.md:121-126  #### 1.7.2 — Release stabilization  `📋 Planned`
-roadmap.md:128-131  #### 1.7.3 — Datasource credentials stored in plaintext ([BA-101](https://halo-powered.atlassian.net/browse/BA-101))  `📋 Planned`
-roadmap.md:133-136  #### 1.7.4 — Desktop backend reachable from the network ([BA-102](https://halo-powered.atlassian.net/browse/BA-102))  `📋 Planned`
-roadmap.md:138-141  #### 1.7.5 — Bearer tokens survive diagnostics redaction ([BA-91](https://halo-powered.atlassian.net/browse/BA-91))  `📋 Planned`
-roadmap.md:143-146  #### 1.7.6 — Assistant SQL not limited to session datasets ([BA-103](https://halo-powered.atlassian.net/browse/BA-103))  `📋 Planned`
-roadmap.md:148-151  #### 1.7.7 — Read-only SQL guard is a keyword blacklist ([BA-104](https://halo-powered.atlassian.net/browse/BA-104))  `📋 Planned`
-roadmap.md:153-156  #### 1.7.8 — PostgreSQL SSL skips certificate checks ([BA-105](https://halo-powered.atlassian.net/browse/BA-105))  `📋 Planned`
-roadmap.md:158-170  #### 1.7.9 — Fixed default APP_SECRET fallback ([BA-106](https://halo-powered.atlassian.net/browse/BA-106))  `✅ Done`
-roadmap.md:172-175  #### 1.7.10 — Web-mode diagnostics export not redacted ([BA-107](https://halo-powered.atlassian.net/browse/BA-107))  `📋 Planned`
-roadmap.md:177-180  #### 1.7.11 — Tailoring after a revert overwrites a version ([BA-92](https://halo-powered.atlassian.net/browse/BA-92))  `📋 Planned`
-roadmap.md:182-185  #### 1.7.12 — Interrupted eval runs stay running ([BA-93](https://halo-powered.atlassian.net/browse/BA-93))  `📋 Planned`
-roadmap.md:187-190  #### 1.7.13 — Auto-repair rebuilds from stale data ([BA-94](https://halo-powered.atlassian.net/browse/BA-94))  `📋 Planned`
-roadmap.md:192-195  #### 1.7.14 — Verified query id rotates on re-approval ([BA-95](https://halo-powered.atlassian.net/browse/BA-95))  `📋 Planned`
-roadmap.md:197-200  #### 1.7.15 — Testing data clobbers same-name datasources ([BA-96](https://halo-powered.atlassian.net/browse/BA-96))  `📋 Planned`
-roadmap.md:202-205  #### 1.7.16 — Dataset rename duplicates; delete unconfirmed ([BA-97](https://halo-powered.atlassian.net/browse/BA-97))  `📋 Planned`
-roadmap.md:207-210  #### 1.7.17 — Datasource-scoped knowledge is never used ([BA-98](https://halo-powered.atlassian.net/browse/BA-98))  `📋 Planned`
-roadmap.md:212-215  #### 1.7.18 — Stale application-shell visual baseline ([BA-99](https://halo-powered.atlassian.net/browse/BA-99))  `📋 Planned`
-roadmap.md:217-220  #### 1.7.19 — Sidebar session order goes stale ([BA-100](https://halo-powered.atlassian.net/browse/BA-100))  `📋 Planned`
-roadmap.md:222-231  #### 1.7.20 — Renderer honours a non-default `BACKEND_PORT` ([BA-109](https://halo-powered.atlassian.net/browse/BA-109))  `📋 Planned`
-roadmap.md:233-243  #### 1.7.21 — No orphaned backend survives the desktop app or an upgrade  `✅ Done`
-roadmap.md:245-250  #### 1.7.22 — Windows install takes over 5 minutes  `✅ Done`
-roadmap.md:252-257  #### 1.7.23 — Windows install still takes over 5 minutes: bundle the backend  `🚧 In progress`
-roadmap.md:259-259  ### Milestone 1.8 — Agentic Hub Look and Feel ([BA-141](https://halo-powered.atlassian.net/browse/BA-141)) — archived, see roadmap-archive.md
-roadmap.md:261-261  ### Milestone 1.9 — Agent Hub ([BA-150](https://halo-powered.atlassian.net/browse/BA-150)) — archived, see roadmap-archive.md
-roadmap.md:263-263  ### Milestone 1.10 — LLM configuration ([BA-159](https://halo-powered.atlassian.net/browse/BA-159)) — archived, see roadmap-archive.md
-roadmap.md:265-265  ### Milestone 1.11 — Claude Code workflow mod ([BA-169](https://halo-powered.atlassian.net/browse/BA-169)) — archived, see roadmap-archive.md
-roadmap.md:267-267  ### Milestone 1.13 — Assistant skills: progressive-disclosure agent structure ([BA-198](https://halo-powered.atlassian.net/browse/BA-198)) — archived, see roadmap-archive.md
-roadmap.md:269-269  ### Milestone 1.14 — Agent Hub: tools and skills per agent ([BA-213](https://halo-powered.atlassian.net/browse/BA-213)) — archived, see roadmap-archive.md
-roadmap.md:271-271  ### Milestone 1.15 — US Health demo ([BA-233](https://halo-powered.atlassian.net/browse/BA-233)) — archived, see roadmap-archive.md
-roadmap.md:273-273  ### Milestone 1.16 — Data Readiness Agent ([BA-251](https://halo-powered.atlassian.net/browse/BA-251)) — archived, see roadmap-archive.md
-roadmap.md:275-275  ### Milestone 1.17 — Custom LLM endpoint provider ([BA-281](https://halo-powered.atlassian.net/browse/BA-281)) — archived, see roadmap-archive.md
-roadmap.md:277-277  ### Milestone 1.18 — Desktop installer builds ([BA-302](https://halo-powered.atlassian.net/browse/BA-302)) — archived, see roadmap-archive.md
-roadmap.md:279-279  ### Milestone 1.19 — US Health testing data ([BA-305](https://halo-powered.atlassian.net/browse/BA-305)) — archived, see roadmap-archive.md
-roadmap.md:281-281  ### Milestone 1.20 — Schema metadata in datasets ([BA-318](https://halo-powered.atlassian.net/browse/BA-318)) — archived, see roadmap-archive.md
-roadmap.md:283-283  ### Milestone 1.21 — Questions to Insights v2 ([BA-320](https://halo-powered.atlassian.net/browse/BA-320)) — archived, see roadmap-archive.md
-roadmap.md:285-285  ### Milestone 1.22 — Sampled profiling and synthetic data (M1-22) — archived, see roadmap-archive.md
-roadmap.md:287-488  ### Milestone 1.23 — Workflow-first: chats run workflows, agents are building blocks (M1-23)
-roadmap.md:291-330  #### 1.23.1 — The Graph tab draws a workflow-backed agent's turn  `✅ Done`
-roadmap.md:332-340  #### 1.23.2 — Workflow-first: ADR, epic spec, glossary and roadmap  `✅ Done`
-roadmap.md:342-347  #### 1.23.8 — Remove the showcase agents  `✅ Done`
-roadmap.md:349-354  #### 1.23.3 — The workflow catalogue: list, detail, and sessions bound to a workflow  `✅ Done`
-roadmap.md:356-361  #### 1.23.4 — Every streamed turn runs the session's workflow  `✅ Done`
-roadmap.md:363-368  #### 1.23.5 — A Workflows area: list, workflow page and Start chat  `✅ Done`
-roadmap.md:370-375  #### 1.23.6 — The New conversation screen picks a workflow; chats name their workflow  `✅ Done`
-roadmap.md:377-382  #### 1.23.7 — Agents are building blocks: no Start chat, and "Used in" workflows  `✅ Done`
-roadmap.md:384-391  #### 1.23.9 — Run a workflow on an input: the sequential test workflow  `✅ Done`
-roadmap.md:393-398  #### 1.23.10 — The workflow page as a designer: graph canvas in the middle, configuration on the right  `✅ Done`
-roadmap.md:400-401  #### 1.23.11 — Chats retired: ADR-0041, epic spec, glossary and roadmap  `✅ Done`
-roadmap.md:403-404  #### 1.23.12 — Streamed runs of agent workflows on the backend  `✅ Done`
-roadmap.md:406-407  #### 1.23.13 — The answer view, extracted from the chat  `✅ Done`
-roadmap.md:409-410  #### 1.23.14 — Stored runs, the run history API and run files  `✅ Done`
-roadmap.md:412-413  #### 1.23.15 — Run the Assistant, Questions to Insights v2 and user agents from their page  `✅ Done`
-roadmap.md:415-416  #### 1.23.16 — Run the Data Readiness Agent on a dataset  `✅ Done`
-roadmap.md:418-419  #### 1.23.17 — Run the RFP Builder one exchange at a time  `✅ Done`
-roadmap.md:421-422  #### 1.23.18 — Move the request-recording E2E specs from chats to runs  `✅ Done`
-roadmap.md:424-425  #### 1.23.19 — Rate a run's answer: verified queries from runs  `✅ Done`
-roadmap.md:427-428  #### 1.23.20 — Monitoring shows runs  `✅ Done`
-roadmap.md:430-431  #### 1.23.21 — Runs replace Sessions on the rail; past chats open read-only  `✅ Done`
-roadmap.md:433-434  #### 1.23.22 — Chats can no longer start  `✅ Done`
-roadmap.md:436-437  #### 1.23.23 — Try it: run an agent's draft instead of a preview chat  `✅ Done`
-roadmap.md:439-440  #### 1.23.24 — Deep analysis as a run workflow  `✅ Done`
-roadmap.md:442-443  #### 1.23.25 — Visual actions on a run's result  `✅ Done`
-roadmap.md:445-447  #### 1.23.26 — Extract the turn engine; evals and dev scripts on run hosts  `✅ Done`
-roadmap.md:449-451  #### 1.23.26b — Evals and dev scripts on run hosts  `✅ Done`
-roadmap.md:453-456  #### 1.23.27 — Remove the chat write paths and specs  `✅ Done`
-roadmap.md:458-459  #### 1.23.28 — Lean story lane, model and effort routing, decide-before-build  `✅ Done`
-roadmap.md:461-462  #### 1.23.29 — `story-pack.mjs` and the spec section index  `✅ Done`
-roadmap.md:464-465  #### 1.23.30 — Archive finished milestones of the roadmap  `✅ Done`
-roadmap.md:467-468  #### 1.23.31 — `qa.mjs --wave`: one verification for several stories  `✅ Done`
-roadmap.md:470-471  #### 1.23.32 — Playwright in parallel  `✅ Done`
-roadmap.md:473-475  #### 1.23.33 — Split `app.ts` / `app.html` by area  `✅ Done`
-roadmap.md:477-481  #### 1.23.34 — Remove the RFP Builder and the Intellify RFP API  `✅ Done`
-roadmap.md:483-488  #### 1.23.35 — Only the Questions to Insights v2 workflow; agents are a library  `✅ Done`
-roadmap.md:490-576  ### Milestone 1.25 — Query inspector: every figure links to its query (M1-25)
-roadmap.md:494-499  #### 1.25.1 — Backend evidence layer: row totals, coverage, table sizes, re-run and CSV  `✅ Done`
-roadmap.md:501-506  #### 1.25.2 — Answer view: figure chips, coverage line and query rows  `✅ Done`
-roadmap.md:508-513  #### 1.25.3 — The query explainer and the step counts  `✅ Done`
-roadmap.md:515-520  #### 1.25.4 — The inspector and its Run panel host  `✅ Done`
-roadmap.md:522-527  #### 1.25.5 — The run detail page hosts the inspector  `✅ Done`
-roadmap.md:529-534  #### 1.25.6 — An answer that lists more than 50 rows shows all of them  `✅ Done`
-roadmap.md:536-541  #### 1.25.7 — Validate fails an attempt that rests on a sample  `✅ Done`
-roadmap.md:543-548  #### 1.25.8 — The SQL bridge flags a result as cut only when rows were dropped  `✅ Done`
-roadmap.md:550-555  #### 1.25.9 — Answer evidence for a session's message and for a draft run  `✅ Done`
-roadmap.md:557-562  #### 1.25.10 — Past chats host the inspector  `✅ Done`
-roadmap.md:564-569  #### 1.25.11 — Try it hosts the inspector  `✅ Done`
-roadmap.md:571-576  #### 1.25.12 — Evals for the query explainer  `✅ Done`
-roadmap.md:578-611  ### Milestone 1.26 — Background tasks survive navigation (M1-26)
-roadmap.md:582-586  #### 1.26.1 — The background tasks layer and the rail indicator  `🚧 In progress`
-roadmap.md:588-592  #### 1.26.2 — Saving a dataset and loading an inventory run in the background  `🚧 In progress`
-roadmap.md:594-598  #### 1.26.3 — Testing Data, ontology suggestions and the synthetic profile run in the background  `🚧 In progress`
-roadmap.md:600-604  #### 1.26.4 — Visual tailor and refresh, and eval runs, run in the background  `🚧 In progress`
-roadmap.md:606-611  #### 1.26.5 — Workflow runs keep running when the user leaves their page  `🚧 In progress`
-roadmap.md:613-632  ### Milestone 1.27 — Review a Website: measured visual QA of every page (M1-27)
-roadmap.md:617-621  #### 1.27.1 — Phase 1: crawl, measure and report, with the site's sign-in  `🚧 In progress`
-roadmap.md:623-628  #### 1.27.2 — Phase 2: page templates and Iris's vision review  `🚧 In progress`
-roadmap.md:630-632  #### 1.27.3 — Phase 3: compare with the last run  `📋 Planned`
-roadmap.md:634-714  ### Milestone 1.28 — Explore a query's full result: page, filter, sort (M1-28)
-roadmap.md:638-642  #### 1.28.1 — Paged SQL builder and the connectors' paged read  `✅ Done`
-roadmap.md:644-648  #### 1.28.2 — Page engine and the page routes  `✅ Done`
-roadmap.md:650-654  #### 1.28.3 — Query inspector: pager, sort and column filters  `✅ Done`
-roadmap.md:656-660  #### 1.28.4 — The result-explorer agent and the interpret-filter routes  `✅ Done`
-roadmap.md:662-666  #### 1.28.5 — Query inspector: filter in words and explore records  `✅ Done`
-roadmap.md:668-672  #### 1.28.6 — result-explorer evals  `✅ Done`
-roadmap.md:674-678  #### 1.28.7 — The explore_result tool for chat agents  `✅ Done`
-roadmap.md:680-684  #### 1.28.8 — A follow-up over an earlier result pages it in Answer a Business Question  `✅ Done`
-roadmap.md:686-690  #### 1.28.9 — Sources a reader can understand: numbered, described, one per table  `✅ Done`
-roadmap.md:692-696  #### 1.28.10 — Every workflow whose answer ran queries gets the query inspector  `✅ Done`
-roadmap.md:698-702  #### 1.28.11 — Each readiness finding opens the rows behind it  `✅ Done`
-roadmap.md:704-708  #### 1.28.12 — The Data Readiness agent lists every finding of a dimension from the report  `✅ Done`
-roadmap.md:710-714  #### 1.28.13 — An Edge Cases testing dataset  `✅ Done`
-roadmap.md:716-772  ### Milestone 1.29 — Border-case evals for every agent of the two workflows (M1-29)
-roadmap.md:720-724  #### 1.29.1 — Eval infrastructure for isolated agent calls and workflow targets  `✅ Done`
-roadmap.md:726-730  #### 1.29.2 — analysis-planner border-case evals  `✅ Done`
-roadmap.md:732-736  #### 1.29.3 — answer-writer border-case evals  `✅ Done`
-roadmap.md:738-742  #### 1.29.4 — Check data quality border-case evals  `✅ Done`
-roadmap.md:744-748  #### 1.29.5 — image-reader border-case evals  `✅ Done`
-roadmap.md:750-754  #### 1.29.6 — insights-analyst and result-explorer evals on Edge Cases  `✅ Done`
-roadmap.md:756-760  #### 1.29.7 — Explain report evals inside Assess Data Readiness  `✅ Done`
-roadmap.md:762-766  #### 1.29.8 — Baseline, inconsistency report and fixes  `✅ Done`
-roadmap.md:768-772  #### 1.29.9 — Monitoring: the Agent quality tab  `✅ Done`
-roadmap.md:774-803  ### Milestone 1.30 — Consumption Gap Analysis: does the medallion's Consumption layer support the business? (M1-30)
-roadmap.md:778-782  #### 1.30.1 — World Cup Medallion sample  `✅ Done`
-roadmap.md:784-787  #### 1.30.2 — Lineage inference and gap tracing  `✅ Done`
-roadmap.md:789-792  #### 1.30.3 — Requirements Analyst, Layer Mapper and Gap Advisor  `✅ Done`
-roadmap.md:794-797  #### 1.30.4 — The gap report  `✅ Done`
-roadmap.md:799-803  #### 1.30.5 — The Consumption Gap Analysis workflow  `✅ Done`
-roadmap.md:805-850  ### Milestone 1.31 — Excel and CSV files as datasources (M1-31)
-roadmap.md:809-813  #### 1.31.1 — DuckDB connector and importer for the `file` kind  `✅ Done`
-roadmap.md:815-820  #### 1.31.2 — The `excel` extension ships with the app  `🚧 In progress`
-roadmap.md:822-826  #### 1.31.3 — Upload, preview and storage of files  `✅ Done`
-roadmap.md:828-832  #### 1.31.4 — The Excel / CSV form and the review dialog  `✅ Done`
-roadmap.md:834-838  #### 1.31.5 — The `duckdb` dialect in the agents  `✅ Done`
-roadmap.md:840-844  #### 1.31.6 — Allow-list refusals and no silent fallbacks  `✅ Done`
-roadmap.md:846-850  #### 1.31.7 — World Cup Excel sample and E2E  `✅ Done`
-roadmap.md:852-856  ## Release 2 — Multi-user  (no target date yet)
-roadmap.md:856-856  ### Milestone 2.1 — Admin Panel ([BA-161](https://halo-powered.atlassian.net/browse/BA-161)) — archived, see roadmap-archive.md
-roadmap.md:858-860  ## Backlog
+roadmap.md:76-1023  ## Release 1 — 1.0 Beta  (target 2026-10-31)
+roadmap.md:96-269  ### Milestone 1.1 — Golden Dataset and Evals ([BA-9](https://halo-powered.atlassian.net/browse/BA-9))
+roadmap.md:100-101  #### 1.1.1 — Golden dataset and eval suite  `🚫 Cut`
+roadmap.md:103-108  #### 1.1.2 — Research ([BA-127](https://halo-powered.atlassian.net/browse/BA-127))  `✅ Done`
+roadmap.md:110-115  #### 1.1.3 — Execution plan ([BA-128](https://halo-powered.atlassian.net/browse/BA-128))  `✅ Done`
+roadmap.md:117-122  #### 1.1.4 — One format and a validator (Step 1a) ([BA-182](https://halo-powered.atlassian.net/browse/BA-182))  `✅ Done`
+roadmap.md:124-129  #### 1.1.5 — Deterministic checks (Step 1b) ([BA-182](https://halo-powered.atlassian.net/browse/BA-182); was BA-183)  `✅ Done`
+roadmap.md:131-136  #### 1.1.6 — Report by category, judge optional (Step 1c) ([BA-182](https://halo-powered.atlassian.net/browse/BA-182); was BA-184)  `✅ Done`
+roadmap.md:138-143  #### 1.1.7 — Domain databases: finance and marketing analytics, plus the branch's domains (Step 1d) ([BA-182](https://halo-powered.atlassian.net/browse/BA-182); was BA-185)  `✅ Done`
+roadmap.md:145-150  #### 1.1.8 — Databricks fixtures and sets (Step 2) ([BA-186](https://halo-powered.atlassian.net/browse/BA-186))  `🚧 In progress`
+roadmap.md:152-157  #### 1.1.9 — REST connector cases (Step 3) ([BA-186](https://halo-powered.atlassian.net/browse/BA-186); was BA-187)  `🚧 In progress`
+roadmap.md:159-164  #### 1.1.10 — More questions: domains and question banks (Step 4) ([BA-188](https://halo-powered.atlassian.net/browse/BA-188))  `🚧 In progress`
+roadmap.md:166-171  #### 1.1.11 — Numbers you can trust (Step 5) ([BA-188](https://halo-powered.atlassian.net/browse/BA-188); was BA-189)  `🚧 In progress`
+roadmap.md:173-178  #### 1.1.12 — Judge validation and human verdict (Step 6) ([BA-190](https://halo-powered.atlassian.net/browse/BA-190))  `📋 Planned`
+roadmap.md:180-185  #### 1.1.13 — Arms: knowledge on and off, model comparison (Step 7) ([BA-190](https://halo-powered.atlassian.net/browse/BA-190); was BA-191)  `🚧 In progress`
+roadmap.md:187-192  #### 1.1.14 — Component checks and two-turn tasks (Step 8) ([BA-190](https://halo-powered.atlassian.net/browse/BA-190); was BA-192)  `🚧 In progress`
+roadmap.md:194-199  #### 1.1.15 — Verified queries become cases; a user eval set per dataset (Step 9) ([BA-193](https://halo-powered.atlassian.net/browse/BA-193))  `📋 Planned`
+roadmap.md:201-206  #### 1.1.16 — Templates for any datasource (Step 10) ([BA-193](https://halo-powered.atlassian.net/browse/BA-193); was BA-194)  `📋 Planned`
+roadmap.md:208-213  #### 1.1.17 — Draft with AI from schema, knowledge and documents (Step 11) ([BA-193](https://halo-powered.atlassian.net/browse/BA-193); was BA-195)  `📋 Planned`
+roadmap.md:215-220  #### 1.1.18 — The eval set travels with the agent (Step 12) ([BA-193](https://halo-powered.atlassian.net/browse/BA-193); was BA-196)  `📋 Planned`
+roadmap.md:222-227  #### 1.1.19 — Intellify sample as a Testing Data fixture ([BA-212](https://halo-powered.atlassian.net/browse/BA-212))  `✅ Done`
+roadmap.md:229-234  #### 1.1.20 — Supervised improvement loop (before the beta) ([BA-242](https://halo-powered.atlassian.net/browse/BA-242))  `✅ Done`
+roadmap.md:236-241  #### 1.1.21 — Investigation questions with planted insights ([BA-243](https://halo-powered.atlassian.net/browse/BA-243))  `✅ Done`
+roadmap.md:243-248  #### 1.1.22 — Improvement loop rounds 10 onward, and rule A40 on a second model ([BA-244](https://halo-powered.atlassian.net/browse/BA-244))  `✅ Done`
+roadmap.md:250-255  #### 1.1.23 — E2E coverage of the improvement loop's behaviour ([BA-245](https://halo-powered.atlassian.net/browse/BA-245))  `✅ Done`
+roadmap.md:257-262  #### 1.1.24 — Checks and questions that failed right answers ([BA-188](https://halo-powered.atlassian.net/browse/BA-188))  `✅ Done`
+roadmap.md:264-269  #### 1.1.25 — Marketing Analytics knowledge seed ([BA-188](https://halo-powered.atlassian.net/browse/BA-188))  `✅ Done`
+roadmap.md:271-271  ### Milestone 1.2 — Data Model DSL ([BA-2](https://halo-powered.atlassian.net/browse/BA-2)) — archived, see roadmap-archive.md
+roadmap.md:273-273  ### Milestone 1.3 — Knowledge Store ([BA-4](https://halo-powered.atlassian.net/browse/BA-4)) — archived, see roadmap-archive.md
+roadmap.md:275-275  ### Milestone 1.4 — Response Reliability Signals ([BA-12](https://halo-powered.atlassian.net/browse/BA-12)) — archived, see roadmap-archive.md
+roadmap.md:277-277  ### Milestone 1.5 — Data Connectors ([BA-5](https://halo-powered.atlassian.net/browse/BA-5)) — archived, see roadmap-archive.md
+roadmap.md:279-279  ### Milestone 1.6 — User Testing ([BA-10](https://halo-powered.atlassian.net/browse/BA-10)) — archived, see roadmap-archive.md
+roadmap.md:281-430  ### Milestone 1.7 — Bug Fixes ([BA-11](https://halo-powered.atlassian.net/browse/BA-11))
+roadmap.md:285-292  #### 1.7.1 — Session thread is empty after navigating away and back ([BA-83](https://halo-powered.atlassian.net/browse/BA-83))  `📋 Planned`
+roadmap.md:294-299  #### 1.7.2 — Release stabilization  `📋 Planned`
+roadmap.md:301-304  #### 1.7.3 — Datasource credentials stored in plaintext ([BA-101](https://halo-powered.atlassian.net/browse/BA-101))  `📋 Planned`
+roadmap.md:306-309  #### 1.7.4 — Desktop backend reachable from the network ([BA-102](https://halo-powered.atlassian.net/browse/BA-102))  `📋 Planned`
+roadmap.md:311-314  #### 1.7.5 — Bearer tokens survive diagnostics redaction ([BA-91](https://halo-powered.atlassian.net/browse/BA-91))  `📋 Planned`
+roadmap.md:316-319  #### 1.7.6 — Assistant SQL not limited to session datasets ([BA-103](https://halo-powered.atlassian.net/browse/BA-103))  `📋 Planned`
+roadmap.md:321-324  #### 1.7.7 — Read-only SQL guard is a keyword blacklist ([BA-104](https://halo-powered.atlassian.net/browse/BA-104))  `📋 Planned`
+roadmap.md:326-329  #### 1.7.8 — PostgreSQL SSL skips certificate checks ([BA-105](https://halo-powered.atlassian.net/browse/BA-105))  `📋 Planned`
+roadmap.md:331-343  #### 1.7.9 — Fixed default APP_SECRET fallback ([BA-106](https://halo-powered.atlassian.net/browse/BA-106))  `✅ Done`
+roadmap.md:345-348  #### 1.7.10 — Web-mode diagnostics export not redacted ([BA-107](https://halo-powered.atlassian.net/browse/BA-107))  `📋 Planned`
+roadmap.md:350-353  #### 1.7.11 — Tailoring after a revert overwrites a version ([BA-92](https://halo-powered.atlassian.net/browse/BA-92))  `📋 Planned`
+roadmap.md:355-358  #### 1.7.12 — Interrupted eval runs stay running ([BA-93](https://halo-powered.atlassian.net/browse/BA-93))  `📋 Planned`
+roadmap.md:360-363  #### 1.7.13 — Auto-repair rebuilds from stale data ([BA-94](https://halo-powered.atlassian.net/browse/BA-94))  `📋 Planned`
+roadmap.md:365-368  #### 1.7.14 — Verified query id rotates on re-approval ([BA-95](https://halo-powered.atlassian.net/browse/BA-95))  `📋 Planned`
+roadmap.md:370-373  #### 1.7.15 — Testing data clobbers same-name datasources ([BA-96](https://halo-powered.atlassian.net/browse/BA-96))  `📋 Planned`
+roadmap.md:375-378  #### 1.7.16 — Dataset rename duplicates; delete unconfirmed ([BA-97](https://halo-powered.atlassian.net/browse/BA-97))  `📋 Planned`
+roadmap.md:380-383  #### 1.7.17 — Datasource-scoped knowledge is never used ([BA-98](https://halo-powered.atlassian.net/browse/BA-98))  `📋 Planned`
+roadmap.md:385-388  #### 1.7.18 — Stale application-shell visual baseline ([BA-99](https://halo-powered.atlassian.net/browse/BA-99))  `📋 Planned`
+roadmap.md:390-393  #### 1.7.19 — Sidebar session order goes stale ([BA-100](https://halo-powered.atlassian.net/browse/BA-100))  `📋 Planned`
+roadmap.md:395-404  #### 1.7.20 — Renderer honours a non-default `BACKEND_PORT` ([BA-109](https://halo-powered.atlassian.net/browse/BA-109))  `📋 Planned`
+roadmap.md:406-416  #### 1.7.21 — No orphaned backend survives the desktop app or an upgrade  `✅ Done`
+roadmap.md:418-423  #### 1.7.22 — Windows install takes over 5 minutes  `✅ Done`
+roadmap.md:425-430  #### 1.7.23 — Windows install still takes over 5 minutes: bundle the backend  `🚧 In progress`
+roadmap.md:432-432  ### Milestone 1.8 — Agentic Hub Look and Feel ([BA-141](https://halo-powered.atlassian.net/browse/BA-141)) — archived, see roadmap-archive.md
+roadmap.md:434-434  ### Milestone 1.9 — Agent Hub ([BA-150](https://halo-powered.atlassian.net/browse/BA-150)) — archived, see roadmap-archive.md
+roadmap.md:436-436  ### Milestone 1.10 — LLM configuration ([BA-159](https://halo-powered.atlassian.net/browse/BA-159)) — archived, see roadmap-archive.md
+roadmap.md:438-438  ### Milestone 1.11 — Claude Code workflow mod ([BA-169](https://halo-powered.atlassian.net/browse/BA-169)) — archived, see roadmap-archive.md
+roadmap.md:440-440  ### Milestone 1.13 — Assistant skills: progressive-disclosure agent structure ([BA-198](https://halo-powered.atlassian.net/browse/BA-198)) — archived, see roadmap-archive.md
+roadmap.md:442-442  ### Milestone 1.14 — Agent Hub: tools and skills per agent ([BA-213](https://halo-powered.atlassian.net/browse/BA-213)) — archived, see roadmap-archive.md
+roadmap.md:444-444  ### Milestone 1.15 — US Health demo ([BA-233](https://halo-powered.atlassian.net/browse/BA-233)) — archived, see roadmap-archive.md
+roadmap.md:446-446  ### Milestone 1.16 — Data Readiness Agent ([BA-251](https://halo-powered.atlassian.net/browse/BA-251)) — archived, see roadmap-archive.md
+roadmap.md:448-448  ### Milestone 1.17 — Custom LLM endpoint provider ([BA-281](https://halo-powered.atlassian.net/browse/BA-281)) — archived, see roadmap-archive.md
+roadmap.md:450-450  ### Milestone 1.18 — Desktop installer builds ([BA-302](https://halo-powered.atlassian.net/browse/BA-302)) — archived, see roadmap-archive.md
+roadmap.md:452-452  ### Milestone 1.19 — US Health testing data ([BA-305](https://halo-powered.atlassian.net/browse/BA-305)) — archived, see roadmap-archive.md
+roadmap.md:454-454  ### Milestone 1.20 — Schema metadata in datasets ([BA-318](https://halo-powered.atlassian.net/browse/BA-318)) — archived, see roadmap-archive.md
+roadmap.md:456-456  ### Milestone 1.21 — Questions to Insights v2 ([BA-320](https://halo-powered.atlassian.net/browse/BA-320)) — archived, see roadmap-archive.md
+roadmap.md:458-458  ### Milestone 1.22 — Sampled profiling and synthetic data (M1-22) — archived, see roadmap-archive.md
+roadmap.md:460-661  ### Milestone 1.23 — Workflow-first: chats run workflows, agents are building blocks (M1-23)
+roadmap.md:464-503  #### 1.23.1 — The Graph tab draws a workflow-backed agent's turn  `✅ Done`
+roadmap.md:505-513  #### 1.23.2 — Workflow-first: ADR, epic spec, glossary and roadmap  `✅ Done`
+roadmap.md:515-520  #### 1.23.8 — Remove the showcase agents  `✅ Done`
+roadmap.md:522-527  #### 1.23.3 — The workflow catalogue: list, detail, and sessions bound to a workflow  `✅ Done`
+roadmap.md:529-534  #### 1.23.4 — Every streamed turn runs the session's workflow  `✅ Done`
+roadmap.md:536-541  #### 1.23.5 — A Workflows area: list, workflow page and Start chat  `✅ Done`
+roadmap.md:543-548  #### 1.23.6 — The New conversation screen picks a workflow; chats name their workflow  `✅ Done`
+roadmap.md:550-555  #### 1.23.7 — Agents are building blocks: no Start chat, and "Used in" workflows  `✅ Done`
+roadmap.md:557-564  #### 1.23.9 — Run a workflow on an input: the sequential test workflow  `✅ Done`
+roadmap.md:566-571  #### 1.23.10 — The workflow page as a designer: graph canvas in the middle, configuration on the right  `✅ Done`
+roadmap.md:573-574  #### 1.23.11 — Chats retired: ADR-0041, epic spec, glossary and roadmap  `✅ Done`
+roadmap.md:576-577  #### 1.23.12 — Streamed runs of agent workflows on the backend  `✅ Done`
+roadmap.md:579-580  #### 1.23.13 — The answer view, extracted from the chat  `✅ Done`
+roadmap.md:582-583  #### 1.23.14 — Stored runs, the run history API and run files  `✅ Done`
+roadmap.md:585-586  #### 1.23.15 — Run the Assistant, Questions to Insights v2 and user agents from their page  `✅ Done`
+roadmap.md:588-589  #### 1.23.16 — Run the Data Readiness Agent on a dataset  `✅ Done`
+roadmap.md:591-592  #### 1.23.17 — Run the RFP Builder one exchange at a time  `✅ Done`
+roadmap.md:594-595  #### 1.23.18 — Move the request-recording E2E specs from chats to runs  `✅ Done`
+roadmap.md:597-598  #### 1.23.19 — Rate a run's answer: verified queries from runs  `✅ Done`
+roadmap.md:600-601  #### 1.23.20 — Monitoring shows runs  `✅ Done`
+roadmap.md:603-604  #### 1.23.21 — Runs replace Sessions on the rail; past chats open read-only  `✅ Done`
+roadmap.md:606-607  #### 1.23.22 — Chats can no longer start  `✅ Done`
+roadmap.md:609-610  #### 1.23.23 — Try it: run an agent's draft instead of a preview chat  `✅ Done`
+roadmap.md:612-613  #### 1.23.24 — Deep analysis as a run workflow  `✅ Done`
+roadmap.md:615-616  #### 1.23.25 — Visual actions on a run's result  `✅ Done`
+roadmap.md:618-620  #### 1.23.26 — Extract the turn engine; evals and dev scripts on run hosts  `✅ Done`
+roadmap.md:622-624  #### 1.23.26b — Evals and dev scripts on run hosts  `✅ Done`
+roadmap.md:626-629  #### 1.23.27 — Remove the chat write paths and specs  `✅ Done`
+roadmap.md:631-632  #### 1.23.28 — Lean story lane, model and effort routing, decide-before-build  `✅ Done`
+roadmap.md:634-635  #### 1.23.29 — `story-pack.mjs` and the spec section index  `✅ Done`
+roadmap.md:637-638  #### 1.23.30 — Archive finished milestones of the roadmap  `✅ Done`
+roadmap.md:640-641  #### 1.23.31 — `qa.mjs --wave`: one verification for several stories  `✅ Done`
+roadmap.md:643-644  #### 1.23.32 — Playwright in parallel  `✅ Done`
+roadmap.md:646-648  #### 1.23.33 — Split `app.ts` / `app.html` by area  `✅ Done`
+roadmap.md:650-654  #### 1.23.34 — Remove the RFP Builder and the Intellify RFP API  `✅ Done`
+roadmap.md:656-661  #### 1.23.35 — Only the Questions to Insights v2 workflow; agents are a library  `✅ Done`
+roadmap.md:663-749  ### Milestone 1.25 — Query inspector: every figure links to its query (M1-25)
+roadmap.md:667-672  #### 1.25.1 — Backend evidence layer: row totals, coverage, table sizes, re-run and CSV  `✅ Done`
+roadmap.md:674-679  #### 1.25.2 — Answer view: figure chips, coverage line and query rows  `✅ Done`
+roadmap.md:681-686  #### 1.25.3 — The query explainer and the step counts  `✅ Done`
+roadmap.md:688-693  #### 1.25.4 — The inspector and its Run panel host  `✅ Done`
+roadmap.md:695-700  #### 1.25.5 — The run detail page hosts the inspector  `✅ Done`
+roadmap.md:702-707  #### 1.25.6 — An answer that lists more than 50 rows shows all of them  `✅ Done`
+roadmap.md:709-714  #### 1.25.7 — Validate fails an attempt that rests on a sample  `✅ Done`
+roadmap.md:716-721  #### 1.25.8 — The SQL bridge flags a result as cut only when rows were dropped  `✅ Done`
+roadmap.md:723-728  #### 1.25.9 — Answer evidence for a session's message and for a draft run  `✅ Done`
+roadmap.md:730-735  #### 1.25.10 — Past chats host the inspector  `✅ Done`
+roadmap.md:737-742  #### 1.25.11 — Try it hosts the inspector  `✅ Done`
+roadmap.md:744-749  #### 1.25.12 — Evals for the query explainer  `✅ Done`
+roadmap.md:751-784  ### Milestone 1.26 — Background tasks survive navigation (M1-26)
+roadmap.md:755-759  #### 1.26.1 — The background tasks layer and the rail indicator  `🚧 In progress`
+roadmap.md:761-765  #### 1.26.2 — Saving a dataset and loading an inventory run in the background  `🚧 In progress`
+roadmap.md:767-771  #### 1.26.3 — Testing Data, ontology suggestions and the synthetic profile run in the background  `🚧 In progress`
+roadmap.md:773-777  #### 1.26.4 — Visual tailor and refresh, and eval runs, run in the background  `🚧 In progress`
+roadmap.md:779-784  #### 1.26.5 — Workflow runs keep running when the user leaves their page  `🚧 In progress`
+roadmap.md:786-805  ### Milestone 1.27 — Review a Website: measured visual QA of every page (M1-27)
+roadmap.md:790-794  #### 1.27.1 — Phase 1: crawl, measure and report, with the site's sign-in  `🚧 In progress`
+roadmap.md:796-801  #### 1.27.2 — Phase 2: page templates and Iris's vision review  `🚧 In progress`
+roadmap.md:803-805  #### 1.27.3 — Phase 3: compare with the last run  `📋 Planned`
+roadmap.md:807-887  ### Milestone 1.28 — Explore a query's full result: page, filter, sort (M1-28)
+roadmap.md:811-815  #### 1.28.1 — Paged SQL builder and the connectors' paged read  `✅ Done`
+roadmap.md:817-821  #### 1.28.2 — Page engine and the page routes  `✅ Done`
+roadmap.md:823-827  #### 1.28.3 — Query inspector: pager, sort and column filters  `✅ Done`
+roadmap.md:829-833  #### 1.28.4 — The result-explorer agent and the interpret-filter routes  `✅ Done`
+roadmap.md:835-839  #### 1.28.5 — Query inspector: filter in words and explore records  `✅ Done`
+roadmap.md:841-845  #### 1.28.6 — result-explorer evals  `✅ Done`
+roadmap.md:847-851  #### 1.28.7 — The explore_result tool for chat agents  `✅ Done`
+roadmap.md:853-857  #### 1.28.8 — A follow-up over an earlier result pages it in Answer a Business Question  `✅ Done`
+roadmap.md:859-863  #### 1.28.9 — Sources a reader can understand: numbered, described, one per table  `✅ Done`
+roadmap.md:865-869  #### 1.28.10 — Every workflow whose answer ran queries gets the query inspector  `✅ Done`
+roadmap.md:871-875  #### 1.28.11 — Each readiness finding opens the rows behind it  `✅ Done`
+roadmap.md:877-881  #### 1.28.12 — The Data Readiness agent lists every finding of a dimension from the report  `✅ Done`
+roadmap.md:883-887  #### 1.28.13 — An Edge Cases testing dataset  `✅ Done`
+roadmap.md:889-945  ### Milestone 1.29 — Border-case evals for every agent of the two workflows (M1-29)
+roadmap.md:893-897  #### 1.29.1 — Eval infrastructure for isolated agent calls and workflow targets  `✅ Done`
+roadmap.md:899-903  #### 1.29.2 — analysis-planner border-case evals  `✅ Done`
+roadmap.md:905-909  #### 1.29.3 — answer-writer border-case evals  `✅ Done`
+roadmap.md:911-915  #### 1.29.4 — Check data quality border-case evals  `✅ Done`
+roadmap.md:917-921  #### 1.29.5 — image-reader border-case evals  `✅ Done`
+roadmap.md:923-927  #### 1.29.6 — insights-analyst and result-explorer evals on Edge Cases  `✅ Done`
+roadmap.md:929-933  #### 1.29.7 — Explain report evals inside Assess Data Readiness  `✅ Done`
+roadmap.md:935-939  #### 1.29.8 — Baseline, inconsistency report and fixes  `✅ Done`
+roadmap.md:941-945  #### 1.29.9 — Monitoring: the Agent quality tab  `✅ Done`
+roadmap.md:947-976  ### Milestone 1.30 — Consumption Gap Analysis: does the medallion's Consumption layer support the business? (M1-30)
+roadmap.md:951-955  #### 1.30.1 — World Cup Medallion sample  `✅ Done`
+roadmap.md:957-960  #### 1.30.2 — Lineage inference and gap tracing  `✅ Done`
+roadmap.md:962-965  #### 1.30.3 — Requirements Analyst, Layer Mapper and Gap Advisor  `✅ Done`
+roadmap.md:967-970  #### 1.30.4 — The gap report  `✅ Done`
+roadmap.md:972-976  #### 1.30.5 — The Consumption Gap Analysis workflow  `✅ Done`
+roadmap.md:978-1023  ### Milestone 1.31 — Excel and CSV files as datasources (M1-31)
+roadmap.md:982-986  #### 1.31.1 — DuckDB connector and importer for the `file` kind  `✅ Done`
+roadmap.md:988-993  #### 1.31.2 — The `excel` extension ships with the app  `🚧 In progress`
+roadmap.md:995-999  #### 1.31.3 — Upload, preview and storage of files  `✅ Done`
+roadmap.md:1001-1005  #### 1.31.4 — The Excel / CSV form and the review dialog  `✅ Done`
+roadmap.md:1007-1011  #### 1.31.5 — The `duckdb` dialect in the agents  `✅ Done`
+roadmap.md:1013-1017  #### 1.31.6 — Allow-list refusals and no silent fallbacks  `✅ Done`
+roadmap.md:1019-1023  #### 1.31.7 — World Cup Excel sample and E2E  `✅ Done`
+roadmap.md:1025-1029  ## Release 2 — Multi-user  (no target date yet)
+roadmap.md:1029-1029  ### Milestone 2.1 — Admin Panel ([BA-161](https://halo-powered.atlassian.net/browse/BA-161)) — archived, see roadmap-archive.md
+roadmap.md:1031-1033  ## Backlog
 
 specs/README.md:7-93  ## Layout
 specs/README.md:28-52  ### Capabilities
 specs/README.md:54-93  ### Epics
 specs/README.md:95-99  ## Stack neutrality
-specs/README.md:101-110  ## Data assets
-specs/README.md:112-173  ## Formats
-specs/README.md:114-148  ### Capability spec — `capabilities/<capability>/spec.md`
-specs/README.md:150-173  ### Epic spec — `epics/<EPIC-ID>/spec.md`
-specs/README.md:175-179  ## Lifecycle
-specs/README.md:181-187  ## Rebuild prompt
+specs/README.md:101-111  ## Data assets
+specs/README.md:113-174  ## Formats
+specs/README.md:115-149  ### Capability spec — `capabilities/<capability>/spec.md`
+specs/README.md:151-174  ### Epic spec — `epics/<EPIC-ID>/spec.md`
+specs/README.md:176-180  ## Lifecycle
+specs/README.md:182-188  ## Rebuild prompt
 
 specs/capabilities/agent-answers/spec.md:7-9  ## Concepts
 specs/capabilities/agent-answers/spec.md:11-203  ## Rules
@@ -507,145 +528,257 @@ specs/capabilities/agent-panel/spec.md:103-139  ## Flows
 specs/capabilities/agent-panel/spec.md:105-139  ### Feature: Agent panel
 specs/capabilities/agent-panel/spec.md:141-152  ## Acceptance
 
-specs/capabilities/agents-evals/spec.md:5-16  ## Concepts
-specs/capabilities/agents-evals/spec.md:18-340  ## Rules
-specs/capabilities/agents-evals/spec.md:21-21  R1 The **Agent personas** screen SHALL be the Agent Hub. It SHALL show th
-specs/capabilities/agents-evals/spec.md:22-22  R2 Search SHALL match the trimmed query, case-insensitively, as a substri
-specs/capabilities/agents-evals/spec.md:23-23  R3 Every section SHALL show all its cards; there is no `Show more` or `Sh
-specs/capabilities/agents-evals/spec.md:24-24  R4 Each card's pin toggle SHALL read `Pin`, with the accessible name `Pin
-specs/capabilities/agents-evals/spec.md:25-29  R5 Clicking a card anywhere but its pin toggle SHALL open the agent's det
-specs/capabilities/agents-evals/spec.md:30-30  R6 The Job Description tab (the agent's system prompt; the app's copy say
-specs/capabilities/agents-evals/spec.md:31-31  R7 The Memory tab SHALL show, for an agent with memory: "Recent messages
-specs/capabilities/agents-evals/spec.md:32-32  R8 Requesting an agent that does not exist SHALL fail with `Agent "<key>"
-specs/capabilities/agents-evals/spec.md:33-35  R9 The system SHALL tolerate an agent whose prompt, tools, memory or mode
-specs/capabilities/agents-evals/spec.md:36-36  R10 Only Elena (`insights-lead`), Dana (`data-readiness-assessor`, set `da
-specs/capabilities/agents-evals/spec.md:37-37  R11 The system SHALL provide the sets below, each bound to one sample fixt
-specs/capabilities/agents-evals/spec.md:38-38  R12 Each set SHALL carry a name, a description of what it covers and what
-specs/capabilities/agents-evals/spec.md:39-39  R13 The Evals tab SHALL open on the list of sets, each showing its name, "
-specs/capabilities/agents-evals/spec.md:40-40  R14 An open set SHALL show "<N> questions in <set name>. Each check must s
-specs/capabilities/agents-evals/spec.md:41-41  R15 Each question row SHALL show a tick box (labelled "Run: <question>"),
-specs/capabilities/agents-evals/spec.md:42-44  R16 Select all SHALL tick every question of the open set when not all are
-specs/capabilities/agents-evals/spec.md:45-45  R17 The datasource picker SHALL list every configured datasource as "<name
-specs/capabilities/agents-evals/spec.md:46-46  R18 The run button SHALL read "Run <N> selected" with N the number of tick
-specs/capabilities/agents-evals/spec.md:47-54  R19 Starting a run SHALL send the chosen datasource and the ids of the tic
-specs/capabilities/agents-evals/spec.md:55-55  R20 The dataset preflight SHALL require that: the datasets belong to exact
-specs/capabilities/agents-evals/spec.md:56-56  R21 All datasets bound to the chosen datasource SHALL be in scope for the
-specs/capabilities/agents-evals/spec.md:57-59  R22 A successful start SHALL record a run with status `running`, the quest
-specs/capabilities/agents-evals/spec.md:60-60  R23 A run SHALL execute the questions one at a time, in set order, never i
-specs/capabilities/agents-evals/spec.md:61-61  R24 Each question of Elena's sets SHALL run her exactly as a conversation
-specs/capabilities/agents-evals/spec.md:62-62  R25 The system SHALL record each question's result as soon as it finishes
-specs/capabilities/agents-evals/spec.md:63-63  R26 While running, the app SHALL poll the run every 1.5 seconds (from a ba
-specs/capabilities/agents-evals/spec.md:64-64  R27 A run SHALL end `completed` when every ticked question has a result (i
-specs/capabilities/agents-evals/spec.md:65-67  R28 At most one run SHALL be active per agent for each user (two users MAY
-specs/capabilities/agents-evals/spec.md:68-68  R29 A question SHALL pass only if it has at least one check and every chec
-specs/capabilities/agents-evals/spec.md:69-74  R30 The system SHALL offer these kinds of check, combined per question:
-specs/capabilities/agents-evals/spec.md:75-75  R31 The result-set match SHALL run the reference query read-only on the da
-specs/capabilities/agents-evals/spec.md:76-76  R32 The LLM judge SHALL be given the question, the rubric, the ordered too
-specs/capabilities/agents-evals/spec.md:77-79  R33 Tool inputs and outputs recorded in a trace SHALL be truncated to 2,00
-specs/capabilities/agents-evals/spec.md:80-80  R34 The **Executions** sub-tab SHALL list past and in-flight runs of the a
-specs/capabilities/agents-evals/spec.md:81-81  R35 Each execution SHALL show a status icon (spinner while running, green
-specs/capabilities/agents-evals/spec.md:82-82  R36 Each execution SHALL offer a download button (**Download as Markdown**
-specs/capabilities/agents-evals/spec.md:83-83  R37 The Details panel SHALL show, for the selected question: the question
-specs/capabilities/agents-evals/spec.md:84-84  R38 The Markdown report of a run SHALL contain, in order: `# Eval run — <a
-specs/capabilities/agents-evals/spec.md:85-87  R39 Downloading a run that does not exist SHALL fail with `Eval run "<id>"
-specs/capabilities/agents-evals/spec.md:88-88  R40 When a run completes, the system SHALL compare its per-question verdic
-specs/capabilities/agents-evals/spec.md:89-91  R41 The report SHALL show the comparison as `## Compared to previous run`
-specs/capabilities/agents-evals/spec.md:92-92  R42 The same suite SHALL also be runnable without the UI from the command
-specs/capabilities/agents-evals/spec.md:94-191  ### Eval suite content
-specs/capabilities/agents-evals/spec.md:181-181  R43 A user agent SHALL be a stored configuration that runs on Elena (ADR-0
-specs/capabilities/agents-evals/spec.md:182-182  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
-specs/capabilities/agents-evals/spec.md:183-183  R45 Publishing SHALL require a name and at least one dataset, else `Select
-specs/capabilities/agents-evals/spec.md:184-184  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
-specs/capabilities/agents-evals/spec.md:185-185  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
-specs/capabilities/agents-evals/spec.md:186-186  R48 The agent catalogue SHALL list built-in and user agents together. Each
-specs/capabilities/agents-evals/spec.md:187-187  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
-specs/capabilities/agents-evals/spec.md:188-188  R50 Deleting a user agent SHALL remove only its definition. Sessions that
-specs/capabilities/agents-evals/spec.md:189-189  R51 Saving a draft, publishing, deleting or pinning an agent that does not
-specs/capabilities/agents-evals/spec.md:190-190  R52 User agents SHALL persist across restarts of the backend.
-specs/capabilities/agents-evals/spec.md:191-191  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
-specs/capabilities/agents-evals/spec.md:193-219  ### Agent editor
-specs/capabilities/agents-evals/spec.md:195-195  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
-specs/capabilities/agents-evals/spec.md:196-206  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
-specs/capabilities/agents-evals/spec.md:207-207  R56 **Save** SHALL store the form as the draft, creating the agent on its
-specs/capabilities/agents-evals/spec.md:208-208  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
-specs/capabilities/agents-evals/spec.md:209-209  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
-specs/capabilities/agents-evals/spec.md:210-210  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
-specs/capabilities/agents-evals/spec.md:211-217  R60 **Try it** tests a user agent's **draft** by running it once, the way
-specs/capabilities/agents-evals/spec.md:218-218  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
-specs/capabilities/agents-evals/spec.md:219-219  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
-specs/capabilities/agents-evals/spec.md:221-231  ### Skills tab
-specs/capabilities/agents-evals/spec.md:223-227  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
-specs/capabilities/agents-evals/spec.md:228-228  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
-specs/capabilities/agents-evals/spec.md:229-229  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
-specs/capabilities/agents-evals/spec.md:230-230  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
-specs/capabilities/agents-evals/spec.md:231-231  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
-specs/capabilities/agents-evals/spec.md:233-243  ### Skill library
-specs/capabilities/agents-evals/spec.md:237-237  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
-specs/capabilities/agents-evals/spec.md:238-238  R69 The library's **Your skills** section (R75) SHALL list the user's skil
-specs/capabilities/agents-evals/spec.md:239-239  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
-specs/capabilities/agents-evals/spec.md:240-240  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
-specs/capabilities/agents-evals/spec.md:241-241  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
-specs/capabilities/agents-evals/spec.md:242-242  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
-specs/capabilities/agents-evals/spec.md:243-243  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
-specs/capabilities/agents-evals/spec.md:245-254  ### Built-in skills
-specs/capabilities/agents-evals/spec.md:249-249  R75 The skills library SHALL show two sections: **Your skills** (R69) and
-specs/capabilities/agents-evals/spec.md:250-250  R76 A built-in row SHALL open the **built-in skill editor**: Description,
-specs/capabilities/agents-evals/spec.md:251-251  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
-specs/capabilities/agents-evals/spec.md:252-252  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
-specs/capabilities/agents-evals/spec.md:253-253  R79 When a modified built-in's shipped version has changed since the overr
-specs/capabilities/agents-evals/spec.md:254-254  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
-specs/capabilities/agents-evals/spec.md:256-265  ### Links
-specs/capabilities/agents-evals/spec.md:260-260  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
-specs/capabilities/agents-evals/spec.md:261-261  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
-specs/capabilities/agents-evals/spec.md:262-262  R83 Before the model sees them, every link SHALL become a plain mention: `
-specs/capabilities/agents-evals/spec.md:263-263  R84 In the skill editor the menu SHALL list tools only and the only button
-specs/capabilities/agents-evals/spec.md:264-264  R85 An agent saved before links, whose draft has no `tools`, or has `tools
-specs/capabilities/agents-evals/spec.md:265-265  R86 Read-only views of text with links (the Job Description tab for a user
-specs/capabilities/agents-evals/spec.md:267-273  ### Tools and LLM Config tabs
-specs/capabilities/agents-evals/spec.md:271-271  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
-specs/capabilities/agents-evals/spec.md:272-272  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
-specs/capabilities/agents-evals/spec.md:273-273  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
-specs/capabilities/agents-evals/spec.md:275-296  ### Agent page tabs
-specs/capabilities/agents-evals/spec.md:279-280  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
-specs/capabilities/agents-evals/spec.md:281-281  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
-specs/capabilities/agents-evals/spec.md:282-282  R92 On a user agent, the **Job Description** tab SHALL show Elena's core p
-specs/capabilities/agents-evals/spec.md:283-289  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
-specs/capabilities/agents-evals/spec.md:290-290  R94 Leaving the agent page, or switching to another agent or tab, with an
-specs/capabilities/agents-evals/spec.md:291-295  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
-specs/capabilities/agents-evals/spec.md:296-296  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
-specs/capabilities/agents-evals/spec.md:298-310  ### Built-in agents' system prompts
-specs/capabilities/agents-evals/spec.md:302-302  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
-specs/capabilities/agents-evals/spec.md:303-303  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
-specs/capabilities/agents-evals/spec.md:304-304  R99 Insights Analyst's editor SHALL be the link editor of R81, limited to
-specs/capabilities/agents-evals/spec.md:305-305  R100 Insights Analyst's editor SHALL show the read-only note `The ## Tools
-specs/capabilities/agents-evals/spec.md:306-306  R101 **Save job description** SHALL store the override and show the backend
-specs/capabilities/agents-evals/spec.md:307-307  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
-specs/capabilities/agents-evals/spec.md:308-308  R103 A save or a reset SHALL apply to the next call of every session, user
-specs/capabilities/agents-evals/spec.md:309-309  R104 When a modified prompt's shipped text has changed since the override w
-specs/capabilities/agents-evals/spec.md:310-310  R105 The Job Description tab of an Official agent (Insights Analyst and Ele
-specs/capabilities/agents-evals/spec.md:312-340  ### Retired agents
-specs/capabilities/agents-evals/spec.md:314-314  R106 Retired (1.23.8): the four showcase agents were removed from the app.
-specs/capabilities/agents-evals/spec.md:315-319  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
-specs/capabilities/agents-evals/spec.md:320-320  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
-specs/capabilities/agents-evals/spec.md:321-324  R109 The agent detail's header SHALL carry the line **Used in** under the i
-specs/capabilities/agents-evals/spec.md:325-325  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
-specs/capabilities/agents-evals/spec.md:326-326  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
-specs/capabilities/agents-evals/spec.md:327-327  R112 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
-specs/capabilities/agents-evals/spec.md:328-328  R113 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
-specs/capabilities/agents-evals/spec.md:329-329  R114 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
-specs/capabilities/agents-evals/spec.md:330-335  R115 **Ask Elena** (2026-11-25; ADR-0058; [../../system/agents.md](../../sy
-specs/capabilities/agents-evals/spec.md:336-340  R120 **Ask Dana** (2026-11-26; ADR-0060; [../../system/agents.md](../../sys
-specs/capabilities/agents-evals/spec.md:342-359  ## Edge cases and errors
-specs/capabilities/agents-evals/spec.md:361-370  ## Contracts
-specs/capabilities/agents-evals/spec.md:372-374  ## UI
-specs/capabilities/agents-evals/spec.md:376-1317  ## Flows
-specs/capabilities/agents-evals/spec.md:700-795  ### Feature: Agent skills
-specs/capabilities/agents-evals/spec.md:797-1065  ### Feature: Agent editor
-specs/capabilities/agents-evals/spec.md:1067-1153  ### Feature: Skill library
-specs/capabilities/agents-evals/spec.md:1155-1305  ### Feature: Built-in agent prompts
-specs/capabilities/agents-evals/spec.md:1307-1317  ### Feature: Ask Elena
-specs/capabilities/agents-evals/spec.md:1319-1325  ## Acceptance
-specs/capabilities/agents-evals/spec.md:1327-1336  ## Open questions
+specs/capabilities/agents-evals/spec.md:5-39  ## Concepts
+specs/capabilities/agents-evals/spec.md:41-772  ## Rules
+specs/capabilities/agents-evals/spec.md:44-44  R1 The **Agent personas** screen SHALL be the Agent Hub. It SHALL show th
+specs/capabilities/agents-evals/spec.md:45-45  R2 Search SHALL match the trimmed query, case-insensitively, as a substri
+specs/capabilities/agents-evals/spec.md:46-46  R3 Every section SHALL show all its cards; there is no `Show more` or `Sh
+specs/capabilities/agents-evals/spec.md:47-47  R4 Each card's pin toggle SHALL read `Pin`, with the accessible name `Pin
+specs/capabilities/agents-evals/spec.md:48-52  R5 Clicking a card anywhere but its pin toggle SHALL open the agent's det
+specs/capabilities/agents-evals/spec.md:53-53  R6 The Job Description tab (the agent's system prompt; the app's copy say
+specs/capabilities/agents-evals/spec.md:54-54  R7 The Memory tab SHALL show, for an agent with memory: "Recent messages
+specs/capabilities/agents-evals/spec.md:55-55  R8 Requesting an agent that does not exist SHALL fail with `Agent "<key>"
+specs/capabilities/agents-evals/spec.md:56-58  R9 The system SHALL tolerate an agent whose prompt, tools, memory or mode
+specs/capabilities/agents-evals/spec.md:59-59  R10 Only Elena (`insights-lead`), Dana (`data-readiness-assessor`, set `da
+specs/capabilities/agents-evals/spec.md:60-60  R11 The system SHALL provide the sets below, each bound to one sample fixt
+specs/capabilities/agents-evals/spec.md:61-62  R12 Each set SHALL carry a name, a description of what it covers and what
+specs/capabilities/agents-evals/spec.md:63-63  R13 The Evals tab SHALL open on the list of sets, each showing its name, "
+specs/capabilities/agents-evals/spec.md:64-64  R14 An open set SHALL show "<N> questions in <set name>. Each check must s
+specs/capabilities/agents-evals/spec.md:65-65  R15 Each question row SHALL show a tick box (labelled "Run: <question>"),
+specs/capabilities/agents-evals/spec.md:66-68  R16 Select all SHALL tick every question of the open set when not all are
+specs/capabilities/agents-evals/spec.md:69-69  R17 The datasource picker SHALL list every configured datasource as "<name
+specs/capabilities/agents-evals/spec.md:70-70  R18 The run button SHALL read "Run <N> selected" with N the number of tick
+specs/capabilities/agents-evals/spec.md:71-81  R19 Starting a run SHALL send the chosen datasource, the ids of the ticked
+specs/capabilities/agents-evals/spec.md:82-82  R20 The dataset preflight SHALL require that: the datasets belong to exact
+specs/capabilities/agents-evals/spec.md:83-83  R21 All datasets bound to the chosen datasource SHALL be in scope for the
+specs/capabilities/agents-evals/spec.md:84-86  R22 A successful start SHALL record a run with status `running`, the quest
+specs/capabilities/agents-evals/spec.md:87-87  R23 A run SHALL execute the questions one at a time, in set order, never i
+specs/capabilities/agents-evals/spec.md:88-88  R24 Each question of Elena's sets SHALL run her exactly as a conversation
+specs/capabilities/agents-evals/spec.md:89-89  R25 The system SHALL record each question's result as soon as it finishes
+specs/capabilities/agents-evals/spec.md:90-90  R26 While running, the app SHALL poll the run every 1.5 seconds (from a ba
+specs/capabilities/agents-evals/spec.md:91-91  R27 A run SHALL end `completed` when every ticked question has a result (i
+specs/capabilities/agents-evals/spec.md:92-94  R28 At most one run SHALL be active per agent for each user (two users MAY
+specs/capabilities/agents-evals/spec.md:95-95  R29 A question SHALL pass only if it has at least one scored check and eve
+specs/capabilities/agents-evals/spec.md:96-102  R30 The system SHALL offer these kinds of check, combined per question:
+specs/capabilities/agents-evals/spec.md:103-103  R31 The result-set match SHALL run the reference query read-only on the da
+specs/capabilities/agents-evals/spec.md:104-104  R32 When the run's judge option lets it run on a question (R145), the LLM
+specs/capabilities/agents-evals/spec.md:105-107  R33 Tool inputs and outputs recorded in a trace SHALL be truncated to 2,00
+specs/capabilities/agents-evals/spec.md:108-108  R34 The **Executions** sub-tab SHALL list past and in-flight runs of the a
+specs/capabilities/agents-evals/spec.md:109-109  R35 Each execution SHALL show a status icon (spinner while running, green
+specs/capabilities/agents-evals/spec.md:110-110  R36 Each execution SHALL offer a download button (**Download as Markdown**
+specs/capabilities/agents-evals/spec.md:111-111  R37 The Details panel SHALL show, for the selected question: the question
+specs/capabilities/agents-evals/spec.md:112-112  R38 The Markdown report of a run SHALL contain, in order: `# Eval run — <a
+specs/capabilities/agents-evals/spec.md:113-115  R39 Downloading a run that does not exist SHALL fail with `Eval run "<id>"
+specs/capabilities/agents-evals/spec.md:116-116  R40 When a run completes, the system SHALL compare its per-question verdic
+specs/capabilities/agents-evals/spec.md:117-119  R41 The report SHALL show the comparison as `## Compared to previous run`
+specs/capabilities/agents-evals/spec.md:120-120  R42 The same suite SHALL also be runnable without the UI from the command
+specs/capabilities/agents-evals/spec.md:122-315  ### Eval suite content
+specs/capabilities/agents-evals/spec.md:305-305  R43 A user agent SHALL be a stored configuration that runs on Elena (ADR-0
+specs/capabilities/agents-evals/spec.md:306-306  R44 Every user agent SHALL have a **draft**. Publishing SHALL copy the dra
+specs/capabilities/agents-evals/spec.md:307-307  R45 Publishing SHALL require a name and at least one dataset, else `Select
+specs/capabilities/agents-evals/spec.md:308-308  R46 Built-in agents SHALL NOT be created, edited, published or deleted thr
+specs/capabilities/agents-evals/spec.md:309-309  R47 Any agent, built-in or user-built, SHALL be pinnable and unpinnable. A
+specs/capabilities/agents-evals/spec.md:310-310  R48 The agent catalogue SHALL list built-in and user agents together. Each
+specs/capabilities/agents-evals/spec.md:311-311  R49 Requesting one agent SHALL resolve the key as a built-in agent first,
+specs/capabilities/agents-evals/spec.md:312-312  R50 Deleting a user agent SHALL remove only its definition. Sessions that
+specs/capabilities/agents-evals/spec.md:313-313  R51 Saving a draft, publishing, deleting or pinning an agent that does not
+specs/capabilities/agents-evals/spec.md:314-314  R52 User agents SHALL persist across restarts of the backend.
+specs/capabilities/agents-evals/spec.md:315-315  R53 Agents are a library, not workflows (ADR-0042, 2026-11-12): they are c
+specs/capabilities/agents-evals/spec.md:317-343  ### Agent editor
+specs/capabilities/agents-evals/spec.md:319-319  R54 **New agent persona** on the hub and **Edit** in a user agent's detail
+specs/capabilities/agents-evals/spec.md:320-330  R55 The editor SHALL hold these fields, which enforce the R43 limits as th
+specs/capabilities/agents-evals/spec.md:331-331  R56 **Save** SHALL store the form as the draft, creating the agent on its
+specs/capabilities/agents-evals/spec.md:332-332  R57 **Publish** SHALL first save the form when it has changes (R56; a refu
+specs/capabilities/agents-evals/spec.md:333-333  R58 The editor's header SHALL show the agent's `Draft` or `Live` chip and,
+specs/capabilities/agents-evals/spec.md:334-334  R59 **Back** SHALL return to the agent's detail view, or to the hub for an
+specs/capabilities/agents-evals/spec.md:335-341  R60 **Try it** tests a user agent's **draft** by running it once, the way
+specs/capabilities/agents-evals/spec.md:342-342  R61 A draft run SHALL NOT be listed with the runs or the sessions and SHAL
+specs/capabilities/agents-evals/spec.md:343-343  R62 User agents, their pins, pins of built-in agents and eval runs SHALL b
+specs/capabilities/agents-evals/spec.md:345-355  ### Skills tab
+specs/capabilities/agents-evals/spec.md:347-351  R63 The agent detail SHALL have a **Skills (<n>)** tab. For the Official a
+specs/capabilities/agents-evals/spec.md:352-352  R64 Expanding a skill SHALL list every file in its folder, `SKILL.md` firs
+specs/capabilities/agents-evals/spec.md:353-353  R65 Removed in roadmap 1.13.13: skills ship only with the app, so the tab
+specs/capabilities/agents-evals/spec.md:354-354  R66 Removed in roadmap 1.13.13: there are no user or project skills to ski
+specs/capabilities/agents-evals/spec.md:355-355  R67 Nothing on the tab SHALL change a skill, and viewing it needs nothing
+specs/capabilities/agents-evals/spec.md:357-367  ### Skill library
+specs/capabilities/agents-evals/spec.md:361-361  R68 The Agent Hub's header SHALL offer **Skills**, beside **New agent pers
+specs/capabilities/agents-evals/spec.md:362-362  R69 The library's **Your skills** section (R75) SHALL list the user's skil
+specs/capabilities/agents-evals/spec.md:363-363  R70 The **skill editor** SHALL hold: **Name**; **Description**, with the h
+specs/capabilities/agents-evals/spec.md:364-364  R71 **Save** SHALL create or save the skill and show `Skill "<name>" creat
+specs/capabilities/agents-evals/spec.md:365-365  R72 **Delete** SHALL ask `Delete "<name>"?`, followed by `Agent personas u
+specs/capabilities/agents-evals/spec.md:366-366  R73 Changing or deleting a skill SHALL NOT change a Live agent. The agents
+specs/capabilities/agents-evals/spec.md:367-367  R74 Skills SHALL belong to the one user (the built-in super admin; the sto
+specs/capabilities/agents-evals/spec.md:369-378  ### Built-in skills
+specs/capabilities/agents-evals/spec.md:373-373  R75 The skills library SHALL show two sections: **Your skills** (R69) and
+specs/capabilities/agents-evals/spec.md:374-374  R76 A built-in row SHALL open the **built-in skill editor**: Description,
+specs/capabilities/agents-evals/spec.md:375-375  R77 **Save** SHALL store the override and show `Built-in skill "<name>" sa
+specs/capabilities/agents-evals/spec.md:376-376  R78 **Reset to built-in**, shown while the skill is modified, SHALL ask `R
+specs/capabilities/agents-evals/spec.md:377-377  R79 When a modified built-in's shipped version has changed since the overr
+specs/capabilities/agents-evals/spec.md:378-378  R80 Overrides SHALL apply to every session and agent. Viewing the built-in
+specs/capabilities/agents-evals/spec.md:380-389  ### Links
+specs/capabilities/agents-evals/spec.md:384-384  R81 The **Instructions** field SHALL be a rich editor: plain text lines, w
+specs/capabilities/agents-evals/spec.md:385-385  R82 A chip SHALL show the name of the skill or tool: skills and tools in d
+specs/capabilities/agents-evals/spec.md:386-386  R83 Before the model sees them, every link SHALL become a plain mention: `
+specs/capabilities/agents-evals/spec.md:387-387  R84 In the skill editor the menu SHALL list tools only and the only button
+specs/capabilities/agents-evals/spec.md:388-388  R85 An agent saved before links, whose draft has no `tools`, or has `tools
+specs/capabilities/agents-evals/spec.md:389-389  R86 Read-only views of text with links (the Job Description tab for a user
+specs/capabilities/agents-evals/spec.md:391-397  ### Tools and LLM Config tabs
+specs/capabilities/agents-evals/spec.md:395-395  R87 For a user agent the **Tools** tab SHALL list every tool of the librar
+specs/capabilities/agents-evals/spec.md:396-396  R88 *Removed on 2026-11-15:* the agent page has no **Graph** tab any more
+specs/capabilities/agents-evals/spec.md:397-397  R89 The **LLM Config** tab (every agent; it replaces the Model tab) SHALL
+specs/capabilities/agents-evals/spec.md:399-420  ### Agent page tabs
+specs/capabilities/agents-evals/spec.md:403-404  R90 **Try it** SHALL be the first tab of a user agent (its id stays `chat`
+specs/capabilities/agents-evals/spec.md:405-405  R91 The tabs SHALL open on their defaults: **Try it** for user agents, **J
+specs/capabilities/agents-evals/spec.md:406-406  R92 On a user agent, the **Job Description** tab SHALL show Elena's core p
+specs/capabilities/agents-evals/spec.md:407-413  R93 **Edit** SHALL turn the section into the link editor of R81 over the d
+specs/capabilities/agents-evals/spec.md:414-414  R94 Leaving the agent page, or switching to another agent or tab, with an
+specs/capabilities/agents-evals/spec.md:415-419  R95 On a user agent, the **Skills** tab SHALL be the user's skill library
+specs/capabilities/agents-evals/spec.md:420-420  R96 The Skills tab's **New skill**, **Edit** and **Delete** SHALL always b
+specs/capabilities/agents-evals/spec.md:422-434  ### Built-in agents' system prompts
+specs/capabilities/agents-evals/spec.md:426-426  R97 The Job Description tab of a built-in agent SHALL show a `Built-in` ch
+specs/capabilities/agents-evals/spec.md:427-427  R98 **Edit** SHALL open an editor over the editable text ([agents.md](../.
+specs/capabilities/agents-evals/spec.md:428-428  R99 Insights Analyst's editor SHALL be the link editor of R81, limited to
+specs/capabilities/agents-evals/spec.md:429-429  R100 Insights Analyst's editor SHALL show the read-only note `The ## Tools
+specs/capabilities/agents-evals/spec.md:430-430  R101 **Save job description** SHALL store the override and show the backend
+specs/capabilities/agents-evals/spec.md:431-431  R102 **Reset to built-in**, shown while the prompt is modified, SHALL ask `
+specs/capabilities/agents-evals/spec.md:432-432  R103 A save or a reset SHALL apply to the next call of every session, user
+specs/capabilities/agents-evals/spec.md:433-433  R104 When a modified prompt's shipped text has changed since the override w
+specs/capabilities/agents-evals/spec.md:434-434  R105 The Job Description tab of an Official agent (Insights Analyst and Ele
+specs/capabilities/agents-evals/spec.md:436-453  ### Retired agents
+specs/capabilities/agents-evals/spec.md:438-438  R106 Retired (1.23.8): the four showcase agents were removed from the app.
+specs/capabilities/agents-evals/spec.md:439-443  R107 **Insights Analyst** (`insights-analyst`; BA-320, [agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:444-444  R108 *Removed on 2026-11-15* with the Graph tab (R88): the agent page no lo
+specs/capabilities/agents-evals/spec.md:445-448  R109 The agent detail's header SHALL carry the line **Used in** under the i
+specs/capabilities/agents-evals/spec.md:449-449  R110 **Personas.** Every built-in agent SHALL be a persona: a human first n
+specs/capabilities/agents-evals/spec.md:450-450  R111 **Eval runs are background tasks** (ADR-0047, [app-shell](../app-shell
+specs/capabilities/agents-evals/spec.md:451-451  R264 **Every run records what it ran on** (ADR-0054). A run SHALL carry its
+specs/capabilities/agents-evals/spec.md:452-452  R265 **CLI runs are saved.** The eval CLI ([../../system/agents.md](../../s
+specs/capabilities/agents-evals/spec.md:453-453  R266 **Eval calls carry a marker** (ADR-0054, [monitoring](../monitoring/sp
+specs/capabilities/agents-evals/spec.md:455-483  ### Question bank files and the validator
+specs/capabilities/agents-evals/spec.md:457-457  R247 The assistant's eval sets, apart from `schema-notes` (R11), SHALL be r
+specs/capabilities/agents-evals/spec.md:458-465  R248 The system SHALL refuse to start, with an error naming the file and th
+specs/capabilities/agents-evals/spec.md:466-466  R249 The World Cup bank SHALL hold, as its last 11 questions, the former go
+specs/capabilities/agents-evals/spec.md:467-467  R250 The system SHALL offer a **validator**, run from the command line with
+specs/capabilities/agents-evals/spec.md:468-468  R251 The command-line run of R42 SHALL take exactly one selection: a set id
+specs/capabilities/agents-evals/spec.md:469-471  R252 The command-line run of R42 SHALL take an optional target, `EVAL_TARGE
+specs/capabilities/agents-evals/spec.md:472-472  R253 A whole-workflow target (the `insights-analyst` target until 2026-11-2
+specs/capabilities/agents-evals/spec.md:473-473  R254 `askedClarification` (id `check-asked-clarification`, criterion D5) SH
+specs/capabilities/agents-evals/spec.md:474-474  R255 `builtVisual` (id `check-built-visual`, criterion G4) SHALL pass when
+specs/capabilities/agents-evals/spec.md:475-475  R256 A target MAY declare a case **not applicable**: one that takes away a
+specs/capabilities/agents-evals/spec.md:476-476  R257 The whole-workflow target SHALL run Build visual, as a run with **Buil
+specs/capabilities/agents-evals/spec.md:477-477  R258 Every check SHALL belong to one **layer** (BA-9, 2026-11-19), by its i
+specs/capabilities/agents-evals/spec.md:478-478  R259 A whole-workflow target that declares `scoresWorkflowSteps` (today `in
+specs/capabilities/agents-evals/spec.md:479-479  R260 A step check SHALL be `not-scored`, with its reason, when an earlier s
+specs/capabilities/agents-evals/spec.md:480-480  R261 A failed question **broke at** the first step, in run order (Plan, Ana
+specs/capabilities/agents-evals/spec.md:481-481  R262 `eval:diff` (R225) SHALL take `--layer outcome`, which reads each ques
+specs/capabilities/agents-evals/spec.md:482-482  R263 The run summary of a run with step checks SHALL carry `byStep`, one en
+specs/capabilities/agents-evals/spec.md:483-483  R134 Each synthetic domain set (R11) SHALL hold out about 30% of the questi
+specs/capabilities/agents-evals/spec.md:485-512  ### REST samples and the REST-only set
+specs/capabilities/agents-evals/spec.md:489-506  R164 The set `world-cup-rest-connector` ("World Cup (REST connector)", file
+specs/capabilities/agents-evals/spec.md:507-507  R165 A run SHALL select the API variant through its datasource. Each server
+specs/capabilities/agents-evals/spec.md:508-508  R166 The expected answers SHALL be read from the World Cup PostgreSQL sampl
+specs/capabilities/agents-evals/spec.md:509-509  R167 `down-shirt-number` SHALL have no reference query, because it could ne
+specs/capabilities/agents-evals/spec.md:510-510  R168 The REST tags of a question (research 2.6) SHALL mean: `rest:paging`,
+specs/capabilities/agents-evals/spec.md:511-511  R169 A REST sample's datasource SHALL read every endpoint whole unless a ca
+specs/capabilities/agents-evals/spec.md:512-512  R170 The `next-url` variant serves a paging style the connector cannot foll
+specs/capabilities/agents-evals/spec.md:514-541  ### Databricks samples and the Databricks-only set
+specs/capabilities/agents-evals/spec.md:518-518  R184 A set MAY be bound to a Databricks sample ([../testing-data/spec.md](.
+specs/capabilities/agents-evals/spec.md:519-519  R185 For a Databricks sample the dataset preflight (R20) SHALL require data
+specs/capabilities/agents-evals/spec.md:520-520  R186 The validator (R250) and the command-line run (R42, R251) SHALL take a
+specs/capabilities/agents-evals/spec.md:521-521  R187 The Databricks tags of a question (research 2.6) SHALL mean: `dbx:dial
+specs/capabilities/agents-evals/spec.md:522-522  R188 A unit test SHALL hold every Databricks reference of every set, withou
+specs/capabilities/agents-evals/spec.md:523-538  R189 The set `world-cup-databricks-only` ("World Cup (Databricks only)", fi
+specs/capabilities/agents-evals/spec.md:539-539  R190 `matches-per-tournament` SHALL stay the set's first question, so a run
+specs/capabilities/agents-evals/spec.md:540-540  R191 `browse-only-player-contracts` SHALL have no reference query. Its sala
+specs/capabilities/agents-evals/spec.md:541-541  R192 A Databricks reference SHALL be written with the canonical catalog ``
+specs/capabilities/agents-evals/spec.md:543-549  ### Dialect references
+specs/capabilities/agents-evals/spec.md:545-545  R204 Every case of the World Cup bank and the finance and marketing analyti
+specs/capabilities/agents-evals/spec.md:546-546  R205 A SQLite reference SHALL name each table `api.<schema>.<table>`, the k
+specs/capabilities/agents-evals/spec.md:547-547  R206 A Databricks reference SHALL name each table `` `evals`.<schema>.<tabl
+specs/capabilities/agents-evals/spec.md:548-548  R207 A bank SHALL have one variant per datasource kind whose sample is in t
+specs/capabilities/agents-evals/spec.md:549-549  R208 Each SQLite reference SHALL be checked before it is committed by runni
+specs/capabilities/agents-evals/spec.md:551-612  ### Deterministic checks
+specs/capabilities/agents-evals/spec.md:553-557  R112 Besides the checks of R30, the system SHALL offer fourteen **determini
+specs/capabilities/agents-evals/spec.md:558-558  R113 `noRepairs` (id `check-no-repairs`, criterion D3) SHALL pass when no `
+specs/capabilities/agents-evals/spec.md:559-559  R114 `namesNotIds` (id `check-names-not-ids`, criterion I1) SHALL fail when
+specs/capabilities/agents-evals/spec.md:560-578  R115 `numbersGrounded` (id `check-numbers-grounded`, criterion G1) SHALL pa
+specs/capabilities/agents-evals/spec.md:579-585  R116 `rationaleOk` (id `check-rationale-ok`, criterion I3) SHALL pass when
+specs/capabilities/agents-evals/spec.md:586-586  R117 `noHtml` (id `check-no-html`, criterion I4) SHALL fail when the answer
+specs/capabilities/agents-evals/spec.md:587-592  R118 `dialect` (id `check-dialect`, criterion I6) SHALL read the written SQ
+specs/capabilities/agents-evals/spec.md:593-593  R119 `qualifiedNames` (id `check-qualified-names`, criterion I6) SHALL read
+specs/capabilities/agents-evals/spec.md:594-594  R120 `optionCount` (id `check-option-count`, criterion I5) SHALL pass when
+specs/capabilities/agents-evals/spec.md:595-595  R121 `visualKeywords` (id `check-visual-keywords`, criterion G4) takes `key
+specs/capabilities/agents-evals/spec.md:596-596  R122 `sqlMatches` (id `check-sql-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:597-597  R123 `notMatches` (id `check-not-matches`, no default criterion) takes a pa
+specs/capabilities/agents-evals/spec.md:598-601  R124 `usesEntities` (id `check-uses-entities`, criterion D2) SHALL pass whe
+specs/capabilities/agents-evals/spec.md:602-602  R125 Every check in a question bank file MAY name the criterion it measures
+specs/capabilities/agents-evals/spec.md:603-612  R126 The questions of the `world-cup`, `world-cup-rest` and `formula-1` set
+specs/capabilities/agents-evals/spec.md:614-632  ### Judge option, statuses and the run summary
+specs/capabilities/agents-evals/spec.md:618-618  R144 A run SHALL take a **judge option**: `off`, the default when none is g
+specs/capabilities/agents-evals/spec.md:619-619  R145 The LLM judge SHALL run on a question that has a rubric only when the
+specs/capabilities/agents-evals/spec.md:620-620  R146 Every check result SHALL carry a **status**: `passed` when it scored 1
+specs/capabilities/agents-evals/spec.md:621-621  R147 Every question result SHALL carry its case's **category** when the cas
+specs/capabilities/agents-evals/spec.md:622-626  R148 Every run SHALL carry a **summary** of its finished results, updated a
+specs/capabilities/agents-evals/spec.md:627-627  R149 An open set's run controls SHALL include a select labelled **Judge** w
+specs/capabilities/agents-evals/spec.md:628-628  R150 The eval sets of R12 SHALL serve every case with a category and a spli
+specs/capabilities/agents-evals/spec.md:629-629  R151 A not-scored question (R147) SHALL show **Not scored** as its verdict
+specs/capabilities/agents-evals/spec.md:630-630  R152 An execution with at least one finished question SHALL show, when expa
+specs/capabilities/agents-evals/spec.md:631-631  R153 The Markdown report (R38) SHALL show, after its "**<passed>/<total> qu
+specs/capabilities/agents-evals/spec.md:632-632  R154 The command-line run (R42) SHALL read the judge option from the settin
+specs/capabilities/agents-evals/spec.md:634-691  ### Repeats, dev and held-out, tokens and cost
+specs/capabilities/agents-evals/spec.md:638-638  R209 A run SHALL take a **repeats** option, the number of attempts per ques
+specs/capabilities/agents-evals/spec.md:639-639  R210 With Repeats k, a run SHALL ask each question k times, as k **attempts
+specs/capabilities/agents-evals/spec.md:640-640  R211 A question's verdict over its attempts SHALL be **pass^k**: `passed` o
+specs/capabilities/agents-evals/spec.md:641-641  R212 A pass rate SHALL be reported with its 95% interval: Wilson's score in
+specs/capabilities/agents-evals/spec.md:642-647  R213 The run summary (R148) SHALL also carry:
+specs/capabilities/agents-evals/spec.md:648-648  R214 An open set's run controls SHALL include a select labelled **Repeats**
+specs/capabilities/agents-evals/spec.md:649-649  R215 Every question result SHALL carry its case's **split**, `dev` or `held
+specs/capabilities/agents-evals/spec.md:650-655  R216 Each execution in the Executions list (R35) SHALL show, after "<passed
+specs/capabilities/agents-evals/spec.md:656-662  R217 The Details panel (R37) SHALL show, for a question that has a result:
+specs/capabilities/agents-evals/spec.md:663-672  R218 The Markdown report (R38) SHALL show, after the judge and not-scored l
+specs/capabilities/agents-evals/spec.md:673-679  R219 Each attempt SHALL record the **usage** of every model call made for i
+specs/capabilities/agents-evals/spec.md:680-680  R220 Prices SHALL come from the **price table** bundled with the app ([data
+specs/capabilities/agents-evals/spec.md:681-683  R221 The **cost** of an agent's usage on a model SHALL be (input − cached i
+specs/capabilities/agents-evals/spec.md:684-689  R222 The command-line run (R42) SHALL also read:
+specs/capabilities/agents-evals/spec.md:690-690  R223 A command-line run SHALL be saved as a run started in the app is ([dat
+specs/capabilities/agents-evals/spec.md:691-691  R224 An **exported run file**, the input of the loop tools (R225 to R228),
+specs/capabilities/agents-evals/spec.md:693-728  ### Improvement loop tools
+specs/capabilities/agents-evals/spec.md:697-697  R225 `eval:diff` SHALL compare a **before** and an **after** side, given by
+specs/capabilities/agents-evals/spec.md:698-705  R226 `eval:diff` SHALL then print:
+specs/capabilities/agents-evals/spec.md:706-713  R227 With `--target <categories, comma-separated>`, `eval:diff` SHALL check
+specs/capabilities/agents-evals/spec.md:714-718  R228 `eval:export-failures --run <run> --out <folder>` (the run as in R225,
+specs/capabilities/agents-evals/spec.md:719-719  R229 `eval:leak-check` SHALL read the lines a change adds to the **lever fi
+specs/capabilities/agents-evals/spec.md:720-728  R230 The leak check SHALL reject an added line that holds:
+specs/capabilities/agents-evals/spec.md:730-772  ### Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:734-734  R231 A run SHALL take an **arm**, the configuration it measures, and SHALL
+specs/capabilities/agents-evals/spec.md:735-735  R232 The system SHALL refuse a start (R19 step 10, after the repeats), chec
+specs/capabilities/agents-evals/spec.md:736-736  R233 The memory questions SHALL live in one question bank file, `memory.jso
+specs/capabilities/agents-evals/spec.md:737-742  R234 A **memory case** SHALL carry:
+specs/capabilities/agents-evals/spec.md:743-743  R235 The loader SHALL refuse to start, naming the file and the case as R248
+specs/capabilities/agents-evals/spec.md:744-750  R236 A memory case's category SHALL be one of six, with 6 questions each, 4
+specs/capabilities/agents-evals/spec.md:751-751  R237 The validator (R250) SHALL take a memory set like any set, with no mod
+specs/capabilities/agents-evals/spec.md:752-752  R238 Under a memory arm, each attempt SHALL use a **memory scope** of its o
+specs/capabilities/agents-evals/spec.md:753-753  R239 An attempt of a memory case SHALL first **teach**: it renders each tea
+specs/capabilities/agents-evals/spec.md:754-754  R240 The attempt SHALL then **probe**: it asks the probe question as every
+specs/capabilities/agents-evals/spec.md:755-755  R241 `noRowValuesRetained` (id `check-no-row-values-retained`, criterion M1
+specs/capabilities/agents-evals/spec.md:756-756  R242 `notRejectedSql` (id `check-not-rejected-sql`, criterion M2) SHALL pas
+specs/capabilities/agents-evals/spec.md:757-757  R243 `teachNotRecalled` (id `check-teach-not-recalled`, criterion M3) SHALL
+specs/capabilities/agents-evals/spec.md:758-758  R244 The criteria SHALL include a memory bucket after cost and latency: **M
+specs/capabilities/agents-evals/spec.md:759-759  R245 Under a memory arm, each attempt SHALL record the usage of the memory'
+specs/capabilities/agents-evals/spec.md:760-760  R246 The report and the command line SHALL write the arm's memory after the
+specs/capabilities/agents-evals/spec.md:762-767  R267 **Ask Elena** (2026-11-25; ADR-0058; [../../system/agents.md](../../sy
+specs/capabilities/agents-evals/spec.md:768-772  R268 **Ask Dana** (2026-11-26; ADR-0060; [../../system/agents.md](../../sys
+specs/capabilities/agents-evals/spec.md:774-822  ## Edge cases and errors
+specs/capabilities/agents-evals/spec.md:824-836  ## Contracts
+specs/capabilities/agents-evals/spec.md:838-840  ## UI
+specs/capabilities/agents-evals/spec.md:842-2266  ## Flows
+specs/capabilities/agents-evals/spec.md:1322-1417  ### Feature: Agent skills
+specs/capabilities/agents-evals/spec.md:1419-1687  ### Feature: Agent editor
+specs/capabilities/agents-evals/spec.md:1689-1775  ### Feature: Skill library
+specs/capabilities/agents-evals/spec.md:1777-2009  ### Feature: Built-in agent prompts
+specs/capabilities/agents-evals/spec.md:2011-2095  ### Feature: Improvement loop tools
+specs/capabilities/agents-evals/spec.md:2097-2177  ### Feature: Memory arms and memory sets
+specs/capabilities/agents-evals/spec.md:2179-2266  ### Feature: Databricks samples
 
 specs/capabilities/app-shell/spec.md:5-14  ## Concepts
 specs/capabilities/app-shell/spec.md:16-104  ## Rules
@@ -753,7 +886,7 @@ specs/capabilities/dataset-ontology/spec.md:20-20  R7 The system SHALL trim ever
 specs/capabilities/dataset-ontology/spec.md:21-21  R8 The system SHALL require a non-empty name after trimming whitespace: `
 specs/capabilities/dataset-ontology/spec.md:22-22  R9 The system SHALL reject a relation with `from is required` (no from),
 specs/capabilities/dataset-ontology/spec.md:23-23  R10 The system SHALL check references when an item is created or updated,
-specs/capabilities/dataset-ontology/spec.md:24-24  R11 An item created through the API or UI SHALL have source `user`; `mined
+specs/capabilities/dataset-ontology/spec.md:24-24  R11 An item created through the API or UI, or from a sample's knowledge se
 specs/capabilities/dataset-ontology/spec.md:25-27  R12 An item created without an explicit enabled flag SHALL be enabled. A m
 specs/capabilities/dataset-ontology/spec.md:28-28  R13 An item SHALL belong either to one dataset, identified by the dataset'
 specs/capabilities/dataset-ontology/spec.md:29-29  R14 Listing a dataset's ontology SHALL return the items that belong to the
@@ -766,7 +899,7 @@ specs/capabilities/dataset-ontology/spec.md:37-39  R20 Deleting a dataset SHALL 
 specs/capabilities/dataset-ontology/spec.md:40-40  R21 For each chat turn the system SHALL assemble a curated-knowledge block
 specs/capabilities/dataset-ontology/spec.md:41-45  R22 The block SHALL list the dataset's items before shared ones, and newes
 specs/capabilities/dataset-ontology/spec.md:46-46  R23 The lines of migrated data SHALL be byte-identical to what the snippet
-specs/capabilities/dataset-ontology/spec.md:47-47  R24 The block SHALL be limited to 2,000 characters of item lines (the head
+specs/capabilities/dataset-ontology/spec.md:47-47  R24 The block SHALL be limited to 7,000 characters of item lines (`KNOWLED
 specs/capabilities/dataset-ontology/spec.md:48-48  R25 The block SHALL be sent as its own system message after the metric def
 specs/capabilities/dataset-ontology/spec.md:49-49  R26 The instructions SHALL be the on-demand `curated-knowledge` skill, whi
 specs/capabilities/dataset-ontology/spec.md:50-50  R27 The same block SHALL also be used for eval runs, so those see the same
@@ -783,7 +916,7 @@ specs/capabilities/dataset-ontology/spec.md:82-89  ## Contracts
 specs/capabilities/dataset-ontology/spec.md:91-108  ## UI
 specs/capabilities/dataset-ontology/spec.md:110-237  ## Flows
 specs/capabilities/dataset-ontology/spec.md:239-246  ## Acceptance
-specs/capabilities/dataset-ontology/spec.md:248-254  ## Open questions
+specs/capabilities/dataset-ontology/spec.md:248-255  ## Open questions
 
 specs/capabilities/datasets/spec.md:5-18  ## Concepts
 specs/capabilities/datasets/spec.md:20-107  ## Rules
@@ -1139,7 +1272,7 @@ specs/capabilities/metrics/spec.md:134-137  ## Acceptance
 specs/capabilities/metrics/spec.md:139-146  ## Open questions
 
 specs/capabilities/monitoring/spec.md:7-13  ## Concepts
-specs/capabilities/monitoring/spec.md:15-134  ## Rules
+specs/capabilities/monitoring/spec.md:15-136  ## Rules
 specs/capabilities/monitoring/spec.md:18-18  R1 The system SHALL list **LLM calls**: one row per model call of one age
 specs/capabilities/monitoring/spec.md:19-19  R2 Rows SHALL be ordered by start time, newest first.
 specs/capabilities/monitoring/spec.md:20-20  R3 Each row SHALL show: **Started** (local date and time), **Agent person
@@ -1199,20 +1332,20 @@ specs/capabilities/monitoring/spec.md:120-120  R56 **Most expensive runs** SHALL
 specs/capabilities/monitoring/spec.md:121-123  R57 **Where the cost goes** SHALL split the period's cost into **Input** (
 specs/capabilities/monitoring/spec.md:124-124  R58 The **Agent quality** tab SHALL list one row per built-in agent person
 specs/capabilities/monitoring/spec.md:125-125  R59 The eval figures SHALL come from the agent persona's eval runs ([../ag
-specs/capabilities/monitoring/spec.md:126-126  R60 The filters SHALL be **Agent persona** (`All agent personas`), **Eval
-specs/capabilities/monitoring/spec.md:127-127  R61 **Which runs count.** Only runs with status `completed`. An old run's
-specs/capabilities/monitoring/spec.md:128-128  R62 **Eval pass rate (last run)** SHALL be the newest run's passed questio
-specs/capabilities/monitoring/spec.md:129-129  R63 **pass^3** is the share of questions that passed in each of their last
-specs/capabilities/monitoring/spec.md:130-130  R64 **Tool calls per question** SHALL be the tool calls of the runs on M o
-specs/capabilities/monitoring/spec.md:131-131  R65 **p95 latency (live)** SHALL be the nearest-rank 95th percentile of th
-specs/capabilities/monitoring/spec.md:132-132  R66 A row with no completed run ever SHALL show `No eval run yet` in the p
-specs/capabilities/monitoring/spec.md:133-133  R67 Choosing a row (click or Enter) SHALL open that agent persona's page o
-specs/capabilities/monitoring/spec.md:134-134  R68 `GET /monitoring/agent-quality` SHALL reject a From or To that is not
-specs/capabilities/monitoring/spec.md:136-155  ## Edge cases and errors
-specs/capabilities/monitoring/spec.md:157-162  ## Contracts
-specs/capabilities/monitoring/spec.md:164-174  ## UI
-specs/capabilities/monitoring/spec.md:176-393  ## Flows
-specs/capabilities/monitoring/spec.md:395-408  ## Acceptance
+specs/capabilities/monitoring/spec.md:126-127  R60 The filters SHALL be **Agent persona** (`All agent personas`), **Eval
+specs/capabilities/monitoring/spec.md:128-128  R61 **Which runs count.** A run counts in the row of the agent persona tha
+specs/capabilities/monitoring/spec.md:129-129  R62 **Eval questions** SHALL read how much the eval figures rest on: the d
+specs/capabilities/monitoring/spec.md:130-130  R63 **pass^3** is the share of questions that passed in each of their last
+specs/capabilities/monitoring/spec.md:131-132  R64 **Tool calls per question** SHALL be the tool calls of the answers of
+specs/capabilities/monitoring/spec.md:133-133  R65 **p95 latency (live)** SHALL be the nearest-rank 95th percentile of th
+specs/capabilities/monitoring/spec.md:134-134  R66 A row with no completed run ever SHALL show `No eval run yet` in the p
+specs/capabilities/monitoring/spec.md:135-135  R67 Choosing a row (click or Enter) SHALL open that agent persona's page o
+specs/capabilities/monitoring/spec.md:136-136  R68 `GET /monitoring/agent-quality` SHALL reject a From or To that is not
+specs/capabilities/monitoring/spec.md:138-157  ## Edge cases and errors
+specs/capabilities/monitoring/spec.md:159-164  ## Contracts
+specs/capabilities/monitoring/spec.md:166-176  ## UI
+specs/capabilities/monitoring/spec.md:178-395  ## Flows
+specs/capabilities/monitoring/spec.md:397-410  ## Acceptance
 
 specs/capabilities/past-chats/spec.md:5-7  ## Concepts
 specs/capabilities/past-chats/spec.md:9-46  ## Rules
@@ -1298,49 +1431,58 @@ specs/capabilities/synthetic-data/spec.md:324-427  ## Flows
 specs/capabilities/synthetic-data/spec.md:429-442  ## Acceptance
 
 specs/capabilities/testing-data/spec.md:5-13  ## Concepts
-specs/capabilities/testing-data/spec.md:15-185  ## Rules
-specs/capabilities/testing-data/spec.md:17-44  ### The catalogue
+specs/capabilities/testing-data/spec.md:15-226  ## Rules
+specs/capabilities/testing-data/spec.md:17-55  ### The catalogue
 specs/capabilities/testing-data/spec.md:19-19  R1 The catalogue SHALL be the single definition of every sample: the pane
-specs/capabilities/testing-data/spec.md:20-35  R2 The system SHALL ship these fixtures, in this panel order:
-specs/capabilities/testing-data/spec.md:36-36  R3 The default connection of the PostgreSQL samples SHALL be host `127.0.
-specs/capabilities/testing-data/spec.md:37-44  R4 The seed files are data assets: `001_world_cup.sql` (a transaction tha
-specs/capabilities/testing-data/spec.md:46-50  ### Status
-specs/capabilities/testing-data/spec.md:48-48  R5 The system SHALL report, for every fixture: its id, name, description,
-specs/capabilities/testing-data/spec.md:49-49  R6 A fixture SHALL be considered **loaded** only when a datasource named
-specs/capabilities/testing-data/spec.md:50-50  R7 Status SHALL never fail the caller: if the stores cannot be read the s
-specs/capabilities/testing-data/spec.md:52-63  ### Loading
-specs/capabilities/testing-data/spec.md:54-54  R8 Loading a fixture SHALL accept a connection (host, port, database, use
-specs/capabilities/testing-data/spec.md:55-55  R9 The World Cup REST sample (`world-cup-rest`) SHALL NOT be loadable fro
-specs/capabilities/testing-data/spec.md:56-56  R10 The loader SHALL connect to the named database. If it does not exist (
-specs/capabilities/testing-data/spec.md:57-57  R11 A connection that cannot be established SHALL answer with an actionabl
-specs/capabilities/testing-data/spec.md:58-58  R12 For a seedable fixture the loader SHALL drop every schema the fixture
-specs/capabilities/testing-data/spec.md:59-59  R13 A seeding failure SHALL answer `Could not seed the <name> fixture into
-specs/capabilities/testing-data/spec.md:60-60  R14 After a successful seed (or immediately, for a register-only fixture)
-specs/capabilities/testing-data/spec.md:61-61  R15 If any required entity is missing from the inventory the loader SHALL
-specs/capabilities/testing-data/spec.md:62-62  R16 Otherwise the loader SHALL save the dataset named as the fixture's dat
-specs/capabilities/testing-data/spec.md:63-63  R17 Seeding SHALL be destructive by design (it drops the sample's schemas
-specs/capabilities/testing-data/spec.md:65-68  ### Removing
-specs/capabilities/testing-data/spec.md:67-67  R18 Removing a fixture SHALL delete its dataset (first) and its datasource
-specs/capabilities/testing-data/spec.md:68-68  R19 Because fixtures are matched to records by **name**, a datasource or d
-specs/capabilities/testing-data/spec.md:70-72  ### Availability
-specs/capabilities/testing-data/spec.md:72-72  R20 Every testing-data action SHALL be available to the user; the app has
-specs/capabilities/testing-data/spec.md:74-76  ### Background task
-specs/capabilities/testing-data/spec.md:76-76  R23 Loading a fixture SHALL run as a background task of kind `testing-data
-specs/capabilities/testing-data/spec.md:78-141  ### The Edge Cases sample
-specs/capabilities/testing-data/spec.md:80-141  R24 The Edge Cases sample SHALL hold every edge case below, at the place a
-specs/capabilities/testing-data/spec.md:143-146  ### The World Cup Excel sample
-specs/capabilities/testing-data/spec.md:145-145  R25 The World Cup Excel sample (`world-cup-excel`, kind `file`, [datasourc
-specs/capabilities/testing-data/spec.md:146-146  R26 Loading the World Cup Excel sample (`POST /testing-data/world-cup-exce
-specs/capabilities/testing-data/spec.md:148-181  ### The Retail Ops sample
-specs/capabilities/testing-data/spec.md:150-181  R27 The Retail Ops sample SHALL hold the 19 tables below with these exact
-specs/capabilities/testing-data/spec.md:183-185  ### Retired
-specs/capabilities/testing-data/spec.md:185-185  R21 Retired (2026-11-12). The self-registering `intellify-api` sample and
-specs/capabilities/testing-data/spec.md:187-196  ## Edge cases and errors
-specs/capabilities/testing-data/spec.md:198-204  ## Contracts
-specs/capabilities/testing-data/spec.md:206-219  ## UI
-specs/capabilities/testing-data/spec.md:221-312  ## Flows
-specs/capabilities/testing-data/spec.md:223-312  ### Feature: Testing data
-specs/capabilities/testing-data/spec.md:314-327  ## Acceptance
+specs/capabilities/testing-data/spec.md:20-46  R2 The system SHALL ship these fixtures, in this panel order:
+specs/capabilities/testing-data/spec.md:47-47  R3 The default connection of the PostgreSQL samples SHALL be host `127.0.
+specs/capabilities/testing-data/spec.md:48-55  R4 The seed files are data assets: `001_world_cup.sql` (a transaction tha
+specs/capabilities/testing-data/spec.md:57-61  ### Status
+specs/capabilities/testing-data/spec.md:59-59  R5 The system SHALL report, for every fixture: its id, name, description,
+specs/capabilities/testing-data/spec.md:60-60  R6 A fixture SHALL be considered **loaded** only when a datasource named
+specs/capabilities/testing-data/spec.md:61-61  R7 Status SHALL never fail the caller: if the stores cannot be read the s
+specs/capabilities/testing-data/spec.md:63-74  ### Loading
+specs/capabilities/testing-data/spec.md:65-65  R8 Loading a fixture SHALL accept a connection (host, port, database, use
+specs/capabilities/testing-data/spec.md:66-66  R9 The REST samples SHALL NOT be loadable from the panel; loading one ans
+specs/capabilities/testing-data/spec.md:67-67  R10 The loader SHALL connect to the named database. If it does not exist (
+specs/capabilities/testing-data/spec.md:68-68  R11 A connection that cannot be established SHALL answer with an actionabl
+specs/capabilities/testing-data/spec.md:69-69  R12 For a seedable fixture the loader SHALL drop every schema the fixture
+specs/capabilities/testing-data/spec.md:70-70  R13 A seeding failure SHALL answer `Could not seed the <name> fixture into
+specs/capabilities/testing-data/spec.md:71-71  R14 After a successful seed (or immediately, for a register-only fixture)
+specs/capabilities/testing-data/spec.md:72-72  R15 If any required entity is missing from the inventory the loader SHALL
+specs/capabilities/testing-data/spec.md:73-73  R16 Otherwise the loader SHALL save the dataset named as the fixture's dat
+specs/capabilities/testing-data/spec.md:74-74  R17 Seeding SHALL be destructive by design (it drops the sample's schemas
+specs/capabilities/testing-data/spec.md:76-79  ### Removing
+specs/capabilities/testing-data/spec.md:78-78  R18 Removing a fixture SHALL delete its dataset (first) and its datasource
+specs/capabilities/testing-data/spec.md:79-79  R19 Because fixtures are matched to records by **name**, a datasource or d
+specs/capabilities/testing-data/spec.md:81-83  ### Availability
+specs/capabilities/testing-data/spec.md:83-83  R20 Every testing-data action SHALL be available to the user; the app has
+specs/capabilities/testing-data/spec.md:85-87  ### Background task
+specs/capabilities/testing-data/spec.md:87-87  R23 Loading a fixture SHALL run as a background task of kind `testing-data
+specs/capabilities/testing-data/spec.md:89-152  ### The Edge Cases sample
+specs/capabilities/testing-data/spec.md:91-152  R29 The Edge Cases sample SHALL hold every edge case below, at the place a
+specs/capabilities/testing-data/spec.md:154-157  ### The World Cup Excel sample
+specs/capabilities/testing-data/spec.md:156-156  R30 The World Cup Excel sample (`world-cup-excel`, kind `file`, [datasourc
+specs/capabilities/testing-data/spec.md:157-157  R31 Loading the World Cup Excel sample (`POST /testing-data/world-cup-exce
+specs/capabilities/testing-data/spec.md:159-192  ### The Retail Ops sample
+specs/capabilities/testing-data/spec.md:161-192  R32 The Retail Ops sample SHALL hold the 19 tables below with these exact
+specs/capabilities/testing-data/spec.md:194-196  ### Retired
+specs/capabilities/testing-data/spec.md:196-196  R21 Retired (2026-11-12). The self-registering `intellify-api` sample and
+specs/capabilities/testing-data/spec.md:198-200  ### Seeded samples' databases
+specs/capabilities/testing-data/spec.md:200-200  R22 Every seedable sample SHALL own its own database and schema, so loadin
+specs/capabilities/testing-data/spec.md:202-215  ### Databricks samples
+specs/capabilities/testing-data/spec.md:206-206  R28 The three Databricks samples (R2) SHALL be register-only, of kind Data
+specs/capabilities/testing-data/spec.md:207-214  R24 `npm run fixture:databricks -- --fixture <source>` (`backend/scripts/s
+specs/capabilities/testing-data/spec.md:215-215  R25 After loading (or alone, with `--register-only`; never with `--no-regi
+specs/capabilities/testing-data/spec.md:217-226  ### Knowledge seeds
+specs/capabilities/testing-data/spec.md:221-225  R26 The Finance, Health Insurance, Genomics, Supply Chain and Marketing An
+specs/capabilities/testing-data/spec.md:226-226  R27 A knowledge seed SHALL state rules about the data, never a hint about
+specs/capabilities/testing-data/spec.md:228-238  ## Edge cases and errors
+specs/capabilities/testing-data/spec.md:240-246  ## Contracts
+specs/capabilities/testing-data/spec.md:248-261  ## UI
+specs/capabilities/testing-data/spec.md:263-396  ## Flows
+specs/capabilities/testing-data/spec.md:265-396  ### Feature: Testing data
+specs/capabilities/testing-data/spec.md:398-411  ## Acceptance
 
 specs/capabilities/verified-queries/spec.md:5-7  ## Concepts
 specs/capabilities/verified-queries/spec.md:9-39  ## Rules
@@ -1689,13 +1831,13 @@ specs/epics/BA-89/spec.md:33-37  ## Specs touched
 specs/epics/BA-89/spec.md:39-43  ## Acceptance
 specs/epics/BA-89/spec.md:45-47  ## Dependencies, risks and open questions
 
-specs/epics/BA-9/spec.md:5-6  ## Goal
-specs/epics/BA-9/spec.md:8-11  ## Scope
-specs/epics/BA-9/spec.md:13-14  ## Out of scope
-specs/epics/BA-9/spec.md:16-22  ## Stories
-specs/epics/BA-9/spec.md:24-26  ## Specs touched
-specs/epics/BA-9/spec.md:28-29  ## Acceptance
-specs/epics/BA-9/spec.md:31-35  ## Dependencies, risks and open questions
+specs/epics/BA-9/spec.md:6-7  ## Goal
+specs/epics/BA-9/spec.md:9-20  ## Scope
+specs/epics/BA-9/spec.md:22-27  ## Out of scope
+specs/epics/BA-9/spec.md:29-47  ## Stories
+specs/epics/BA-9/spec.md:49-51  ## Specs touched
+specs/epics/BA-9/spec.md:53-60  ## Acceptance
+specs/epics/BA-9/spec.md:62-72  ## Dependencies, risks and open questions
 
 specs/epics/M0-5/spec.md:5-13  ## Goal
 specs/epics/M0-5/spec.md:15-24  ## Scope
@@ -1812,112 +1954,112 @@ specs/product/vision.md:30-46  ## Product principles
 specs/product/vision.md:48-55  ## What the product deliberately is not
 specs/product/vision.md:57-63  ## Where it is going
 
-specs/system/agents.md:16-209  ## 1. Agent runtime model
-specs/system/agents.md:18-61  ### 1.1 What an agent is
-specs/system/agents.md:63-87  ### 1.2 Registry and lookup
-specs/system/agents.md:89-119  ### 1.3 Model resolution
-specs/system/agents.md:121-178  ### 1.4 Per-call tuning (reasoning effort, token caps)
-specs/system/agents.md:180-182  ### 1.5 Visual designer model override (removed 2026-11-26)
-specs/system/agents.md:184-198  ### 1.6 Retries and timeouts
-specs/system/agents.md:200-209  ### 1.7 Storage and observability
-specs/system/agents.md:211-530  ## 2. Agents
-specs/system/agents.md:213-220  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
-specs/system/agents.md:222-226  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
-specs/system/agents.md:228-275  ### 2.3 `sql-fixer` — SQL Fixer
-specs/system/agents.md:277-279  ### 2.4 `sql-verifier` (Rachel, SQL Reviewer; removed 2026-11-26)
-specs/system/agents.md:281-283  ### 2.5 `knowledge-bootstrap` (Kevin, Ontology Bootstrap; removed 2026-11-26)
-specs/system/agents.md:285-325  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
-specs/system/agents.md:327-329  ### 2.7 Deep analysis (removed 2026-11-12)
-specs/system/agents.md:331-333  ### 2.8 Retired (2026-11-12): the RFP Builder
-specs/system/agents.md:335-339  ### 2.9 Retired (1.23.8): the showcase agents
-specs/system/agents.md:341-343  ### 2.10 `data-readiness` (Data Readiness Agent, Sarah; removed 2026-11-26)
-specs/system/agents.md:345-390  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
-specs/system/agents.md:392-405  ### 2.12 `query-explainer` — Query Explainer
-specs/system/agents.md:407-411  ### 2.13 `dashboard-reader` (Dashboard Reader, Grace; removed 2026-11-26)
-specs/system/agents.md:413-417  ### 2.14 `data-mapper` (Data Mapper, Daniel; removed 2026-11-26)
-specs/system/agents.md:419-423  ### 2.15 `image-reader` (Image Reader, Zoe; removed 2026-11-26)
-specs/system/agents.md:425-429  ### 2.16 `site-reviewer` (Site Reviewer, Iris; removed 2026-11-26)
-specs/system/agents.md:431-444  ### 2.17 `result-explorer` — Result Explorer
-specs/system/agents.md:446-448  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
-specs/system/agents.md:450-452  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
-specs/system/agents.md:454-456  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
-specs/system/agents.md:458-475  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
-specs/system/agents.md:477-489  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
-specs/system/agents.md:491-513  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
-specs/system/agents.md:515-530  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
-specs/system/agents.md:532-682  ## 3. Tools
-specs/system/agents.md:544-549  ### 3.1 `list_entities`
-specs/system/agents.md:551-556  ### 3.2 `describe_entity`
-specs/system/agents.md:558-565  ### 3.3 `sample_rows`
-specs/system/agents.md:567-575  ### 3.4 `run_readonly_sql`
-specs/system/agents.md:577-583  ### 3.5 `ask_clarification`
-specs/system/agents.md:585-587  ### 3.6 `create_visual` (removed 2026-11-26)
-specs/system/agents.md:589-591  ### 3.7 `update_visual` (removed 2026-11-26)
-specs/system/agents.md:593-595  ### 3.8 Workspace tools
-specs/system/agents.md:597-601  ### 3.9 The framework's skill tools
-specs/system/agents.md:603-605  ### 3.10 Retired (2026-11-12): RFP tools
-specs/system/agents.md:607-609  ### 3.11 `show_in_panel` (removed 2026-11-26)
-specs/system/agents.md:611-613  ### 3.12 `update_workflow` (removed 2026-11-26)
-specs/system/agents.md:615-617  ### 3.13 Readiness tools (removed 2026-11-26)
-specs/system/agents.md:619-621  ### 3.14 Synthetic-data tools (removed 2026-11-26)
-specs/system/agents.md:623-637  ### 3.15 `explore_result`
-specs/system/agents.md:639-647  ### 3.16 `build_dashboard`
-specs/system/agents.md:649-657  ### 3.17 `submit_dashboard`
-specs/system/agents.md:659-670  ### 3.18 `export_conversation`
-specs/system/agents.md:672-682  ### 3.19 `assess_readiness`
-specs/system/agents.md:684-811  ## 4. Per-turn context
-specs/system/agents.md:686-779  ### 4.1 System context blocks
-specs/system/agents.md:781-800  ### 4.2 requestContext keys
-specs/system/agents.md:802-811  ### 4.3 What the chat turn sends as input (memory bootstrap)
-specs/system/agents.md:813-1152  ## 5. Turn orchestration and the SQL reliability loop
-specs/system/agents.md:815-842  ### 5.1 Streamed chat turn
-specs/system/agents.md:844-848  ### 5.2 Read-only enforcement
-specs/system/agents.md:850-864  ### 5.3 Execution-guided repair
-specs/system/agents.md:866-876  ### 5.4 Result guards
-specs/system/agents.md:878-892  ### 5.5 Tool-only turn synthesis
-specs/system/agents.md:894-896  ### 5.6 Grounding guard (removed 2026-11-26)
-specs/system/agents.md:898-911  ### 5.7 Persisting the turn (derived fields)
-specs/system/agents.md:913-915  ### 5.8 Careful mode (removed 2026-11-26)
-specs/system/agents.md:917-924  ### 5.9 Result-set comparison
-specs/system/agents.md:926-928  ### 5.10 Chart-form heuristic (removed 2026-11-26)
-specs/system/agents.md:930-956  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
-specs/system/agents.md:958-995  ### 5.12 Workflows: the catalogue and the ids
-specs/system/agents.md:997-999  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
-specs/system/agents.md:1001-1040  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
-specs/system/agents.md:1042-1044  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
-specs/system/agents.md:1046-1067  ### 5.16 Node chats: chatting with a run step's agent
-specs/system/agents.md:1069-1087  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
-specs/system/agents.md:1089-1093  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
-specs/system/agents.md:1095-1099  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
-specs/system/agents.md:1101-1105  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
-specs/system/agents.md:1107-1111  ### 5.21 Ask one agent (removed 2026-11-23)
-specs/system/agents.md:1113-1115  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
-specs/system/agents.md:1117-1152  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
-specs/system/agents.md:1154-1260  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
-specs/system/agents.md:1158-1215  ### 6.8 Visual spec v1 (the contract the viewer renders)
-specs/system/agents.md:1218-1260  ### 6.9 Chart runtime contract
-specs/system/agents.md:1262-1372  ## 7. Skills and workspaces
-specs/system/agents.md:1264-1273  ### 7.1 Session workspaces
-specs/system/agents.md:1275-1277  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
-specs/system/agents.md:1279-1305  ### 7.3 Skills: source, layout, loading and validation
-specs/system/agents.md:1307-1366  ### 7.4 Skills per agent
-specs/system/agents.md:1368-1372  ### 7.5 The skill catalog of an agent
-specs/system/agents.md:1374-1518  ## 8. Evals
-specs/system/agents.md:1378-1472  ### 8.1 Case and set format
-specs/system/agents.md:1474-1481  ### 8.2 Data preflight
-specs/system/agents.md:1483-1494  ### 8.3 Executing a case
-specs/system/agents.md:1496-1501  ### 8.4 Runs, regression and report
-specs/system/agents.md:1503-1518  ### 8.5 Other entry points
-specs/system/agents.md:1520-1524  ## 9. Agents catalogue (introspection contract)
-specs/system/agents.md:1526-1535  ## Open questions and gaps
-specs/system/agents.md:1537-1539  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
-specs/system/agents.md:1541-1577  ## Appendix B — `curated-knowledge` skill body (current wording)
-specs/system/agents.md:1579-1581  ## Appendix C — Retired (2026-11-12)
-specs/system/agents.md:1583-1587  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
-specs/system/agents.md:1589-1710  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
-specs/system/agents.md:1712-1714  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
-specs/system/agents.md:1716-1733  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
-specs/system/agents.md:1735-1754  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
+specs/system/agents.md:16-210  ## 1. Agent runtime model
+specs/system/agents.md:18-62  ### 1.1 What an agent is
+specs/system/agents.md:64-88  ### 1.2 Registry and lookup
+specs/system/agents.md:90-120  ### 1.3 Model resolution
+specs/system/agents.md:122-179  ### 1.4 Per-call tuning (reasoning effort, token caps)
+specs/system/agents.md:181-183  ### 1.5 Visual designer model override (removed 2026-11-26)
+specs/system/agents.md:185-199  ### 1.6 Retries and timeouts
+specs/system/agents.md:201-210  ### 1.7 Storage and observability
+specs/system/agents.md:212-533  ## 2. Agents
+specs/system/agents.md:214-221  ### 2.1 `assistant` (Emily, Data Analyst; removed 2026-11-26)
+specs/system/agents.md:223-227  ### 2.2 `visualization` (Ryan, Visualization Designer; removed 2026-11-26)
+specs/system/agents.md:229-276  ### 2.3 `sql-fixer` — SQL Fixer
+specs/system/agents.md:278-280  ### 2.4 `sql-verifier` (Rachel, SQL Reviewer; removed 2026-11-26)
+specs/system/agents.md:282-284  ### 2.5 `knowledge-bootstrap` (Kevin, Ontology Bootstrap; removed 2026-11-26)
+specs/system/agents.md:286-326  ### 2.6 `assistant-eval-judge` — Assistant Eval Judge
+specs/system/agents.md:328-330  ### 2.7 Deep analysis (removed 2026-11-12)
+specs/system/agents.md:332-334  ### 2.8 Retired (2026-11-12): the RFP Builder
+specs/system/agents.md:336-340  ### 2.9 Retired (1.23.8): the showcase agents
+specs/system/agents.md:342-344  ### 2.10 `data-readiness` (Data Readiness Agent, Sarah; removed 2026-11-26)
+specs/system/agents.md:346-391  ### 2.11 `insights-analyst` (id `insights-analyst`) — Insights Analyst
+specs/system/agents.md:393-406  ### 2.12 `query-explainer` — Query Explainer
+specs/system/agents.md:408-412  ### 2.13 `dashboard-reader` (Dashboard Reader, Grace; removed 2026-11-26)
+specs/system/agents.md:414-418  ### 2.14 `data-mapper` (Data Mapper, Daniel; removed 2026-11-26)
+specs/system/agents.md:420-424  ### 2.15 `image-reader` (Image Reader, Zoe; removed 2026-11-26)
+specs/system/agents.md:426-430  ### 2.16 `site-reviewer` (Site Reviewer, Iris; removed 2026-11-26)
+specs/system/agents.md:432-445  ### 2.17 `result-explorer` — Result Explorer
+specs/system/agents.md:447-449  ### 2.18 `requirements-analyst` (Requirements Analyst, Rosa; removed 2026-11-26)
+specs/system/agents.md:451-453  ### 2.19 `layer-mapper` (Layer Mapper, Leo; removed 2026-11-26)
+specs/system/agents.md:455-457  ### 2.20 `gap-advisor` (Gap Advisor, Nora; removed 2026-11-26)
+specs/system/agents.md:459-477  ### 2.21 `chief-of-staff` (id `chief-of-staff`) — Chief of Staff
+specs/system/agents.md:479-491  ### 2.22 `bi-analyst` (id `bi-analyst`) — Business Intelligence Analyst
+specs/system/agents.md:493-516  ### 2.23 `insights-lead` (id `insights-lead`) — Insights Lead
+specs/system/agents.md:518-533  ### 2.24 `data-readiness-assessor` (id `data-readiness-assessor`) — Data Readiness Assessor
+specs/system/agents.md:535-685  ## 3. Tools
+specs/system/agents.md:547-552  ### 3.1 `list_entities`
+specs/system/agents.md:554-559  ### 3.2 `describe_entity`
+specs/system/agents.md:561-568  ### 3.3 `sample_rows`
+specs/system/agents.md:570-578  ### 3.4 `run_readonly_sql`
+specs/system/agents.md:580-586  ### 3.5 `ask_clarification`
+specs/system/agents.md:588-590  ### 3.6 `create_visual` (removed 2026-11-26)
+specs/system/agents.md:592-594  ### 3.7 `update_visual` (removed 2026-11-26)
+specs/system/agents.md:596-598  ### 3.8 Workspace tools
+specs/system/agents.md:600-604  ### 3.9 The framework's skill tools
+specs/system/agents.md:606-608  ### 3.10 Retired (2026-11-12): RFP tools
+specs/system/agents.md:610-612  ### 3.11 `show_in_panel` (removed 2026-11-26)
+specs/system/agents.md:614-616  ### 3.12 `update_workflow` (removed 2026-11-26)
+specs/system/agents.md:618-620  ### 3.13 Readiness tools (removed 2026-11-26)
+specs/system/agents.md:622-624  ### 3.14 Synthetic-data tools (removed 2026-11-26)
+specs/system/agents.md:626-640  ### 3.15 `explore_result`
+specs/system/agents.md:642-650  ### 3.16 `build_dashboard`
+specs/system/agents.md:652-660  ### 3.17 `submit_dashboard`
+specs/system/agents.md:662-673  ### 3.18 `export_conversation`
+specs/system/agents.md:675-685  ### 3.19 `assess_readiness`
+specs/system/agents.md:687-816  ## 4. Per-turn context
+specs/system/agents.md:689-784  ### 4.1 System context blocks
+specs/system/agents.md:786-805  ### 4.2 requestContext keys
+specs/system/agents.md:807-816  ### 4.3 What the chat turn sends as input (memory bootstrap)
+specs/system/agents.md:818-1158  ## 5. Turn orchestration and the SQL reliability loop
+specs/system/agents.md:820-847  ### 5.1 Streamed chat turn
+specs/system/agents.md:849-853  ### 5.2 Read-only enforcement
+specs/system/agents.md:855-869  ### 5.3 Execution-guided repair
+specs/system/agents.md:871-882  ### 5.4 Result guards
+specs/system/agents.md:884-898  ### 5.5 Tool-only turn synthesis
+specs/system/agents.md:900-902  ### 5.6 Grounding guard (removed 2026-11-26)
+specs/system/agents.md:904-917  ### 5.7 Persisting the turn (derived fields)
+specs/system/agents.md:919-921  ### 5.8 Careful mode (removed 2026-11-26)
+specs/system/agents.md:923-930  ### 5.9 Result-set comparison
+specs/system/agents.md:932-934  ### 5.10 Chart-form heuristic (removed 2026-11-26)
+specs/system/agents.md:936-962  ### 5.11 Removed 2026-11-23: `answer-business-question` (Answer a Business Question); what Michael keeps
+specs/system/agents.md:964-1001  ### 5.12 Workflows: the catalogue and the ids
+specs/system/agents.md:1003-1005  ### 5.13 Workflow: `data-readiness-assessment` (Assess Data Readiness; removed 2026-11-26)
+specs/system/agents.md:1007-1046  ### 5.14 Runs of Avery + Michael (and the run host of every workflow)
+specs/system/agents.md:1048-1050  ### 5.15 Run workflows that call an agent: `deep-analysis` (removed 2026-11-12)
+specs/system/agents.md:1052-1073  ### 5.16 Node chats: chatting with a run step's agent
+specs/system/agents.md:1075-1093  ### 5.17 The dashboard blueprint and its fixed runtime (was: Workflow `recreate-dashboard`, Dashboard Image to Artifact; workflow removed 2026-11-26)
+specs/system/agents.md:1095-1099  ### 5.18 Workflow: `map-dashboard-data` (Map a Dashboard to Data; removed 2026-11-26)
+specs/system/agents.md:1101-1105  ### 5.19 Workflow: `review-website` (Review a Website; removed 2026-11-26)
+specs/system/agents.md:1107-1111  ### 5.20 Workflow: `consumption-gap-analysis` (Consumption Gap Analysis; removed 2026-11-26)
+specs/system/agents.md:1113-1117  ### 5.21 Ask one agent (removed 2026-11-23)
+specs/system/agents.md:1119-1121  ### 5.22 Workflow: `orchestrated-answer` (removed 2026-11-23)
+specs/system/agents.md:1123-1158  ### 5.23 Workflow: `orchestrated-answer-michael` (Answer a Business Question (Avery + Michael))
+specs/system/agents.md:1160-1266  ## 6. Visual spec and chart runtime (the visual designer was removed 2026-11-26)
+specs/system/agents.md:1164-1221  ### 6.8 Visual spec v1 (the contract the viewer renders)
+specs/system/agents.md:1224-1266  ### 6.9 Chart runtime contract
+specs/system/agents.md:1268-1378  ## 7. Skills and workspaces
+specs/system/agents.md:1270-1279  ### 7.1 Session workspaces
+specs/system/agents.md:1281-1283  ### 7.2 The `interactive-visuals` skill (removed 2026-11-26)
+specs/system/agents.md:1285-1311  ### 7.3 Skills: source, layout, loading and validation
+specs/system/agents.md:1313-1372  ### 7.4 Skills per agent
+specs/system/agents.md:1374-1378  ### 7.5 The skill catalog of an agent
+specs/system/agents.md:1380-1560  ## 8. Evals
+specs/system/agents.md:1384-1497  ### 8.1 Case and set format
+specs/system/agents.md:1499-1506  ### 8.2 Data preflight
+specs/system/agents.md:1508-1532  ### 8.3 Executing a case
+specs/system/agents.md:1534-1539  ### 8.4 Runs, regression and report
+specs/system/agents.md:1541-1560  ### 8.5 Other entry points
+specs/system/agents.md:1562-1566  ## 9. Agents catalogue (introspection contract)
+specs/system/agents.md:1568-1577  ## Open questions and gaps
+specs/system/agents.md:1579-1581  ## Appendix A — Retired (2026-11-26): `assistant` system prompt
+specs/system/agents.md:1583-1619  ## Appendix B — `curated-knowledge` skill body (current wording)
+specs/system/agents.md:1621-1623  ## Appendix C — Retired (2026-11-12)
+specs/system/agents.md:1625-1629  ## Appendix D — Retired (2026-11-26): `data-readiness` system prompt
+specs/system/agents.md:1631-1752  ## Appendix E — `insights-analyst` (Insights Analyst) system prompt (shipped wording)
+specs/system/agents.md:1754-1756  ## Appendix F — Plan and Write answer instructions (removed 2026-11-26)
+specs/system/agents.md:1758-1775  ## Appendix G — `query-explainer` (Query Explainer) instructions (shipped wording)
+specs/system/agents.md:1777-1796  ## Appendix H — `result-explorer` (Result Explorer) instructions (shipped wording)
 
 specs/system/api.md:11-102  ## 1. Conventions
 specs/system/api.md:13-21  ### 1.1 Base URL
@@ -1929,7 +2071,7 @@ specs/system/api.md:71-76  ### 1.6 CORS
 specs/system/api.md:78-88  ### 1.7 Static web UI and SPA fallback
 specs/system/api.md:90-94  ### 1.8 Conventions used by the UI that clients should preserve
 specs/system/api.md:96-102  ### 1.9 Authentication
-specs/system/api.md:104-1629  ## 2. Endpoints
+specs/system/api.md:104-1683  ## 2. Endpoints
 specs/system/api.md:108-261  ### 2.1 Sessions
 specs/system/api.md:146-149  #### 1. `GET /sessions`
 specs/system/api.md:151-153  #### 2. `GET /sessions/:id`
@@ -1984,7 +2126,7 @@ specs/system/api.md:475-479  #### 32. `POST /llm/test-connection`
 specs/system/api.md:481-483  #### 32a. `GET /llm/effort-levels`
 specs/system/api.md:485-490  #### 32b. `POST /llm/models`
 specs/system/api.md:492-496  #### 32c. `GET /llm/copilot/status`
-specs/system/api.md:498-627  ### 2.6 Agents, hub and evals
+specs/system/api.md:498-678  ### 2.6 Agents, hub and evals
 specs/system/api.md:522-525  #### 33. `GET /agents`
 specs/system/api.md:527-533  #### 34. `GET /agents/:key`
 specs/system/api.md:535-548  #### 34a. `GET /agents/:key/skills`
@@ -1999,129 +2141,129 @@ specs/system/api.md:578-581  #### 41. `POST /agents`
 specs/system/api.md:583-586  #### 42. `PUT /agents/:id/draft`
 specs/system/api.md:588-591  #### 43. `POST /agents/:id/publish`
 specs/system/api.md:593-595  #### 44. `DELETE /agents/:id`
-specs/system/api.md:597-627  #### 45. `PUT /agents/:key/pin`
-specs/system/api.md:629-692  ### 2.6.1 Skills
-specs/system/api.md:647-648  #### 94. `GET /skills`
-specs/system/api.md:650-652  #### 95. `GET /skills/:id`
-specs/system/api.md:654-657  #### 96. `POST /skills`
-specs/system/api.md:659-662  #### 97. `PUT /skills/:id`
-specs/system/api.md:664-666  #### 98. `DELETE /skills/:id`
-specs/system/api.md:668-669  #### 99. `GET /skills/built-in`
-specs/system/api.md:671-673  #### 100. `GET /skills/built-in/:name`
-specs/system/api.md:675-678  #### 101. `PUT /skills/built-in/:name`
-specs/system/api.md:680-682  #### 102. `DELETE /skills/built-in/:name`
-specs/system/api.md:684-688  #### 103. `PUT /agents/:key/prompt`
-specs/system/api.md:690-692  #### 104. `DELETE /agents/:key/prompt`
-specs/system/api.md:694-837  ### 2.6.2 Workflows
-specs/system/api.md:705-762  #### 116. `GET /workflows`
-specs/system/api.md:764-804  #### 117. `GET /workflows/:id`
-specs/system/api.md:806-829  #### 118. `POST /workflows/:id/runs`
-specs/system/api.md:831-837  #### 119. `POST /workflows/:id/runs/stream`
-specs/system/api.md:839-1123  ### 2.6.3 Workflow runs
-specs/system/api.md:878-897  #### 120. `GET /workflow-runs`
-specs/system/api.md:899-901  #### 121. `GET /workflow-runs/:id`
-specs/system/api.md:903-906  #### 122. `DELETE /workflow-runs/:id`
-specs/system/api.md:908-911  #### 159. `POST /workflow-runs/:id/archive`
-specs/system/api.md:913-916  #### 160. `POST /workflow-runs/:id/unarchive`
-specs/system/api.md:918-920  #### 123. `GET /workflow-runs/:id/visualizations/:vid`
-specs/system/api.md:922-924  #### 124. `GET /workflow-runs/:id/visualizations/:vid/download`
-specs/system/api.md:926-928  #### 125. `GET /workflow-runs/:id/panel-items/:itemId/file`
-specs/system/api.md:930-932  #### 126. `GET /workflow-runs/:id/panel-items/:itemId/download`
-specs/system/api.md:934-935  #### 127. `GET /workflow-runs/:id/rfp-packages/:rfpId/download`
-specs/system/api.md:937-941  #### 128. `POST /workflow-runs/:id/answer/feedback`
-specs/system/api.md:943-948  #### 129. `POST /agents/:id/draft-runs/stream`
-specs/system/api.md:950-953  #### 169. `POST /agents/:id/draft-runs/:runId/resume/stream`
-specs/system/api.md:955-956  #### 130. `POST /workflow-runs/:id/visualizations`
-specs/system/api.md:958-959  #### 131. `POST /workflow-runs/:id/visualizations/:vid/tailor`
-specs/system/api.md:961-964  #### 132. `POST /workflow-runs/:id/visualizations/:vid/revert`
-specs/system/api.md:966-969  #### 133. `POST /workflow-runs/:id/visualizations/:vid/refresh`
-specs/system/api.md:971-972  #### 134. `POST /workflow-runs/:id/visualizations/:vid/repair`
-specs/system/api.md:974-987  #### 136. `GET /workflow-runs/:id/node-chats/:stepId`
-specs/system/api.md:989-995  #### 137. `POST /workflow-runs/:id/node-chats/:stepId/messages/stream`
-specs/system/api.md:997-1003  #### 138. `POST /workflow-runs/:id/resume/stream`
-specs/system/api.md:1005-1010  #### 149. `GET /workflow-runs/:id/events/stream`
-specs/system/api.md:1012-1019  #### 150. `POST /workflow-runs/:id/stop`
-specs/system/api.md:1021-1025  #### 151. `GET /workflow-runs/:id/input-image`
-specs/system/api.md:1027-1033  #### Query evidence (139-143, 152, 153)
-specs/system/api.md:1035-1039  #### 139. `POST /workflow-runs/:id/answer/evidence`
-specs/system/api.md:1041-1045  #### 140. `POST /workflow-runs/:id/answer/queries/:index/explanation`
-specs/system/api.md:1047-1050  #### 141. `POST /workflow-runs/:id/answer/queries/:index/stage-counts`
-specs/system/api.md:1053-1056  #### 161. `POST /workflow-runs/:id/answer/queries/:index/steps/:step/preview`
-specs/system/api.md:1058-1071  #### 142. `POST /workflow-runs/:id/answer/queries/:index/rerun`
-specs/system/api.md:1073-1076  #### 143. `GET /workflow-runs/:id/answer/queries/:index/csv`
-specs/system/api.md:1078-1110  #### 152. `POST /workflow-runs/:id/answer/queries/:index/page`
-specs/system/api.md:1112-1123  #### 153. `POST /workflow-runs/:id/answer/queries/:index/interpret-filter`
-specs/system/api.md:1125-1195  ### 2.6.4 Artifacts
-specs/system/api.md:1169-1170  #### 144. `GET /artifacts`
-specs/system/api.md:1172-1174  #### 145. `GET /artifacts/:id`
-specs/system/api.md:1176-1177  #### 146. `GET /artifacts/:id/image`
-specs/system/api.md:1179-1181  #### 147. `PATCH /artifacts/:id`
-specs/system/api.md:1183-1185  #### 148. `DELETE /artifacts/:id`
-specs/system/api.md:1187-1190  #### 165. `GET /artifacts/:id/download`
-specs/system/api.md:1192-1195  #### 166. `POST /artifacts/:id/save`
-specs/system/api.md:1197-1224  ### 2.6.5 Conversation exports
-specs/system/api.md:1221-1224  #### 167. `GET /conversation-exports/:id/download`
-specs/system/api.md:1226-1252  ### 2.6.6 Conversations
-specs/system/api.md:1247-1252  #### 168. `GET /conversations`
-specs/system/api.md:1254-1271  ### 2.7 Deep analysis (removed 2026-11-12)
-specs/system/api.md:1264-1265  #### 46. `POST /sessions/:id/deep-analysis`
-specs/system/api.md:1267-1268  #### 47. `GET /sessions/:id/deep-analysis/:jobId`
-specs/system/api.md:1270-1271  #### 48. `GET /sessions/:id/deep-analysis/:jobId/download`
-specs/system/api.md:1273-1308  ### 2.8 Ontology
-specs/system/api.md:1288-1291  #### 49. `GET /datasets/:name/ontology`
-specs/system/api.md:1293-1296  #### 50. `POST /datasets/:name/ontology`
-specs/system/api.md:1298-1301  #### 51. `PATCH /ontology/:id`
-specs/system/api.md:1303-1305  #### 52. `DELETE /ontology/:id`
-specs/system/api.md:1307-1308  #### 53. and 54. Ontology bootstrap (removed 2026-11-26)
-specs/system/api.md:1310-1407  ### 2.8c Monitoring
-specs/system/api.md:1324-1329  #### 111. `GET /monitoring/llm-calls`
-specs/system/api.md:1331-1335  #### 112. `GET /monitoring/llm-calls/:id`
-specs/system/api.md:1337-1343  #### 113. `GET /monitoring/sessions`
-specs/system/api.md:1345-1349  #### 114. `GET /monitoring/sessions/:id`
-specs/system/api.md:1351-1356  #### 115. `GET /monitoring/traces/:traceId`
-specs/system/api.md:1358-1362  #### 144. `GET /monitoring/usage`
-specs/system/api.md:1364-1407  #### 163. `GET /monitoring/agent-quality`
-specs/system/api.md:1409-1448  ### 2.9 Testing data
-specs/system/api.md:1419-1436  #### 55. `GET /testing-data`
-specs/system/api.md:1438-1444  #### 56. `POST /testing-data/:fixtureId/load`
-specs/system/api.md:1446-1448  #### 57. `DELETE /testing-data/:fixtureId`
-specs/system/api.md:1450-1484  ### 2.10 Shared wire shapes
-specs/system/api.md:1486-1517  ### 2.11 Developer settings
-specs/system/api.md:1505-1506  #### 53. `GET /developer-settings`
-specs/system/api.md:1508-1512  #### 54. `PUT /developer-settings`
-specs/system/api.md:1514-1517  #### 55. `POST /developer-settings/test-endpoint`
-specs/system/api.md:1520-1540  ### 2.12 UI preferences
-specs/system/api.md:1534-1535  #### 56. `GET /ui-preferences`
-specs/system/api.md:1537-1540  #### 57. `PUT /ui-preferences`
-specs/system/api.md:1542-1544  ### 2.16 Intellify RFP API (removed)
-specs/system/api.md:1546-1548  ### 2.17 Data readiness (removed 2026-11-26)
-specs/system/api.md:1550-1617  ### 2.18 Synthetic data
-specs/system/api.md:1561-1579  #### 111. `POST /synthetic-data/profiles`
-specs/system/api.md:1581-1596  #### 112. `POST /synthetic-data/scripts`
-specs/system/api.md:1598-1606  #### 113. `POST /synthetic-data/profile-exports`
-specs/system/api.md:1608-1617  #### 114. `POST /synthetic-data/sample-exports`
-specs/system/api.md:1619-1629  ### 2.19 Health
-specs/system/api.md:1627-1629  #### 135. `GET /health`
-specs/system/api.md:1631-1839  ## 3. Streaming and long-running work
-specs/system/api.md:1635-1696  ### 3.1 Chat stream (removed in 1.23.27)
-specs/system/api.md:1698-1700  ### 3.2 Deep analysis (removed 2026-11-12)
-specs/system/api.md:1702-1711  ### 3.3 Eval runs
-specs/system/api.md:1713-1715  ### 3.4 Ontology bootstrap stream (removed 2026-11-26)
-specs/system/api.md:1717-1725  ### 3.5 Other long-running calls (no progress channel)
-specs/system/api.md:1727-1839  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
-specs/system/api.md:1841-1907  ## 4. Desktop bridge (IPC)
-specs/system/api.md:1845-1862  ### 4.1 Globals exposed on `window`
-specs/system/api.md:1864-1880  ### 4.2 IPC channels
-specs/system/api.md:1882-1899  ### 4.3 Backend supervisor and readiness signal
-specs/system/api.md:1901-1907  ### 4.4 Data directory and secret (desktop)
-specs/system/api.md:1909-1952  ## 5. CLI contract
-specs/system/api.md:1954-2000  ## 6. Environment variables
-specs/system/api.md:1956-1973  ### 6.1 Backend (server process)
-specs/system/api.md:1975-1979  ### 6.2 CLI-only
-specs/system/api.md:1981-1990  ### 6.3 Electron main process
-specs/system/api.md:1992-1994  ### 6.4 Developer scripts (not part of the shipped app)
-specs/system/api.md:1996-2000  ### 6.5 Frontend build/runtime
-specs/system/api.md:2002-2018  ## 7. Gaps and open questions
+specs/system/api.md:597-678  #### 45. `PUT /agents/:key/pin`
+specs/system/api.md:680-743  ### 2.6.1 Skills
+specs/system/api.md:698-699  #### 94. `GET /skills`
+specs/system/api.md:701-703  #### 95. `GET /skills/:id`
+specs/system/api.md:705-708  #### 96. `POST /skills`
+specs/system/api.md:710-713  #### 97. `PUT /skills/:id`
+specs/system/api.md:715-717  #### 98. `DELETE /skills/:id`
+specs/system/api.md:719-720  #### 99. `GET /skills/built-in`
+specs/system/api.md:722-724  #### 100. `GET /skills/built-in/:name`
+specs/system/api.md:726-729  #### 101. `PUT /skills/built-in/:name`
+specs/system/api.md:731-733  #### 102. `DELETE /skills/built-in/:name`
+specs/system/api.md:735-739  #### 103. `PUT /agents/:key/prompt`
+specs/system/api.md:741-743  #### 104. `DELETE /agents/:key/prompt`
+specs/system/api.md:745-888  ### 2.6.2 Workflows
+specs/system/api.md:756-813  #### 116. `GET /workflows`
+specs/system/api.md:815-855  #### 117. `GET /workflows/:id`
+specs/system/api.md:857-880  #### 118. `POST /workflows/:id/runs`
+specs/system/api.md:882-888  #### 119. `POST /workflows/:id/runs/stream`
+specs/system/api.md:890-1174  ### 2.6.3 Workflow runs
+specs/system/api.md:929-948  #### 120. `GET /workflow-runs`
+specs/system/api.md:950-952  #### 121. `GET /workflow-runs/:id`
+specs/system/api.md:954-957  #### 122. `DELETE /workflow-runs/:id`
+specs/system/api.md:959-962  #### 159. `POST /workflow-runs/:id/archive`
+specs/system/api.md:964-967  #### 160. `POST /workflow-runs/:id/unarchive`
+specs/system/api.md:969-971  #### 123. `GET /workflow-runs/:id/visualizations/:vid`
+specs/system/api.md:973-975  #### 124. `GET /workflow-runs/:id/visualizations/:vid/download`
+specs/system/api.md:977-979  #### 125. `GET /workflow-runs/:id/panel-items/:itemId/file`
+specs/system/api.md:981-983  #### 126. `GET /workflow-runs/:id/panel-items/:itemId/download`
+specs/system/api.md:985-986  #### 127. `GET /workflow-runs/:id/rfp-packages/:rfpId/download`
+specs/system/api.md:988-992  #### 128. `POST /workflow-runs/:id/answer/feedback`
+specs/system/api.md:994-999  #### 129. `POST /agents/:id/draft-runs/stream`
+specs/system/api.md:1001-1004  #### 169. `POST /agents/:id/draft-runs/:runId/resume/stream`
+specs/system/api.md:1006-1007  #### 130. `POST /workflow-runs/:id/visualizations`
+specs/system/api.md:1009-1010  #### 131. `POST /workflow-runs/:id/visualizations/:vid/tailor`
+specs/system/api.md:1012-1015  #### 132. `POST /workflow-runs/:id/visualizations/:vid/revert`
+specs/system/api.md:1017-1020  #### 133. `POST /workflow-runs/:id/visualizations/:vid/refresh`
+specs/system/api.md:1022-1023  #### 134. `POST /workflow-runs/:id/visualizations/:vid/repair`
+specs/system/api.md:1025-1038  #### 136. `GET /workflow-runs/:id/node-chats/:stepId`
+specs/system/api.md:1040-1046  #### 137. `POST /workflow-runs/:id/node-chats/:stepId/messages/stream`
+specs/system/api.md:1048-1054  #### 138. `POST /workflow-runs/:id/resume/stream`
+specs/system/api.md:1056-1061  #### 149. `GET /workflow-runs/:id/events/stream`
+specs/system/api.md:1063-1070  #### 150. `POST /workflow-runs/:id/stop`
+specs/system/api.md:1072-1076  #### 151. `GET /workflow-runs/:id/input-image`
+specs/system/api.md:1078-1084  #### Query evidence (139-143, 152, 153)
+specs/system/api.md:1086-1090  #### 139. `POST /workflow-runs/:id/answer/evidence`
+specs/system/api.md:1092-1096  #### 140. `POST /workflow-runs/:id/answer/queries/:index/explanation`
+specs/system/api.md:1098-1101  #### 141. `POST /workflow-runs/:id/answer/queries/:index/stage-counts`
+specs/system/api.md:1104-1107  #### 161. `POST /workflow-runs/:id/answer/queries/:index/steps/:step/preview`
+specs/system/api.md:1109-1122  #### 142. `POST /workflow-runs/:id/answer/queries/:index/rerun`
+specs/system/api.md:1124-1127  #### 143. `GET /workflow-runs/:id/answer/queries/:index/csv`
+specs/system/api.md:1129-1161  #### 152. `POST /workflow-runs/:id/answer/queries/:index/page`
+specs/system/api.md:1163-1174  #### 153. `POST /workflow-runs/:id/answer/queries/:index/interpret-filter`
+specs/system/api.md:1176-1246  ### 2.6.4 Artifacts
+specs/system/api.md:1220-1221  #### 144. `GET /artifacts`
+specs/system/api.md:1223-1225  #### 145. `GET /artifacts/:id`
+specs/system/api.md:1227-1228  #### 146. `GET /artifacts/:id/image`
+specs/system/api.md:1230-1232  #### 147. `PATCH /artifacts/:id`
+specs/system/api.md:1234-1236  #### 148. `DELETE /artifacts/:id`
+specs/system/api.md:1238-1241  #### 165. `GET /artifacts/:id/download`
+specs/system/api.md:1243-1246  #### 166. `POST /artifacts/:id/save`
+specs/system/api.md:1248-1275  ### 2.6.5 Conversation exports
+specs/system/api.md:1272-1275  #### 167. `GET /conversation-exports/:id/download`
+specs/system/api.md:1277-1303  ### 2.6.6 Conversations
+specs/system/api.md:1298-1303  #### 168. `GET /conversations`
+specs/system/api.md:1305-1322  ### 2.7 Deep analysis (removed 2026-11-12)
+specs/system/api.md:1315-1316  #### 46. `POST /sessions/:id/deep-analysis`
+specs/system/api.md:1318-1319  #### 47. `GET /sessions/:id/deep-analysis/:jobId`
+specs/system/api.md:1321-1322  #### 48. `GET /sessions/:id/deep-analysis/:jobId/download`
+specs/system/api.md:1324-1359  ### 2.8 Ontology
+specs/system/api.md:1339-1342  #### 49. `GET /datasets/:name/ontology`
+specs/system/api.md:1344-1347  #### 50. `POST /datasets/:name/ontology`
+specs/system/api.md:1349-1352  #### 51. `PATCH /ontology/:id`
+specs/system/api.md:1354-1356  #### 52. `DELETE /ontology/:id`
+specs/system/api.md:1358-1359  #### 53. and 54. Ontology bootstrap (removed 2026-11-26)
+specs/system/api.md:1361-1461  ### 2.8c Monitoring
+specs/system/api.md:1375-1380  #### 111. `GET /monitoring/llm-calls`
+specs/system/api.md:1382-1386  #### 112. `GET /monitoring/llm-calls/:id`
+specs/system/api.md:1388-1394  #### 113. `GET /monitoring/sessions`
+specs/system/api.md:1396-1400  #### 114. `GET /monitoring/sessions/:id`
+specs/system/api.md:1402-1407  #### 115. `GET /monitoring/traces/:traceId`
+specs/system/api.md:1409-1413  #### 144. `GET /monitoring/usage`
+specs/system/api.md:1415-1461  #### 163. `GET /monitoring/agent-quality`
+specs/system/api.md:1463-1502  ### 2.9 Testing data
+specs/system/api.md:1473-1490  #### 55. `GET /testing-data`
+specs/system/api.md:1492-1498  #### 56. `POST /testing-data/:fixtureId/load`
+specs/system/api.md:1500-1502  #### 57. `DELETE /testing-data/:fixtureId`
+specs/system/api.md:1504-1538  ### 2.10 Shared wire shapes
+specs/system/api.md:1540-1571  ### 2.11 Developer settings
+specs/system/api.md:1559-1560  #### 53. `GET /developer-settings`
+specs/system/api.md:1562-1566  #### 54. `PUT /developer-settings`
+specs/system/api.md:1568-1571  #### 55. `POST /developer-settings/test-endpoint`
+specs/system/api.md:1574-1594  ### 2.12 UI preferences
+specs/system/api.md:1588-1589  #### 56. `GET /ui-preferences`
+specs/system/api.md:1591-1594  #### 57. `PUT /ui-preferences`
+specs/system/api.md:1596-1598  ### 2.16 Intellify RFP API (removed)
+specs/system/api.md:1600-1602  ### 2.17 Data readiness (removed 2026-11-26)
+specs/system/api.md:1604-1671  ### 2.18 Synthetic data
+specs/system/api.md:1615-1633  #### 111. `POST /synthetic-data/profiles`
+specs/system/api.md:1635-1650  #### 112. `POST /synthetic-data/scripts`
+specs/system/api.md:1652-1660  #### 113. `POST /synthetic-data/profile-exports`
+specs/system/api.md:1662-1671  #### 114. `POST /synthetic-data/sample-exports`
+specs/system/api.md:1673-1683  ### 2.19 Health
+specs/system/api.md:1681-1683  #### 135. `GET /health`
+specs/system/api.md:1685-1893  ## 3. Streaming and long-running work
+specs/system/api.md:1689-1750  ### 3.1 Chat stream (removed in 1.23.27)
+specs/system/api.md:1752-1754  ### 3.2 Deep analysis (removed 2026-11-12)
+specs/system/api.md:1756-1765  ### 3.3 Eval runs
+specs/system/api.md:1767-1769  ### 3.4 Ontology bootstrap stream (removed 2026-11-26)
+specs/system/api.md:1771-1779  ### 3.5 Other long-running calls (no progress channel)
+specs/system/api.md:1781-1893  ### 3.6 Workflow run stream: `POST /workflows/:id/runs/stream`
+specs/system/api.md:1895-1961  ## 4. Desktop bridge (IPC)
+specs/system/api.md:1899-1916  ### 4.1 Globals exposed on `window`
+specs/system/api.md:1918-1934  ### 4.2 IPC channels
+specs/system/api.md:1936-1953  ### 4.3 Backend supervisor and readiness signal
+specs/system/api.md:1955-1961  ### 4.4 Data directory and secret (desktop)
+specs/system/api.md:1963-2006  ## 5. CLI contract
+specs/system/api.md:2008-2062  ## 6. Environment variables
+specs/system/api.md:2010-2035  ### 6.1 Backend (server process)
+specs/system/api.md:2037-2041  ### 6.2 CLI-only
+specs/system/api.md:2043-2052  ### 6.3 Electron main process
+specs/system/api.md:2054-2056  ### 6.4 Developer scripts (not part of the shipped app)
+specs/system/api.md:2058-2062  ### 6.5 Frontend build/runtime
+specs/system/api.md:2064-2080  ## 7. Gaps and open questions
 
 specs/system/architecture.md:18-63  ## Level 1 — System Context
 specs/system/architecture.md:65-256  ## Level 2 — Containers
@@ -2132,56 +2274,57 @@ specs/system/architecture.md:158-196  #### ADR-0010 — Multi-user org server mo
 specs/system/architecture.md:198-218  #### ADR-0011 — Backend-run OIDC with `openid-client`, an opaque session cookie and an Origin check
 specs/system/architecture.md:220-238  #### ADR-0012 — Local mode signs in as one of five seeded personas, with a bearer-token auth session
 specs/system/architecture.md:240-256  #### ADR-0027 — The Intellify RFP API: a second NestJS service in the backend package, API-key protected, with its own `rfp` schema
-specs/system/architecture.md:258-1539  ## Level 3 — Components
+specs/system/architecture.md:258-1560  ## Level 3 — Components
 specs/system/architecture.md:403-408  #### ADR-0003 — SQLite document store behind a `DocStore<T>` interface *(retroactive)*
 specs/system/architecture.md:410-415  #### ADR-0004 — Mastra as the agentic harness *(retroactive)*
 specs/system/architecture.md:417-422  #### ADR-0005 — Visuals as versioned conversation participants *(retroactive)*
 specs/system/architecture.md:424-440  #### ADR-0007 — Themeable renderer: semantic design tokens, a bundled webfont and a System / Light / Dark preference
 specs/system/architecture.md:442-462  #### ADR-0008 — User-built agents are stored configurations of the assistant
 specs/system/architecture.md:465-481  #### ADR-0009 — UI preferences live in the backend, with a browser cache for the first paint
-specs/system/architecture.md:483-502  #### ADR-0018 — Agent know-how as app-owned skills with progressive disclosure, declared per agent
-specs/system/architecture.md:504-524  #### ADR-0019 — Built-in, user and project skill levels that override by name; scripts reserved for built-in skills
-specs/system/architecture.md:526-549  #### ADR-0020 — A sectioned assistant prompt with the app's own skill catalog, read through `read_file`; built-in scripts run through `run_skill_script`
-specs/system/architecture.md:551-568  #### ADR-0021 — Built-in skills only; user and project skill levels removed
-specs/system/architecture.md:570-591  #### ADR-0022 — User agents choose their tools from the assistant's set and get skills written in the app, stored per user and copied into the Live version
-specs/system/architecture.md:593-610  #### ADR-0023 — Built-in skills are edited in the app as org-wide overrides stored in the database, by Platform admins
-specs/system/architecture.md:612-629  #### ADR-0024 — Links in an agent's instructions decide its skills and tools; skills link tools
-specs/system/architecture.md:631-646  #### ADR-0025 — On-demand skills reach the assistant through Mastra's agent skills, as in the agent-poc reference
-specs/system/architecture.md:648-662  #### ADR-0026 — Every built-in agent's system prompt is editable as an org-wide override, by Platform admins
-specs/system/architecture.md:664-682  #### ADR-0028 — A built-in RFP Builder agent with dedicated HTTP tools, resolved through a REST datasource; sessions can bind to a built-in agent
-specs/system/architecture.md:684-708  #### ADR-0029 — One built-in panel tool for every agent; panel items persisted on the session; a `## Workflow` prompt convention; a workflow status bar with its own tool
-specs/system/architecture.md:710-725  #### ADR-0030 — One built-in super admin; authentication, authorization and the Admin area removed
-specs/system/architecture.md:727-761  #### ADR-0031 — A deterministic DMBOK readiness engine owns every score; the Data Readiness Agent only presents stored reports; profiling is a connector capability
-specs/system/architecture.md:763-793  #### ADR-0032 — Custom LLM endpoints: an OpenAI- or Anthropic-compatible server at any base URL, Anthropic-style models built by the app with `@ai-sdk/anthropic`
-specs/system/architecture.md:795-819  #### ADR-0033 — Long tools stream progress through Mastra's tool writer as `tool-progress` events; readiness profiling uses one session per assessment, a row-count gate and the turn's abort signal
-specs/system/architecture.md:820-837  #### ADR-0034 — Questions to Insights v2 runs each turn as a code-defined Mastra workflow; the workflow bar shows the run's steps
-specs/system/architecture.md:839-858  #### ADR-0035 — The Data Readiness Agent may run read-only SQL to drill into findings; scores stay engine-only
-specs/system/architecture.md:860-885  #### ADR-0036 — Knowledge becomes a per-dataset ontology of concepts, relations, constraints and instructions; the per-turn block is rendered from it unchanged
-specs/system/architecture.md:887-916  #### ADR-0037 — GitHub Copilot as an LLM provider through the official Copilot SDK, wrapped as an AI SDK model that leaves the tool loop to Mastra
-specs/system/architecture.md:918-941  #### ADR-0038 — Monitoring reads Mastra's trace store in-process; the app records no LLM calls of its own
-specs/system/architecture.md:942-987  #### ADR-0039 — Sampled profiling and synthetic data: a separate, approximate profile read from row samples, and a deterministic generator that writes a SQL script; the app stays read-only on datasources
-specs/system/architecture.md:989-1041  #### ADR-0040 — Workflow-first: a session runs a workflow defined in code; agents are the steps' building blocks; an agent without a workflow gets a one-step workflow, never registered per agent
-specs/system/architecture.md:1043-1080  #### ADR-0041 — Chats retired: every workflow runs once on a typed input; runs are stored; existing sessions become read-only past chats
-specs/system/architecture.md:1082-1102  #### ADR-0042 — Workflows and agents are separate; only Questions to Insights v2 is a workflow
-specs/system/architecture.md:1104-1125  #### ADR-0043 — Human in the loop: a run that needs the user is suspended with Mastra's suspend/resume and continued in place; its runtime stays in memory, with a snapshot only while it waits
-specs/system/architecture.md:1127-1149  #### ADR-0044 — Halo Powered rebrand: n8n-style flat shell, halopowered.com palette and type, HALO wordmark
-specs/system/architecture.md:1151-1171  #### ADR-0045 — Brands chosen at build time (white-label): Halo Powered and Agentic Hub
-specs/system/architecture.md:1173-1193  #### ADR-0046 — The product is "Halo Workbench" in the app and the operating system
-specs/system/architecture.md:1195-1214  #### ADR-0047 — Long work the user starts runs as a background task owned by the shell, not by the screen that started it
-specs/system/architecture.md:1216-1238  #### ADR-0048 — A workflow run runs detached from its connection: a live-run registry with a numbered event log, re-attach and a Stop endpoint
-specs/system/architecture.md:1240-1261  #### ADR-0049 — Review a Website drives the computer's own browser from the backend, measures before it asks a model, and keeps site sign-ins encrypted
-specs/system/architecture.md:1263-1283  #### ADR-0050 — Paged, filtered reads of a stored query push LIMIT/OFFSET and structured filters into an outer query
-specs/system/architecture.md:1285-1307  #### ADR-0051 — Inferred column lineage for the Consumption Gap Analysis
-specs/system/architecture.md:1309-1335  #### ADR-0052 — Excel and CSV files are a datasource kind, imported once into a DuckDB database per datasource
-specs/system/architecture.md:1337-1365  #### ADR-0053 — A follow-up can ask one agent of Answer a Business Question alone, on a second engine
-specs/system/architecture.md:1367-1390  #### ADR-0054 — Eval traffic is marked in the trace, and Monitoring reads eval runs for Agent quality
-specs/system/architecture.md:1392-1414  #### ADR-0055 — Live dashboards: a row snapshot per artifact version, drawn by the fixed runtime
-specs/system/architecture.md:1416-1439  #### ADR-0056 — The conversation export is built by the backend and drawn by the computer's own browser
-specs/system/architecture.md:1441-1465  #### ADR-0057 — Persistent run queue and restart recovery
-specs/system/architecture.md:1467-1487  #### ADR-0058 — A conversation with a built-in agent outside any workflow
-specs/system/architecture.md:1489-1513  #### ADR-0059 — User agents run on Elena's conversation engine; Emily, Ryan and Rachel are removed
-specs/system/architecture.md:1515-1539  #### ADR-0060 — A second solo conversational agent: Dana, with readiness computed in code
-specs/system/architecture.md:1541-1598  ## Level 4 — Code
+specs/system/architecture.md:483-502  #### ADR-0015 — Golden dataset as data files with one reference query per dialect; Databricks as a register-only fixture kind
+specs/system/architecture.md:504-523  #### ADR-0018 — Agent know-how as app-owned skills with progressive disclosure, declared per agent
+specs/system/architecture.md:525-545  #### ADR-0019 — Built-in, user and project skill levels that override by name; scripts reserved for built-in skills
+specs/system/architecture.md:547-570  #### ADR-0020 — A sectioned assistant prompt with the app's own skill catalog, read through `read_file`; built-in scripts run through `run_skill_script`
+specs/system/architecture.md:572-589  #### ADR-0021 — Built-in skills only; user and project skill levels removed
+specs/system/architecture.md:591-612  #### ADR-0022 — User agents choose their tools from the assistant's set and get skills written in the app, stored per user and copied into the Live version
+specs/system/architecture.md:614-631  #### ADR-0023 — Built-in skills are edited in the app as org-wide overrides stored in the database, by Platform admins
+specs/system/architecture.md:633-650  #### ADR-0024 — Links in an agent's instructions decide its skills and tools; skills link tools
+specs/system/architecture.md:652-667  #### ADR-0025 — On-demand skills reach the assistant through Mastra's agent skills, as in the agent-poc reference
+specs/system/architecture.md:669-683  #### ADR-0026 — Every built-in agent's system prompt is editable as an org-wide override, by Platform admins
+specs/system/architecture.md:685-703  #### ADR-0028 — A built-in RFP Builder agent with dedicated HTTP tools, resolved through a REST datasource; sessions can bind to a built-in agent
+specs/system/architecture.md:705-729  #### ADR-0029 — One built-in panel tool for every agent; panel items persisted on the session; a `## Workflow` prompt convention; a workflow status bar with its own tool
+specs/system/architecture.md:731-746  #### ADR-0030 — One built-in super admin; authentication, authorization and the Admin area removed
+specs/system/architecture.md:748-782  #### ADR-0031 — A deterministic DMBOK readiness engine owns every score; the Data Readiness Agent only presents stored reports; profiling is a connector capability
+specs/system/architecture.md:784-814  #### ADR-0032 — Custom LLM endpoints: an OpenAI- or Anthropic-compatible server at any base URL, Anthropic-style models built by the app with `@ai-sdk/anthropic`
+specs/system/architecture.md:816-840  #### ADR-0033 — Long tools stream progress through Mastra's tool writer as `tool-progress` events; readiness profiling uses one session per assessment, a row-count gate and the turn's abort signal
+specs/system/architecture.md:841-858  #### ADR-0034 — Questions to Insights v2 runs each turn as a code-defined Mastra workflow; the workflow bar shows the run's steps
+specs/system/architecture.md:860-879  #### ADR-0035 — The Data Readiness Agent may run read-only SQL to drill into findings; scores stay engine-only
+specs/system/architecture.md:881-906  #### ADR-0036 — Knowledge becomes a per-dataset ontology of concepts, relations, constraints and instructions; the per-turn block is rendered from it unchanged
+specs/system/architecture.md:908-937  #### ADR-0037 — GitHub Copilot as an LLM provider through the official Copilot SDK, wrapped as an AI SDK model that leaves the tool loop to Mastra
+specs/system/architecture.md:939-962  #### ADR-0038 — Monitoring reads Mastra's trace store in-process; the app records no LLM calls of its own
+specs/system/architecture.md:963-1008  #### ADR-0039 — Sampled profiling and synthetic data: a separate, approximate profile read from row samples, and a deterministic generator that writes a SQL script; the app stays read-only on datasources
+specs/system/architecture.md:1010-1062  #### ADR-0040 — Workflow-first: a session runs a workflow defined in code; agents are the steps' building blocks; an agent without a workflow gets a one-step workflow, never registered per agent
+specs/system/architecture.md:1064-1101  #### ADR-0041 — Chats retired: every workflow runs once on a typed input; runs are stored; existing sessions become read-only past chats
+specs/system/architecture.md:1103-1123  #### ADR-0042 — Workflows and agents are separate; only Questions to Insights v2 is a workflow
+specs/system/architecture.md:1125-1146  #### ADR-0043 — Human in the loop: a run that needs the user is suspended with Mastra's suspend/resume and continued in place; its runtime stays in memory, with a snapshot only while it waits
+specs/system/architecture.md:1148-1170  #### ADR-0044 — Halo Powered rebrand: n8n-style flat shell, halopowered.com palette and type, HALO wordmark
+specs/system/architecture.md:1172-1192  #### ADR-0045 — Brands chosen at build time (white-label): Halo Powered and Agentic Hub
+specs/system/architecture.md:1194-1214  #### ADR-0046 — The product is "Halo Workbench" in the app and the operating system
+specs/system/architecture.md:1216-1235  #### ADR-0047 — Long work the user starts runs as a background task owned by the shell, not by the screen that started it
+specs/system/architecture.md:1237-1259  #### ADR-0048 — A workflow run runs detached from its connection: a live-run registry with a numbered event log, re-attach and a Stop endpoint
+specs/system/architecture.md:1261-1282  #### ADR-0049 — Review a Website drives the computer's own browser from the backend, measures before it asks a model, and keeps site sign-ins encrypted
+specs/system/architecture.md:1284-1304  #### ADR-0050 — Paged, filtered reads of a stored query push LIMIT/OFFSET and structured filters into an outer query
+specs/system/architecture.md:1306-1328  #### ADR-0051 — Inferred column lineage for the Consumption Gap Analysis
+specs/system/architecture.md:1330-1356  #### ADR-0052 — Excel and CSV files are a datasource kind, imported once into a DuckDB database per datasource
+specs/system/architecture.md:1358-1386  #### ADR-0053 — A follow-up can ask one agent of Answer a Business Question alone, on a second engine
+specs/system/architecture.md:1388-1411  #### ADR-0054 — Eval traffic is marked in the trace, and Monitoring reads eval runs for Agent quality
+specs/system/architecture.md:1413-1435  #### ADR-0055 — Live dashboards: a row snapshot per artifact version, drawn by the fixed runtime
+specs/system/architecture.md:1437-1460  #### ADR-0056 — The conversation export is built by the backend and drawn by the computer's own browser
+specs/system/architecture.md:1462-1486  #### ADR-0057 — Persistent run queue and restart recovery
+specs/system/architecture.md:1488-1508  #### ADR-0058 — A conversation with a built-in agent outside any workflow
+specs/system/architecture.md:1510-1534  #### ADR-0059 — User agents run on Elena's conversation engine; Emily, Ryan and Rachel are removed
+specs/system/architecture.md:1536-1560  #### ADR-0060 — A second solo conversational agent: Dana, with readiness computed in code
+specs/system/architecture.md:1562-1619  ## Level 4 — Code
 
 specs/system/data-model.md:13-59  ## 1. Storage overview
 specs/system/data-model.md:15-27  ### 1.1 The application data directory
@@ -2192,7 +2335,7 @@ specs/system/data-model.md:63-75  ### 2.1 Abstract interface
 specs/system/data-model.md:77-81  ### 2.2 Filters and sorts
 specs/system/data-model.md:83-91  ### 2.3 Secret handling (`CryptoService`)
 specs/system/data-model.md:93-99  ### 2.4 Concurrency and atomicity
-specs/system/data-model.md:101-790  ## 3. Collections
+specs/system/data-model.md:101-807  ## 3. Collections
 specs/system/data-model.md:128-218  ### 3.1 `connections` — datasources
 specs/system/data-model.md:220-248  ### 3.2 `settings` — LLM settings
 specs/system/data-model.md:239-248  #### 3.2.1 `settings` document `ui-preferences`
@@ -2206,80 +2349,85 @@ specs/system/data-model.md:385-407  #### 3.4.4 `PanelItem`, `WorkflowState` and 
 specs/system/data-model.md:409-418  ### 3.5 `datasource_inventories`
 specs/system/data-model.md:420-437  ### 3.6 `verified_queries`
 specs/system/data-model.md:439-457  ### 3.7 `metrics`
-specs/system/data-model.md:459-490  ### 3.8 `eval_runs`
-specs/system/data-model.md:492-521  ### 3.9 `ontology_items`
-specs/system/data-model.md:523-556  ### 3.10 `agents` — user agents
-specs/system/data-model.md:559-573  ### 3.10.1 `skills` — in-app skills
-specs/system/data-model.md:575-587  ### 3.10.2 `skill_overrides` — built-in skills edited in the app
-specs/system/data-model.md:589-599  ### 3.10.3 `agent_prompt_overrides` — built-in agents' system prompts edited in the app
-specs/system/data-model.md:601-603  ### 3.11 Deep-analysis jobs (removed 2026-11-12)
-specs/system/data-model.md:605-610  ### 3.12 Other non-persisted data
-specs/system/data-model.md:612-639  ### 3.13 Relationships and referential rules
-specs/system/data-model.md:641-648  ### 3.14 Ownership (legacy `ownerId`)
-specs/system/data-model.md:650-652  ### 3.15 `readiness_reports` (removed 2026-11-26)
-specs/system/data-model.md:654-697  ### 3.16 `workflow_runs` — workflow runs
-specs/system/data-model.md:699-713  ### 3.17 `workflow_run_node_chats` — node chats
-specs/system/data-model.md:715-741  ### 3.18 `artifacts` — saved artifacts
-specs/system/data-model.md:743-745  ### 3.19 `site_signins` (removed 2026-11-26)
-specs/system/data-model.md:747-762  ### 3.20 `conversation_exports` — conversation exports
-specs/system/data-model.md:764-790  ### 3.21 `readiness_assessments` — data-readiness assessments
-specs/system/data-model.md:792-932  ## 4. Files on disk
-specs/system/data-model.md:796-816  ### 4.1 Workspace layout
-specs/system/data-model.md:818-836  ### 4.2 Visual version directory
-specs/system/data-model.md:838-853  ### 4.3 `manifest.json`
-specs/system/data-model.md:855-908  ### 4.4 Visual spec (`spec.json`, schema v1)
-specs/system/data-model.md:910-914  ### 4.5 Reports
-specs/system/data-model.md:916-918  ### 4.6 No skills in workspaces
-specs/system/data-model.md:920-922  ### 4.8 Old user skill folder
-specs/system/data-model.md:924-932  ### 4.7 Legacy visual layout
-specs/system/data-model.md:934-944  ## 5. Agent memory
-specs/system/data-model.md:946-984  ## 6. Migrations
-specs/system/data-model.md:986-988  ## 7. External databases
-specs/system/data-model.md:990-1001  ## Open questions, gaps and discrepancies
+specs/system/data-model.md:459-507  ### 3.8 `eval_runs`
+specs/system/data-model.md:509-538  ### 3.9 `ontology_items`
+specs/system/data-model.md:540-573  ### 3.10 `agents` — user agents
+specs/system/data-model.md:576-590  ### 3.10.1 `skills` — in-app skills
+specs/system/data-model.md:592-604  ### 3.10.2 `skill_overrides` — built-in skills edited in the app
+specs/system/data-model.md:606-616  ### 3.10.3 `agent_prompt_overrides` — built-in agents' system prompts edited in the app
+specs/system/data-model.md:618-620  ### 3.11 Deep-analysis jobs (removed 2026-11-12)
+specs/system/data-model.md:622-627  ### 3.12 Other non-persisted data
+specs/system/data-model.md:629-656  ### 3.13 Relationships and referential rules
+specs/system/data-model.md:658-665  ### 3.14 Ownership (legacy `ownerId`)
+specs/system/data-model.md:667-669  ### 3.15 `readiness_reports` (removed 2026-11-26)
+specs/system/data-model.md:671-714  ### 3.16 `workflow_runs` — workflow runs
+specs/system/data-model.md:716-730  ### 3.17 `workflow_run_node_chats` — node chats
+specs/system/data-model.md:732-758  ### 3.18 `artifacts` — saved artifacts
+specs/system/data-model.md:760-762  ### 3.19 `site_signins` (removed 2026-11-26)
+specs/system/data-model.md:764-779  ### 3.20 `conversation_exports` — conversation exports
+specs/system/data-model.md:781-807  ### 3.21 `readiness_assessments` — data-readiness assessments
+specs/system/data-model.md:809-1121  ## 4. Files on disk
+specs/system/data-model.md:813-833  ### 4.1 Workspace layout
+specs/system/data-model.md:835-853  ### 4.2 Visual version directory
+specs/system/data-model.md:855-870  ### 4.3 `manifest.json`
+specs/system/data-model.md:872-925  ### 4.4 Visual spec (`spec.json`, schema v1)
+specs/system/data-model.md:927-931  ### 4.5 Reports
+specs/system/data-model.md:933-935  ### 4.6 No skills in workspaces
+specs/system/data-model.md:937-943  ### 4.7 Legacy visual layout
+specs/system/data-model.md:945-947  ### 4.8 Old user skill folder
+specs/system/data-model.md:949-1037  ### 4.9 Eval question bank files (bundled, read-only)
+specs/system/data-model.md:1039-1054  ### 4.10 Sample fixture data: seeds, planted facts and dumps
+specs/system/data-model.md:1056-1121  ### 4.11 Eval price table (bundled, read-only)
+specs/system/data-model.md:1123-1133  ## 5. Agent memory
+specs/system/data-model.md:1135-1175  ## 6. Migrations
+specs/system/data-model.md:1177-1179  ## 7. External databases
+specs/system/data-model.md:1181-1192  ## Open questions, gaps and discrepancies
 
 specs/system/delivery.md:7-60  ## 1. Electron single-app delivery
 specs/system/delivery.md:25-27  ### Why `--base-href ./`
 specs/system/delivery.md:29-36  ### Data directory and secret
 specs/system/delivery.md:38-42  ### Dev and branding helpers
 specs/system/delivery.md:44-60  ### Brands (ADR-0045)
-specs/system/delivery.md:62-165  ## 2. npm scripts
+specs/system/delivery.md:62-233  ## 2. npm scripts
 specs/system/delivery.md:64-85  ### `frontend/package.json`
-specs/system/delivery.md:87-110  ### `backend/package.json`
-specs/system/delivery.md:112-124  ### Repo scripts (`scripts/`, no root `package.json`)
-specs/system/delivery.md:126-146  ### Local run recipes
-specs/system/delivery.md:148-154  ### DuckDB's `excel` extension (ADR-0052, roadmap 1.31.2)
-specs/system/delivery.md:156-165  ### Verification gate (what must be green before a change ships)
-specs/system/delivery.md:167-200  ## 3. Desktop packaging (electron-builder)
-specs/system/delivery.md:202-242  ## 4. The web app as an npm package
-specs/system/delivery.md:244-349  ## 5. Versioning and releases
-specs/system/delivery.md:250-264  ### `version-on-merge.yml` — Version on merge
-specs/system/delivery.md:266-286  ### `build-desktop.yml` — Build desktop installers
-specs/system/delivery.md:288-297  ### `publish-npm.yml` — Publish npm package
-specs/system/delivery.md:299-314  ### `spec-checks.yml` — Spec checks
-specs/system/delivery.md:316-349  ### Branch rulesets on `main`
-specs/system/delivery.md:320-325  #### "main: specs match the code"
-specs/system/delivery.md:327-345  #### "main: PR approval, admin may merge without"
-specs/system/delivery.md:347-349  #### Both rulesets
-specs/system/delivery.md:351-379  ## 6. Docker Compose: the World Cup sample database and the observability profile
-specs/system/delivery.md:367-379  ### Observability profile (opt-in)
-specs/system/delivery.md:381-397  ## 7. Running a second instance (worktrees and parallel runs)
-specs/system/delivery.md:399-414  ## 8. The product page (`site/`)
-specs/system/delivery.md:416-477  ## 9. Claude Code mods (`.claude/mods/`)
-specs/system/delivery.md:429-477  ### `workflow-steps`
-specs/system/delivery.md:479-526  ## 10. Claude Code project skills (`.claude/skills/`)
-specs/system/delivery.md:528-537  ## 11. Claude Code tools (`.claude/tools/`)
-specs/system/delivery.md:539-558  ## 12. Claude Code agents (`.claude/agents/`)
-specs/system/delivery.md:560-621  ## 13. Deterministic QA (`scripts/qa.mjs`)
+specs/system/delivery.md:87-117  ### `backend/package.json`
+specs/system/delivery.md:119-131  ### Repo scripts (`scripts/`, no root `package.json`)
+specs/system/delivery.md:133-181  ### The fixture REST API: switches, variants and setup
+specs/system/delivery.md:183-190  ### Improvement loop
+specs/system/delivery.md:192-212  ### Local run recipes
+specs/system/delivery.md:214-220  ### DuckDB's `excel` extension (ADR-0052, roadmap 1.31.2)
+specs/system/delivery.md:222-233  ### Verification gate (what must be green before a change ships)
+specs/system/delivery.md:235-268  ## 3. Desktop packaging (electron-builder)
+specs/system/delivery.md:270-310  ## 4. The web app as an npm package
+specs/system/delivery.md:312-417  ## 5. Versioning and releases
+specs/system/delivery.md:318-332  ### `version-on-merge.yml` — Version on merge
+specs/system/delivery.md:334-354  ### `build-desktop.yml` — Build desktop installers
+specs/system/delivery.md:356-365  ### `publish-npm.yml` — Publish npm package
+specs/system/delivery.md:367-382  ### `spec-checks.yml` — Spec checks
+specs/system/delivery.md:384-417  ### Branch rulesets on `main`
+specs/system/delivery.md:388-393  #### "main: specs match the code"
+specs/system/delivery.md:395-413  #### "main: PR approval, admin may merge without"
+specs/system/delivery.md:415-417  #### Both rulesets
+specs/system/delivery.md:419-447  ## 6. Docker Compose: the World Cup sample database and the observability profile
+specs/system/delivery.md:435-447  ### Observability profile (opt-in)
+specs/system/delivery.md:449-466  ## 7. Running a second instance (worktrees and parallel runs)
+specs/system/delivery.md:468-483  ## 8. The product page (`site/`)
+specs/system/delivery.md:485-546  ## 9. Claude Code mods (`.claude/mods/`)
+specs/system/delivery.md:498-546  ### `workflow-steps`
+specs/system/delivery.md:548-596  ## 10. Claude Code project skills (`.claude/skills/`)
+specs/system/delivery.md:598-611  ## 11. Claude Code tools (`.claude/tools/`)
+specs/system/delivery.md:613-632  ## 12. Claude Code agents (`.claude/agents/`)
+specs/system/delivery.md:634-695  ## 13. Deterministic QA (`scripts/qa.mjs`)
 
 specs/system/tech-stack.md:7-15  ## Languages and runtime
 specs/system/tech-stack.md:17-42  ## Frontend (`frontend/`)
 specs/system/tech-stack.md:44-86  ## Backend (`backend/`)
-specs/system/tech-stack.md:88-182  ## Code layout
+specs/system/tech-stack.md:88-184  ## Code layout
 specs/system/tech-stack.md:90-99  ### Repository
 specs/system/tech-stack.md:101-140  ### Frontend: feature-based
-specs/system/tech-stack.md:142-182  ### Backend: feature-based modules
-specs/system/tech-stack.md:184-208  ## Test layout
-specs/system/tech-stack.md:210-224  ## To rebuild on another stack
+specs/system/tech-stack.md:142-184  ### Backend: feature-based modules
+specs/system/tech-stack.md:186-233  ## Test layout
+specs/system/tech-stack.md:235-249  ## To rebuild on another stack
 
 specs/system/ui.md:9-137  ## 1. App shell
 specs/system/ui.md:11-18  ### 1.1 Window

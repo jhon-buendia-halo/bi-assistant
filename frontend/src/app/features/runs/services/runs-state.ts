@@ -128,7 +128,7 @@ export class RunsState {
         this.opening = null;
         this.loadingRun.set(false);
         if (isConversationalAgentWorkflow(run.workflowId)) {
-          // A conversation with an agent (agents-evals R115): its own page.
+          // A conversation with an agent (agents-evals R267): its own page.
           this.agentsNav.openConversation(
             agentKeyOfBinding(run.workflowId),
             run.id,

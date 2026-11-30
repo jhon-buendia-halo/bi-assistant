@@ -27,6 +27,7 @@ const WORLD_CUP_EVAL_TABLES = [
   'players',
   'goals',
   'match_team_statistics',
+  'disciplinary_events',
   'v_match_results',
   'v_player_goal_totals',
 ];
@@ -180,10 +181,10 @@ test.describe('Feature: Agent quality', () => {
     });
     await scenarioStep(
       page,
-      'Then Elena\'s pass rate chip reads "<passed>/1 · <rate> %"',
+      'Then Elena\'s eval questions read "1 question · 1 answer"',
       async () => {
-        await expect(page.getByTestId('agent-quality-pass-insights-lead')).toContainText(
-          /^\d\/1 · \d+%$/,
+        await expect(page.getByTestId('agent-quality-pass-insights-lead')).toHaveText(
+          '1 question · 1 answer',
         );
       },
     );

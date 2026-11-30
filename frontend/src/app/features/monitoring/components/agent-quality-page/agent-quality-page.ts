@@ -15,9 +15,10 @@ import {
   formatDuration,
   formatErrorRate,
   formatLastEval,
-  formatPassRate,
+  formatPass3Count,
   formatPerQuestion,
   formatPercent,
+  formatVolume,
   qualityTone,
   toQualityQuery,
 } from '../../models/agent-quality.model';
@@ -48,7 +49,8 @@ export class AgentQualityPage {
   readonly formatDuration = formatDuration;
   readonly formatErrorRate = formatErrorRate;
   readonly formatLastEval = formatLastEval;
-  readonly formatPassRate = formatPassRate;
+  readonly formatPass3Count = formatPass3Count;
+  readonly formatVolume = formatVolume;
   readonly formatPerQuestion = formatPerQuestion;
   readonly formatPercent = formatPercent;
   readonly tone = qualityTone;

@@ -4,7 +4,9 @@ import { RequestContext } from '@mastra/core/request-context';
 import type { MastraScorer } from '@mastra/core/evals';
 import type { Agent } from '@mastra/core/agent';
 import { resolveAgentModelConfig } from '../model-resolver';
-import { providerOptionsFor } from '../model-compat';
+import { modelIdOf, providerOptionsFor } from '../model-compat';
+import { USAGE_SINK_CONTEXT_KEY } from '../usage-sink';
+import type { UsageSink } from '../usage-sink';
 import {
   evalJudgeAgent,
   evalJudgeOutputSchema,
@@ -17,12 +19,42 @@ import { TURN_QUESTION_CONTEXT_KEY } from '../tools/turn-context';
 import { getDatasetToolServices } from '../tool-services';
 import type { DatasetSnapshot } from '../tool-services';
 import { knowledgeContext } from '../context-blocks';
-import { runResultSetCheck } from './result-set-check';
-import type { ResultSetCheckOptions } from './result-set-check';
 import {
-  assistantEvalDatasetError,
-  evalFixture,
-} from './assistant-eval-datasets';
+  AGENT_TOOLS_CONTEXT_KEY,
+  isFullSelection,
+  type OptionalAgentTool,
+} from '../agent-tools';
+import { caseReferenceRunner, runResultSetCheck } from './result-set-check';
+import type { ResultSetCheckOptions } from './result-set-check';
+import { workflowStepChecks } from './workflow-step-checks';
+import type { CaseExpectations } from './workflow-step-checks';
+import type { EvalCategory, EvalCriterion, EvalSplit } from './eval-set-files';
+import {
+  JUDGE_OFF,
+  JUDGE_OFF_REASON,
+  judgeCriterion,
+  shouldJudge,
+} from './judge-option';
+import type { EvalJudgeSetting } from './judge-option';
+import { questionStatus } from './eval-summary';
+import type { EvalStatus } from './eval-summary';
+import { recordUsage } from './eval-usage';
+import type { ModelUsageEntry } from './eval-usage';
+import type {
+  EvalMemoryRecord,
+  MemoryCheckSpec,
+  TeachSignal,
+} from './memory-case';
+import {
+  forgetScope,
+  listenMemoryUsage,
+  recallForProbe,
+  scoreMemoryChecks,
+  teachMemory,
+} from './eval-memory';
+import type { EvalAttemptMemory, ProbeRecall } from './eval-memory';
+import { costUsdOf } from './eval-attempts';
+import { evalFixture } from './assistant-eval-datasets';
 import type { SampleFixture } from '../../modules/testing-data/fixtures/registry';
 import {
   synthesizeToolOnlyTurn,
@@ -43,13 +75,21 @@ import {
  * when it also held the assistant's sets, which run on Elena now
  * (`insights-lead-data.evals.ts`).
  *
- * Each case runs with the datasets it may query on its requestContext, so
- * the agent resolves its entities from them as a session's turn would.
+ * The questions are data: one JSON file per question bank under `./sets/`,
+ * loaded and checked by `./eval-set-files.ts` (ADR-0015). They are grouped into
+ * sets, one per bundled sample and datasource kind, and every expected
+ * substring in them is a fact that is actually in that sample's data — a check
+ * failing means the agent got it wrong, not that the fixture drifted. The RFP
+ * Builder's set (`rfp.evals.ts`) stays TypeScript: its custom checks are code.
+ *
+ * The assistant resolves its entities from the session's datasets via
+ * requestContext, so each case carries the dataset it is allowed to query.
  */
 
 /**
  * `runEvals` keys its scores by scorer id, so two scorers of the same kind in
- * one case would collide — a case uses each built-in check type at most once.
+ * one case would collide — the set loader refuses a check type used twice in
+ * one case, and each custom check has an id of its own.
  */
 export interface AssistantEvalCase {
   /** Short id used when reporting per-question scores. */
@@ -58,6 +98,11 @@ export interface AssistantEvalCase {
   /** What the question is probing for, for the run report. */
   intent: string;
   scorers: MastraScorer<any, any, any, any>[];
+  /**
+   * The criterion each scorer measures (agents-evals R125, R146), one entry
+   * per scorer in the same order; `undefined` where a check names none.
+   */
+  checkCriteria?: (EvalCriterion | undefined)[];
   /**
    * Trusted SQL against the eval datasource whose live result set is the
    * reference answer. When present, `runAssistantEvalCase` compares it
@@ -69,12 +114,26 @@ export interface AssistantEvalCase {
   expectedSql?: string;
   resultSetOptions?: ResultSetCheckOptions;
   /**
+   * What the case expects of the run, read from its `askedClarification`
+   * and `builtVisual` checks: the workflow's step checks judge Plan and
+   * Build visual by it (agents-evals R259).
+   */
+  expects?: CaseExpectations;
+  /**
    * A natural-language grading rubric for cases where a regex/text check on
    * the final answer would be too brittle (clarification quality, refusal
-   * quality). When present, `runAssistantEvalCase` scores it with the LLM
-   * judge (`../agents/eval-judge.agent`) as an additional check.
+   * quality, whether a visual plausibly answers the request). When present,
+   * `runAssistantEvalCase` scores it with the LLM judge
+   * (`../agents/eval-judge.agent`) as an additional check — when the run's
+   * judge option allows it; otherwise the check is not scored (R145).
    */
   judgeRubric?: string;
+  /**
+   * Run the case with this tool selection, as a session bound to a user
+   * agent would (agents.md 2.1, 4.2). Omitted = every tool. A set file
+   * names it `agentTools` too.
+   */
+  agentTools?: OptionalAgentTool[];
   /**
    * Deterministic checks the built-in ones cannot express: tool arguments,
    * the order of particular calls, or state read back after the run. Each
@@ -82,6 +141,27 @@ export interface AssistantEvalCase {
    * built-in checks share one id per kind, see above).
    */
   customChecks?: EvalCustomCheck[];
+  /** The case's primary category (research 2.6); never graded. */
+  category?: EvalCategory;
+  /** `dev`, or `held-out` for cases kept out of prompt tuning. */
+  split?: EvalSplit;
+  /** Free labels such as `ties`, `control` or `rest:paging`. */
+  tags?: string[];
+  /** Why the case exists and what it guards; for people, never graded. */
+  notes?: string;
+  /**
+   * A memory case only (agents-evals R234): the signals stored before the
+   * question, which is the probe's; the other fields above are the probe's
+   * too.
+   */
+  teach?: TeachSignal[];
+  /** A memory case only: the probe's trap query, for the validator (R237). */
+  trapSql?: string;
+  /**
+   * A memory case only: the checks of R241 to R243, scored after the
+   * result-set check from the attempt's memory record, in file order.
+   */
+  memoryChecks?: MemoryCheckSpec[];
   /**
    * The frozen input of a case whose target calls one model function
    * (`isolatedCallTarget`, agents.md 8.1): exactly what the call receives,
@@ -210,6 +290,20 @@ export interface EvalTarget {
     evalCase: AssistantEvalCase,
     input: Omit<EvalOrientationInput, 'requestContext' | 'vars'>,
   ): Promise<string | PreparedEvalQuestion>;
+  /**
+   * Why a case cannot run on this target as written, or undefined
+   * (agents-evals R256): a case that takes away a capability the target
+   * cannot drop. Such a case is not scored, with no model call, and a
+   * comparison across targets leaves it out of both sides.
+   */
+  notApplicable?(evalCase: AssistantEvalCase): string | undefined;
+  /**
+   * A whole-workflow target whose step outputs (`EvalRunDetails.steps`)
+   * the runner scores with the workflow step checks (agents-evals R259 to
+   * R261): diagnostic checks of the `step` layer that never change a
+   * question's verdict.
+   */
+  scoresWorkflowSteps?: boolean;
   /** Clean-up after each case (passed, failed or thrown). Never throws. */
   afterCase?(datasets: string[]): Promise<void>;
   /** Clean-up once a run's cases are done (or it failed). Never throws. */
@@ -232,8 +326,8 @@ export interface EvalToolCall {
   error?: string;
 }
 
-/** One scorer's verdict on a question, with why it landed there. */
-export interface EvalCheckResult {
+/** What a check produces before the runner gives it a status. */
+export interface ScoredCheckResult {
   id: string;
   /** The scorer's own description, e.g. 'Checks if output includes "X"'. */
   description: string;
@@ -243,10 +337,28 @@ export interface EvalCheckResult {
   reason?: string;
 }
 
-/** Outcome of one question. */
+/** One check's verdict on a question, with why it landed there. */
+export interface EvalCheckResult extends ScoredCheckResult {
+  /** `not-scored` only for a judge check the run did not call (R146). */
+  status: EvalStatus;
+  /** The criterion the check measures, when it has one (R146). */
+  criterion?: string;
+}
+
+/**
+ * Outcome of one question: of one attempt as `runAssistantEvalCase` returns
+ * it, and of all its attempts once `foldAttempts` (pass^k, R211) has folded
+ * them. With more than one attempt, the scores, checks, answer, tool calls,
+ * error and duration are the representative attempt's.
+ */
 export interface AssistantEvalCaseResult {
   id: string;
+  /** The question as sent, after any setup the target's case needed. */
   question: string;
+  /** The case's category (R147); absent on runs saved before BA-184. */
+  category?: string;
+  /** The case's split (R215); `dev` for a case that names none. */
+  split: EvalSplit;
   /** Score per scorer id, 0..1. Empty when the run threw. */
   scores: Record<string, number>;
   /** Per-check verdicts, in the order the case declares them. */
@@ -255,12 +367,49 @@ export interface AssistantEvalCaseResult {
   answer: string;
   /** The tool calls the agent made, in order — the executed process. */
   toolCalls: EvalToolCall[];
-  /** True when every scorer scored 1. */
+  /** Passed, failed or not scored (R147). */
+  status: EvalStatus;
+  /** True exactly when `status` is `passed`: a not-scored question is not. */
   passed: boolean;
   /** Set when the agent run itself failed (connection, model, tool crash). */
   error?: string;
   /** Wall time for the question, in milliseconds. */
   durationMs: number;
+  /** The attempts that passed, and the attempts made (R211). */
+  passes: number;
+  runs: number;
+  /** Some attempts passed and some failed; the question counts as failed. */
+  flaky: boolean;
+  /** Every attempt in order; only when `runs` is above 1. */
+  attempts?: EvalAttempt[];
+  /** Tokens per agent and model, over every attempt (R219). */
+  usage?: ModelUsageEntry[];
+  /** US dollars over every attempt; `null` when not priced (R221). */
+  costUsd?: number | null;
+  /**
+   * Under a memory arm, the representative attempt's memory record (R240);
+   * absent under `none` and on runs saved before the option.
+   */
+  memory?: EvalMemoryRecord;
+}
+
+/** One attempt of a question (R210), as a result's `attempts` holds it. */
+export interface EvalAttempt {
+  /** 1-based. */
+  attempt: number;
+  status: EvalStatus;
+  passed: boolean;
+  scores: Record<string, number>;
+  checkResults: EvalCheckResult[];
+  answer: string;
+  toolCalls: EvalToolCall[];
+  error?: string;
+  durationMs: number;
+  /** This attempt's tokens alone, and their cost (`null`: not priced). */
+  usage: ModelUsageEntry[];
+  costUsd: number | null;
+  /** Under a memory arm, this attempt's memory record (R240). */
+  memory?: EvalMemoryRecord;
 }
 
 /** Tool payloads can be whole result sets; keep the trace readable. */
@@ -490,11 +639,16 @@ export function fixtureForCases(
 
 /**
  * requestContext scoping the agent to the eval datasets, as a session would,
- * with the question as the turn's (`turn-question`, which monitoring reads).
+ * with the question as the turn's (`turn-question`, which monitoring reads),
+ * the case's tool selection and the attempt's usage sink, which the SQL
+ * fixer and the tool-only synthesis report their model calls to (agents.md
+ * 8.3). The sink is not part of any prompt.
  */
 function evalRequestContext(
   datasets: string[],
   question: string,
+  agentTools: readonly OptionalAgentTool[] | undefined,
+  usageSink: UsageSink,
   /** The eval run's job id; marks the case's traffic in the trace store (ADR-0054). */
   evalRunId?: string,
 ): RequestContext {
@@ -502,6 +656,12 @@ function evalRequestContext(
   if (evalRunId) requestContext.set(EVAL_RUN_CONTEXT_KEY, evalRunId);
   requestContext.set(DATASETS_CONTEXT_KEY, datasets);
   requestContext.set(TURN_QUESTION_CONTEXT_KEY, question);
+  // The case's tool selection, as a session bound to a user agent carries
+  // it (agents.md 4.2); none when the case keeps every tool.
+  if (agentTools && !isFullSelection(agentTools)) {
+    requestContext.set(AGENT_TOOLS_CONTEXT_KEY, [...agentTools]);
+  }
+  requestContext.set(USAGE_SINK_CONTEXT_KEY, usageSink);
   return requestContext;
 }
 
@@ -547,6 +707,21 @@ function parseJsonObject(text: string | undefined): unknown {
 
 /** Scorer id for the LLM-judge check, shown in the report's checks table. */
 const LLM_JUDGE_CHECK_ID = 'llm-judge';
+
+/** The one check of a case its target cannot run (R256). */
+export const NOT_APPLICABLE_CHECK_ID = 'not-applicable';
+
+/** A scored check with its status from its verdict, and its criterion. */
+function withStatus(
+  check: ScoredCheckResult,
+  criterion: string | undefined,
+): EvalCheckResult {
+  return {
+    ...check,
+    status: check.passed ? 'passed' : 'failed',
+    ...(criterion !== undefined ? { criterion } : {}),
+  };
+}
 
 /**
  * The judge's prompt (agents.md 8.1): the question, the rubric, the context
@@ -601,10 +776,12 @@ export function judgePrompt(
 /**
  * Score a case's tool calls + final answer against its `judgeRubric` with
  * one structured-output `generate` call on `evalJudgeAgent` (same configured
- * model the assistant runs on, via `resolveAgentModel`). Returns `undefined`
- * when the case has no rubric. A judge that errors or returns unparseable
- * JSON scores 0 rather than crashing the run — the run's other checks and
- * remaining cases must still complete.
+ * model the assistant runs on, via `resolveAgentModelConfig`). Returns
+ * `undefined` when the case has no rubric. A judge that errors or returns
+ * unparseable JSON scores 0 rather than crashing the run — the run's other
+ * checks and remaining cases must still complete. The judge's call is
+ * reported to `usageSink` (R219): its result, or none when the call threw,
+ * which counts as a call that reported no tokens.
  */
 async function runJudgeCheck(
   evalCase: AssistantEvalCase,
@@ -616,11 +793,13 @@ async function runJudgeCheck(
   history: EvalHistoryMessage[] = [],
   /** What the target reports the assistant was given (`judgeContext`). */
   context?: string,
+  usageSink?: UsageSink,
   /** The case's request context, so the judge's spans carry the eval marker. */
   requestContext?: RequestContext,
-): Promise<EvalCheckResult | undefined> {
+): Promise<ScoredCheckResult | undefined> {
   if (!evalCase.judgeRubric) return undefined;
   const description = `LLM judge: ${evalCase.judgeRubric}`;
+  let called = false;
   try {
     const prompt = judgePrompt(
       evalCase,
@@ -631,21 +810,27 @@ async function runJudgeCheck(
       context,
     );
 
+    // Deterministic-ish grading: low temperature where the provider
+    // supports it, via providerOptions rather than a top-level field the
+    // structured-output call overload does not accept.
+    const providerOptions = providerOptionsFor(
+      await resolveAgentModelConfig(),
+      {
+        temperature: 0,
+      },
+    );
+    called = true;
     const result = await evalJudgeAgent.generate(prompt, {
       maxSteps: 1,
       toolChoice: 'none',
       requestContext,
-      // Deterministic-ish grading: low temperature where the provider
-      // supports it, via providerOptions rather than a top-level field the
-      // structured-output call overload does not accept.
-      providerOptions: providerOptionsFor(await resolveAgentModelConfig(), {
-        temperature: 0,
-      }),
+      providerOptions,
       structuredOutput: {
         schema: evalJudgeOutputSchema,
         jsonPromptInjection: 'inline',
       },
     });
+    usageSink?.('judge', result);
     const parsed = evalJudgeOutputSchema.safeParse(
       (result as { object?: unknown }).object ??
         parseJsonObject((result as { text?: string }).text),
@@ -667,6 +852,7 @@ async function runJudgeCheck(
       reason: parsed.data.pass ? undefined : parsed.data.reason,
     };
   } catch (err) {
+    if (called) usageSink?.('judge', undefined);
     return {
       id: LLM_JUDGE_CHECK_ID,
       description,
@@ -678,9 +864,96 @@ async function runJudgeCheck(
 }
 
 /**
- * Run one question. Each case is its own `runEvals` call because `runEvals`
- * keys and averages scores across the data items of a single call — one call
- * for all ten questions would collapse them into one set of numbers.
+ * The judge check of a case with a rubric (R145, R146): the judge's verdict
+ * when the run's option lets it grade this case's category, else a not-scored
+ * check, with no model call. Its criterion follows the case's category.
+ */
+async function judgeCheckFor(
+  evalCase: AssistantEvalCase,
+  judge: Readonly<EvalJudgeSetting>,
+  answer: string,
+  toolCalls: EvalToolCall[],
+  question: string,
+  history: EvalHistoryMessage[],
+  /** What the target reports the assistant was given (`judgeContext`). */
+  context?: string,
+  usageSink?: UsageSink,
+  /** The case's request context, so the judge's spans carry the eval marker. */
+  requestContext?: RequestContext,
+): Promise<EvalCheckResult | undefined> {
+  if (!evalCase.judgeRubric) return undefined;
+  const criterion = judgeCriterion(evalCase.category);
+  if (!shouldJudge(judge, evalCase.category)) {
+    return {
+      id: LLM_JUDGE_CHECK_ID,
+      description: `LLM judge: ${evalCase.judgeRubric}`,
+      score: 0,
+      passed: false,
+      status: 'not-scored',
+      reason: JUDGE_OFF_REASON,
+      criterion,
+    };
+  }
+  const check = await runJudgeCheck(
+    evalCase,
+    answer,
+    toolCalls,
+    question,
+    history,
+    context,
+    usageSink,
+    requestContext,
+  );
+  return check ? withStatus(check, criterion) : undefined;
+}
+
+/** What one attempt needs to know about the run it belongs to. */
+export interface EvalAttemptOptions {
+  /**
+   * The router id of the model the run's agent runs on (`EvalRunView.model`),
+   * recorded for every call whose producer names no model (R219). Resolved
+   * for the attempt when omitted.
+   */
+  model?: string;
+  /**
+   * Under a memory arm, the arm's store and this attempt's scope (agents.md
+   * 8.3, *Memory arms*): the attempt teaches, recalls before the probe,
+   * records its memory and deletes its scope. Absent under `none`: no store
+   * is read or written, and the memory checks score an empty record.
+   */
+  memory?: EvalAttemptMemory;
+  /**
+   * The eval run's job id: the trace marker (ADR-0054). The whole attempt
+   * runs in the run's scope (`inEvalRun`), so every span any model call of
+   * it starts is marked, whatever request context the target's own code
+   * builds; it is also set on the attempt's request context.
+   */
+  evalRunId?: string;
+}
+
+/**
+ * The router id of the model the evaluated agent runs on now
+ * (`openai/gpt-4o-mini`), as a run records it (R22, R219); undefined when it
+ * cannot be resolved, which never fails a run.
+ */
+export async function evalRunModel(): Promise<string | undefined> {
+  try {
+    const config = await resolveAgentModelConfig();
+    return config ? modelIdOf(config) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Run one question once: one attempt (R210). Each case is its own `runEvals`
+ * call because `runEvals` keys and averages scores across the data items of
+ * a single call — one call for all ten questions would collapse them into
+ * one set of numbers. The result is the attempt's alone (`runs` 1), with the
+ * tokens of every model call made for it (R219); `runCaseAttempts` folds a
+ * question's attempts. Under a memory arm (`options.memory`) the attempt
+ * first teaches the case's signals, then probes with what its scope recalls,
+ * and its scope is deleted whatever happened (R238 to R240).
  */
 /**
  * The scorer of a case with custom checks only: it passes every answer, so
@@ -697,31 +970,29 @@ export function runAssistantEvalCase(
   target: EvalTarget,
   /**
    * The curated-knowledge system block (`OntologyService.definitionBlock`)
-   * for these datasets, sent when the target `sendsKnowledge`. Both callers
-   * (`EvalRunsService`, the CLI in `run-evals.ts`) populate this from
-   * `OntologyService`; omitted (or empty) when neither wires one in.
+   * for these datasets, sent when the target `sendsKnowledge`.
+   * `EvalRunsService`, which runs the suite for the app and the CLI,
+   * populates this from `OntologyService`; omitted (or empty) when no
+   * caller wires one in.
    */
   knowledgeBlock?: string,
-  /**
-   * The eval run's job id: the trace marker (ADR-0054). The whole case runs
-   * in the run's scope (`inEvalRun`), so every span any model call of it
-   * starts is marked, whatever request context the target's own code builds;
-   * it is also set on the case's request context.
-   */
-  evalRunId?: string,
+  /** The run's judge option (R144); off unless the caller says otherwise. */
+  judge: Readonly<EvalJudgeSetting> = JUDGE_OFF,
+  options: EvalAttemptOptions = {},
 ): Promise<AssistantEvalCaseResult> {
-  return inEvalRun(evalRunId, () =>
-    runCaseInScope(evalCase, datasets, knowledgeBlock, target, evalRunId),
+  return inEvalRun(options.evalRunId, () =>
+    runCaseInScope(evalCase, datasets, knowledgeBlock, target, judge, options),
   );
 }
 
-/** `runAssistantEvalCase`, inside the run's scope. */
+/** `runAssistantEvalCase`, inside the run's scope (ADR-0054). */
 async function runCaseInScope(
   evalCase: AssistantEvalCase,
   datasets: string[],
   knowledgeBlock: string | undefined,
   target: EvalTarget,
-  evalRunId: string | undefined,
+  judge: Readonly<EvalJudgeSetting>,
+  options: EvalAttemptOptions,
 ): Promise<AssistantEvalCaseResult> {
   const startedAt = Date.now();
   // The question sent: the case's own, unless the target's setup fills it.
@@ -736,8 +1007,65 @@ async function runCaseInScope(
   let scorerPayloads: Record<string, any> = {};
   // Populated live via onStepFinish as the agent's own run executes.
   const turnRecords: ToolDataRecord[] = [];
+  // Every model call made for this attempt, by agent and model (R219). A
+  // producer that names no model ran on the run's.
+  const usage: ModelUsageEntry[] = [];
+  let runModel = options.model;
+  const usageSink: UsageSink = (agent, result, model) => {
+    try {
+      recordUsage(usage, agent, model ?? runModel, result);
+    } catch {
+      // Recording tokens never fails the attempt it measures.
+    }
+  };
+  // The agent's own generate: started, and whether its result was recorded.
+  let assistantCalled = false;
+  let assistantRecorded = false;
+  // Under a memory arm: the memory's own model calls are this attempt's
+  // (R245), and what its scope held and recalled is recorded (R240).
+  const memory = options.memory;
+  const stopMemoryUsage = memory ? listenMemoryUsage(memory, usage) : undefined;
+  let memoryRecord: EvalMemoryRecord | undefined;
+  /** The fields every attempt result carries, whatever happened. */
+  const attemptFields = (status: EvalStatus) => ({
+    id: evalCase.id,
+    question,
+    ...(evalCase.category !== undefined ? { category: evalCase.category } : {}),
+    split: evalCase.split ?? 'dev',
+    passes: status === 'passed' ? 1 : 0,
+    runs: 1,
+    flaky: false,
+  });
+
+  // A case this target cannot run as written (R256): not scored, no call.
+  const notApplicable = target.notApplicable?.(evalCase);
+  if (notApplicable) {
+    stopMemoryUsage?.();
+    return {
+      ...attemptFields('not-scored'),
+      scores: {},
+      checkResults: [
+        {
+          id: NOT_APPLICABLE_CHECK_ID,
+          description: 'The case applies to this target',
+          score: 0,
+          passed: false,
+          status: 'not-scored',
+          reason: notApplicable,
+        },
+      ],
+      answer: '',
+      toolCalls: [],
+      status: 'not-scored',
+      passed: false,
+      durationMs: 0,
+      usage: [],
+      costUsd: 0,
+    };
+  }
 
   try {
+    runModel ??= await evalRunModel();
     const datasetSnapshots =
       await getDatasetToolServices().getDatasets(datasets);
     if (target.prepareQuestion) {
@@ -753,17 +1081,44 @@ async function runCaseInScope(
         vars = prepared.vars ?? {};
       }
     }
-    const requestContext = evalRequestContext(datasets, question, evalRunId);
+    // The teach step, then what the scope holds (R239, R240): a teach the
+    // memory refuses fails the attempt before the probe.
+    if (memory) {
+      await teachMemory(memory, evalCase.teach, datasets);
+      memoryRecord = {
+        scope: memory.scope,
+        held: await memory.store.items(memory.scope),
+        recalled: [],
+      };
+    }
+    const requestContext = evalRequestContext(
+      datasets,
+      question,
+      evalCase.agentTools,
+      usageSink,
+      options.evalRunId,
+    );
     // The case itself, for a target that reads its frozen `input`.
     requestContext.set(EVAL_CASE_CONTEXT_KEY, evalCase);
     target.configureContext?.(requestContext);
+    // The probe recalls as a chat turn does, in parallel with the context.
+    const recall: Promise<ProbeRecall> | undefined = memory
+      ? recallForProbe(memory, question)
+      : undefined;
     const orientation = await target.orientation({
       datasets,
       snapshots: datasetSnapshots,
       requestContext,
       vars,
     });
+    const learned = recall ? await recall : undefined;
+    if (memoryRecord && learned) {
+      memoryRecord.recalled = learned.recalled;
+      if (learned.summary !== undefined) memoryRecord.summary = learned.summary;
+      memoryRecord.recallMs = learned.recallMs;
+    }
 
+    assistantCalled = true;
     const result = await runEvals({
       data: [
         {
@@ -785,12 +1140,25 @@ async function runCaseInScope(
       targetOptions: {
         maxSteps: ASSISTANT_MAX_STEPS,
         context: [
-          { role: 'system', content: orientation },
+          // An empty system message is refused before the model is called
+          // ("Invalid system message format"): a target with no orientation
+          // (Clara, Hannah, Nathan, Dana, Elena) sends none.
+          ...(orientation
+            ? [{ role: 'system' as const, content: orientation }]
+            : []),
           ...(target.sendsKnowledge ? knowledgeContext(knowledgeBlock) : []),
+          // The learned block after the knowledge block, as a chat turn
+          // sends it; none when nothing was recalled (R240).
+          ...(learned?.block
+            ? [{ role: 'system' as const, content: learned.block }]
+            : []),
         ],
         onStepFinish: (step: unknown) => captureStepRecords(step, turnRecords),
       },
       onItemComplete: ({ targetResult, scorerResults }) => {
+        // The agent's generate, every step included (`totalUsage`).
+        usageSink('assistant', targetResult);
+        assistantRecorded = true;
         answer = String(targetResult?.text ?? '');
         toolCalls = extractToolCalls(targetResult);
         rawToolCalls = extractRawToolCalls(targetResult).map((call) => ({
@@ -833,49 +1201,120 @@ async function runCaseInScope(
       scores[id] = typeof value === 'number' ? value : Number(value ?? 0);
     }
 
-    const checkResults: EvalCheckResult[] = evalCase.scorers.map((scorer) => {
-      const id = String(scorer.id ?? '');
-      const score = scores[id] ?? 0;
-      const passed = score === 1;
-      return {
-        id,
-        description: String(scorer.description ?? scorer.name ?? id),
-        score,
-        passed,
-        reason: passed ? undefined : checkReason(scorerPayloads[id]),
-      };
-    });
+    const checkResults: EvalCheckResult[] = evalCase.scorers.map(
+      (scorer, index) => {
+        const id = String(scorer.id ?? '');
+        const score = scores[id] ?? 0;
+        const passed = score === 1;
+        return withStatus(
+          {
+            id,
+            description: String(scorer.description ?? scorer.name ?? id),
+            score,
+            passed,
+            reason: passed ? undefined : checkReason(scorerPayloads[id]),
+          },
+          evalCase.checkCriteria?.[index],
+        );
+      },
+    );
 
     // Result-set comparison (Feature 1) — primary correctness signal for
     // cases with expectedSql, on top of the text/tool scorers above.
     // The agent's own records, else the whole run's (a whole-run target
     // streams no steps here; it hands its stored records back instead).
+    let referenceRows: Record<string, unknown>[] | undefined;
     const resultSetCheck = await runResultSetCheck(
       evalCase.expectedSql,
       datasets,
       datasetSnapshots,
       turnRecords.length ? turnRecords : (details.records ?? []),
       evalCase.resultSetOptions,
+      (rows) => {
+        referenceRows = rows;
+      },
     );
-    if (resultSetCheck) checkResults.push(resultSetCheck);
+    if (resultSetCheck) checkResults.push(withStatus(resultSetCheck, 'D1'));
 
-    // Custom checks: tool arguments, call order, state read back.
+    // The memory checks (R241 to R243), from the attempt's memory record, in
+    // file order; under `none` the record is empty.
+    if (evalCase.memoryChecks?.length) {
+      const runReference = caseReferenceRunner(datasets, datasetSnapshots);
+      checkResults.push(
+        ...(await scoreMemoryChecks({
+          checks: evalCase.memoryChecks,
+          teach: evalCase.teach ?? [],
+          record: memoryRecord,
+          toolCalls: rawToolCalls,
+          turnRecords,
+          referenceRows: async () =>
+            referenceRows ??
+            (evalCase.expectedSql && runReference
+              ? runReference(evalCase.expectedSql)
+              : []),
+          ...(runReference ? { runReference } : {}),
+          ...(evalCase.resultSetOptions
+            ? { resultSetOptions: evalCase.resultSetOptions }
+            : {}),
+        })),
+      );
+    }
+
+    // Custom checks: tool arguments, call order, state read back. They name
+    // no criterion.
     for (const check of evalCase.customChecks ?? []) {
       checkResults.push(
-        await runCustomCheck(check, {
-          answer,
-          toolCalls: rawToolCalls,
-          datasets,
-          vars,
-          details,
+        withStatus(
+          await runCustomCheck(check, {
+            answer,
+            toolCalls: rawToolCalls,
+            datasets,
+            vars,
+            details,
+          }),
+          undefined,
+        ),
+      );
+    }
+
+    // The workflow's step checks (R259 to R261), from the step outputs and
+    // the reference rows, after every check they read. Diagnostic: they
+    // never change the verdict (questionStatus leaves the step layer out).
+    if (target.scoresWorkflowSteps && details.steps) {
+      let stepReference = referenceRows;
+      if (!stepReference && evalCase.expectedSql) {
+        const runReference = caseReferenceRunner(datasets, datasetSnapshots);
+        try {
+          stepReference = runReference
+            ? await runReference(evalCase.expectedSql)
+            : undefined;
+        } catch {
+          stepReference = undefined;
+        }
+      }
+      checkResults.push(
+        ...workflowStepChecks({
+          steps: details.steps,
+          expects: evalCase.expects ?? {},
+          ...(evalCase.expectedSql
+            ? { expectedSql: evalCase.expectedSql }
+            : {}),
+          ...(stepReference ? { referenceRows: stepReference } : {}),
+          ...(evalCase.resultSetOptions
+            ? { resultSetOptions: evalCase.resultSetOptions }
+            : {}),
+          endedOnClarification: details.endedOnClarification === true,
+          checks: checkResults,
         }),
       );
     }
 
     // LLM-judge (Feature 2) — for cases where a regex/text check on the
-    // final answer would be too brittle.
-    const judgeCheck = await runJudgeCheck(
+    // final answer would be too brittle. Not called, and not scored, when
+    // the run's judge option leaves this case out (R145).
+    const judgeCheck = await judgeCheckFor(
       evalCase,
+      judge,
       answer,
       target.judgeTraceChars
         ? rawToolCalls.map((call) => ({
@@ -893,34 +1332,50 @@ async function runCaseInScope(
       question,
       history,
       details.judgeContext,
+      usageSink,
       requestContext,
     );
     if (judgeCheck) checkResults.push(judgeCheck);
 
+    const status = questionStatus(checkResults);
     return {
-      id: evalCase.id,
-      question,
+      ...attemptFields(status),
       scores,
       checkResults,
       answer,
       toolCalls,
-      passed:
-        checkResults.length > 0 && checkResults.every((check) => check.passed),
+      status,
+      passed: status === 'passed',
       durationMs: Date.now() - startedAt,
+      usage,
+      costUsd: costUsdOf(usage),
+      ...(memoryRecord ? { memory: memoryRecord } : {}),
     };
   } catch (err) {
+    // The generate threw before its result was recorded: a call whose
+    // tokens are unknown, never a free one (R219).
+    if (assistantCalled && !assistantRecorded) {
+      usageSink('assistant', undefined);
+    }
     return {
-      id: evalCase.id,
-      question,
+      ...attemptFields('failed'),
       scores: {},
       checkResults: [],
       answer,
       toolCalls,
+      status: 'failed',
       passed: false,
       error: err instanceof Error ? err.message : String(err),
       durationMs: Date.now() - startedAt,
+      usage,
+      costUsd: costUsdOf(usage),
+      ...(memoryRecord ? { memory: memoryRecord } : {}),
     };
   } finally {
+    // The attempt's usage is final once its result is built; then its scope
+    // is deleted, whatever happened (R238).
+    stopMemoryUsage?.();
+    if (memory) await forgetScope(memory);
     await target.afterCase?.(datasets);
   }
 }
@@ -929,7 +1384,7 @@ async function runCaseInScope(
 async function runCustomCheck(
   check: EvalCustomCheck,
   input: EvalCustomCheckInput,
-): Promise<EvalCheckResult> {
+): Promise<ScoredCheckResult> {
   let reason: string | undefined;
   try {
     reason = await check.run(input);
@@ -944,54 +1399,4 @@ async function runCustomCheck(
     passed,
     reason,
   };
-}
-
-/** What a run of a selection gets beside its target and datasets. */
-export interface EvalRunOptions {
-  /** The cases to run; every case of the target's sets when omitted. */
-  caseIds?: string[];
-  /** Called as each case lands, in order. */
-  onCaseComplete?: (result: AssistantEvalCaseResult) => void;
-  /** The curated-knowledge block (`runAssistantEvalCase`). */
-  knowledgeBlock?: string;
-  /** The eval run's job id, passed to every case as the trace marker (ADR-0054). */
-  evalRunId?: string;
-}
-
-/**
- * Run every selected case of `target`'s sets sequentially against the given
- * datasets, reporting each as it lands. Sequential keeps the load on the
- * datasource (and the model) to what a single user session would produce.
- * The datasets are checked against the selection's sample first, so a
- * wrong scope fails before any model call.
- */
-export async function runAssistantEvals(
-  target: EvalTarget,
-  datasets: string[],
-  options: EvalRunOptions = {},
-): Promise<AssistantEvalCaseResult[]> {
-  const { caseIds, onCaseComplete, knowledgeBlock, evalRunId } = options;
-  const datasetError = assistantEvalDatasetError(
-    datasets,
-    await getDatasetToolServices().getDatasets(datasets),
-    fixtureForCases(caseIds, target.sets),
-  );
-  if (datasetError) throw new Error(datasetError);
-  try {
-    const results: AssistantEvalCaseResult[] = [];
-    for (const evalCase of selectEvalCases(caseIds, target.sets)) {
-      const result = await runAssistantEvalCase(
-        evalCase,
-        datasets,
-        target,
-        knowledgeBlock,
-        evalRunId,
-      );
-      results.push(result);
-      onCaseComplete?.(result);
-    }
-    return results;
-  } finally {
-    await inEvalRun(evalRunId, async () => target.finish?.(datasets));
-  }
 }

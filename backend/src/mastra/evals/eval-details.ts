@@ -33,6 +33,11 @@ export interface EvalRunDetails {
    */
   judgeContext?: string;
   /**
+   * Whole-workflow targets: the run ended on a clarifying question (Plan's
+   * or Analyse's), so the steps after it did not run (agents-evals R260).
+   */
+  endedOnClarification?: boolean;
+  /**
    * Whole-run targets: the run's tool records as the stored answer keeps
    * them (`ChatMessage.data`), in call order. The result-set check compares
    * them with a case's `expectedSql` when the runner captured no records
@@ -61,6 +66,37 @@ export const EVAL_DETAILS_KEY = 'evalDetails';
  * being run, so a target's `generate` can read the case's frozen `input`.
  */
 export const EVAL_CASE_CONTEXT_KEY = 'eval-case';
+
+/**
+ * What the eval host's visual designer is handed (agents-evals R257): the
+ * question, the answer and the turn's tool records, as a run's Build visual
+ * hands them to Ryan.
+ */
+export interface EvalVisualSource {
+  question: string;
+  answer: string;
+  at: string;
+  data: unknown[];
+}
+
+/** The visual the designer built: as the run host stores it. */
+export interface EvalBuiltVisual {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+/** Ryan on the eval's throwaway run host, as a run's Build visual calls him. */
+export type EvalVisualBuilder = (
+  source: EvalVisualSource,
+) => Promise<EvalBuiltVisual>;
+
+/**
+ * The requestContext key under which the eval runner puts the throwaway
+ * host's visual designer (`EvalVisualBuilder`), so a whole-workflow target
+ * can run Build visual as a run does (R257). Absent: Build visual is off.
+ */
+export const EVAL_VISUAL_BUILDER_KEY = 'eval-visual-builder';
 
 /** The details on a target result, or `{}`. */
 export function evalDetailsOf(targetResult: unknown): EvalRunDetails {

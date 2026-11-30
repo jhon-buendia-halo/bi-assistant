@@ -186,6 +186,17 @@ type GenerateOptions = {
  * (above). The question the case sends is the statement; its rationale comes
  * from `rationaleOf`. Every other member is the agent's own.
  */
+/**
+ * The statement a question holds: the whole question when it is the SQL
+ * (Hannah's own set), else the SQL after a request in words, from its first
+ * SELECT or WITH (the persona matrix's "Explain ...: <SQL>").
+ */
+export function statementOf(question: string): string {
+  const text = question.trim();
+  const start = text.search(/\b(SELECT|WITH)\b/);
+  return start > 0 ? text.slice(start).trim() : text;
+}
+
 export function explainerTurnAgent(
   agent: Agent,
   explain: ExplainQuery,
@@ -194,7 +205,7 @@ export function explainerTurnAgent(
 ): Agent {
   const generate = async (input: unknown, options: GenerateOptions = {}) => {
     const datasets = options.requestContext?.get(DATASETS_CONTEXT_KEY);
-    const sql = lastUserText(input).trim();
+    const sql = statementOf(lastUserText(input));
     const explanation = await explainForEval({
       sql,
       rationale: rationaleOf(sql),

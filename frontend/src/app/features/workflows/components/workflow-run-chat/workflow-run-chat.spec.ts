@@ -1428,7 +1428,7 @@ describe('WorkflowRunChat, the Chat column of the Run panel (workflows R7–R13;
       expect(q('workflow-avery-input')).not.toBeNull();
     });
 
-    describe('the conversation variant (a chat with an agent outside any workflow; agents-evals R115)', () => {
+    describe('the conversation variant (a chat with an agent outside any workflow; agents-evals R267)', () => {
       const ELENA: WorkflowDetail = {
         ...AVERY,
         id: 'agent:insights-lead',

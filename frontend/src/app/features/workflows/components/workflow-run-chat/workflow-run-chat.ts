@@ -267,7 +267,7 @@ export class WorkflowRunChat {
   readonly variant = input<'panel' | 'business' | 'conversation'>('panel');
   /**
    * `conversation`: a chat with a conversational agent outside any workflow
-   * (Elena, agents-evals R115): the Business thread, a work summary instead
+   * (Elena, agents-evals R267): the Business thread, a work summary instead
    * of the team, no Run again, Open in Builder or view toggle.
    */
   protected readonly isConversationVariant = computed(
@@ -283,7 +283,7 @@ export class WorkflowRunChat {
   protected readonly threaded = computed(
     () => this.business() || this.isAveryWorkflow(),
   );
-  // A conversational workflow (workflows R45, agents-evals R115): the
+  // A conversational workflow (workflows R45, agents-evals R267): the
   // workflow says so, else any workflow whose step runs Avery.
   private readonly isAveryWorkflow = computed(() => {
     const workflow = this.designer.workflow();

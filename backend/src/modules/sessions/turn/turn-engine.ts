@@ -346,7 +346,8 @@ export class TurnEngine {
     const orchestrated = conversation?.kind === 'team';
     const claude = servesClaude(await resolveAgentModelConfig());
     const opus = claude && currentEvalRunId() === undefined;
-    const stepModel = orchestrated && claude ? TEAM_STEP_MODEL : undefined;
+    // Michael too: an eval runs the team on the saved model (agents.md 1.3).
+    const stepModel = orchestrated && opus ? TEAM_STEP_MODEL : undefined;
     const agentOverrides: AgentOverrides | undefined =
       options.requestContext.get(AGENT_OVERRIDES_CONTEXT_KEY);
     const soloModel =

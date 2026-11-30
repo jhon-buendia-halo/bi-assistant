@@ -111,16 +111,62 @@ function inScope(run: NormalisedRun, filter: QualityFilter): boolean {
 
 type Pass3 = NonNullable<AgentQualityRow['eval']['pass3']>;
 
-/** pass^3: the share of questions that passed in each of their last 3 runs. */
+type CaseResult = EvalRunView['results'][number];
+
+/** One answer the agent gave: an attempt of a repeated question, else the result. */
+interface Answer {
+  passed: boolean;
+  toolCalls: { error?: unknown }[];
+  durationMs: number | null;
+  costUsd: number | null;
+}
+
+/**
+ * Every answer of a question result, newest first (monitoring R63): its
+ * attempts when the run repeated the question, else the result itself.
+ */
+export function answersOf(result: CaseResult): Answer[] {
+  const one = (a: {
+    passed: boolean;
+    toolCalls?: { error?: unknown }[];
+    durationMs?: number;
+    costUsd?: number | null;
+    usage?: { calls: number; unreportedCalls: number }[];
+  }): Answer => {
+    // Missing usage is not zero usage (eval-usage rule 2): an answer whose
+    // calls reported no tokens has no known cost.
+    const usage = a.usage ?? [];
+    const unreported =
+      usage.some((u) => u.unreportedCalls > 0) &&
+      usage.every((u) => u.calls === 0);
+    return {
+      passed: a.passed === true,
+      toolCalls: a.toolCalls ?? [],
+      durationMs: typeof a.durationMs === 'number' ? a.durationMs : null,
+      costUsd: typeof a.costUsd === 'number' && !unreported ? a.costUsd : null,
+    };
+  };
+  if (result.attempts && result.attempts.length > 0) {
+    return [...result.attempts].reverse().map(one);
+  }
+  return [one(result)];
+}
+
+/**
+ * pass^3: the share of questions whose 3 latest answers on the model all
+ * passed; an attempt of a repeated question is one answer (R63). `sets` are
+ * the sets whose questions still count (default the agent's own).
+ */
 export function passCubed(
   agent: QualityAgent,
   runs: NormalisedRun[],
   model: string,
   set: string | undefined,
+  sets: QualityAgent['sets'] = agent.sets,
 ): Pass3 {
   if (model === UNKNOWN_MODEL) return { state: 'unknown-model' };
   const current = new Set(
-    agent.sets
+    sets
       .filter((s) => set === undefined || s.id === set)
       .flatMap((s) => s.caseIds),
   );
@@ -129,7 +175,7 @@ export function passCubed(
     for (const result of run.results) {
       if (!current.has(result.id)) continue;
       const list = perCase.get(result.id) ?? [];
-      list.push(result.passed === true);
+      list.push(...answersOf(result).map((a) => a.passed));
       perCase.set(result.id, list);
     }
   }
@@ -161,16 +207,20 @@ const NO_EVAL: AgentQualityRow['eval'] = {
   lastRun: null,
   pass3: null,
   questions: 0,
+  answers: 0,
   toolCalls: 0,
   toolCallsPerQuestion: null,
   toolErrorRate: null,
+  p95Ms: null,
+  costPerAnswerUsd: null,
 };
 
-/** The eval half of a row (monitoring R61-R64). */
+/** The eval half of a row (monitoring R61-R64a). */
 export function evalFigures(
   agent: QualityAgent,
   all: EvalRunView[],
   filter: QualityFilter,
+  sets: QualityAgent['sets'] = agent.sets,
 ): AgentQualityRow['eval'] {
   const completed = normaliseRuns(agent, all);
   if (completed.length === 0) return { ...NO_EVAL };
@@ -182,8 +232,13 @@ export function evalFigures(
   }
   const last = onModel[0];
   const results = onModel.flatMap(({ run }) => run.results);
-  const calls = results.flatMap((result) => result.toolCalls ?? []);
+  const answers = results.flatMap(answersOf);
+  const calls = answers.flatMap((answer) => answer.toolCalls);
   const failed = calls.filter((call) => !!call.error).length;
+  const durations = answers
+    .flatMap((a) => (a.durationMs === null ? [] : [a.durationMs]))
+    .sort((a, b) => a - b);
+  const costs = answers.flatMap((a) => (a.costUsd === null ? [] : [a.costUsd]));
   return {
     state: 'ok',
     model,
@@ -195,12 +250,18 @@ export function evalFigures(
       passed: last.run.results.filter((r) => r.passed).length,
       total: last.run.results.length,
     },
-    pass3: passCubed(agent, onModel, model, filter.set),
-    questions: results.length,
+    pass3: passCubed(agent, onModel, model, filter.set, sets),
+    questions: new Set(results.map((r) => r.id)).size,
+    answers: answers.length,
     toolCalls: calls.length,
     toolCallsPerQuestion:
-      results.length === 0 ? null : calls.length / results.length,
+      answers.length === 0 ? null : calls.length / answers.length,
     toolErrorRate: calls.length === 0 ? null : failed / calls.length,
+    p95Ms: durations.length === 0 ? null : percentile(durations, 0.95),
+    costPerAnswerUsd:
+      costs.length === 0
+        ? null
+        : costs.reduce((sum, c) => sum + c, 0) / costs.length,
   };
 }
 
@@ -235,22 +296,55 @@ export function liveFigures(calls: LiveCall[]): AgentQualityRow['live'] {
   };
 }
 
+/**
+ * The runs regrouped by the agent that answered (R61): a run whose questions
+ * went to another target (`EVAL_TARGET`, agents-evals R252) belongs to that
+ * target's row, not to the set's agent. An old run with no `setId` gets its
+ * set from the set's agent first, the only agent whose sets hold its cases.
+ */
+export function byRunTarget(
+  runs: Map<string, EvalRunView[]>,
+  agents: QualityAgent[] = [],
+): Map<string, EvalRunView[]> {
+  const out = new Map<string, EvalRunView[]>();
+  for (const [key, list] of runs) {
+    if (!out.has(key)) out.set(key, []);
+    const own = agents.find((a) => a.key === key);
+    for (const run of list) {
+      const owner = run.target ?? key;
+      const into = out.get(owner) ?? [];
+      const setId =
+        run.target && run.setId === undefined && own
+          ? (normaliseRuns(own, [run])[0]?.setId ?? undefined)
+          : undefined;
+      into.push(setId ? { ...run, setId } : run);
+      out.set(owner, into);
+    }
+  }
+  return out;
+}
+
 function byName(a: string, b: string): number {
   return a.localeCompare(b);
 }
 
 /** The whole page. */
 export function buildAgentQualityPage(input: QualityInput): AgentQualityPage {
-  const { agents, runs, liveCalls, filter } = input;
+  const { agents, liveCalls, filter } = input;
+  const runs = byRunTarget(input.runs, agents);
   const sorted = [...agents].sort((a, b) => byName(a.name, b.name));
+  const allSets = agents.flatMap((a) => a.sets);
 
-  const setOwner = filter.set
-    ? sorted.find((a) => a.sets.some((s) => s.id === filter.set))
-    : undefined;
+  // A set's row is its owner's, plus every agent that ran its questions as
+  // another target (R60a).
+  const ranSet = (agent: QualityAgent): boolean =>
+    normaliseRuns(agent, runs.get(agent.key) ?? []).some(
+      (run) => run.setId === filter.set,
+    );
   const shown = sorted.filter((agent) => {
     if (filter.agent !== undefined && agent.key !== filter.agent) return false;
-    if (filter.set !== undefined && setOwner?.key !== agent.key) return false;
-    return true;
+    if (filter.set === undefined) return true;
+    return agent.sets.some((s) => s.id === filter.set) || ranSet(agent);
   });
 
   const rows: AgentQualityRow[] = shown.map((agent) => ({
@@ -258,7 +352,7 @@ export function buildAgentQualityPage(input: QualityInput): AgentQualityPage {
     agentId: agent.agentId,
     name: agent.name,
     role: agent.role,
-    eval: evalFigures(agent, runs.get(agent.key) ?? [], filter),
+    eval: evalFigures(agent, runs.get(agent.key) ?? [], filter, allSets),
     live: liveFigures(liveCalls.filter((c) => c.agentId === agent.agentId)),
   }));
 

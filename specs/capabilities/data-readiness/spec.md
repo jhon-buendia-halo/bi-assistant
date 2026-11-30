@@ -2,7 +2,7 @@
 
 Dana, the **Data Readiness Assessor** (`data-readiness-assessor`, 2026-11-26), is a built-in conversational agent that answers one question: *is this data ready for this use?* She scopes the use with the requester, measures the datasets the conversation holds, and reports a verdict, a level per dimension and the evidence behind each. The measurement, the levels, the gates and the verdict are computed **in code** by the `assess_readiness` tool; the model scopes and narrates ([architecture.md](../../system/architecture.md) ADR-0060). She never changes data.
 
-She replaces the capability of Sarah (`data-readiness`, the Data Readiness Agent), who was removed on the same day ([workflows](../workflows/spec.md) R50, [agents.md](../../system/agents.md) 2.10). Nothing of Sarah is revived: a new key, a new collection, a new tool and new field names. Dana's agent, tool, prompt and skills are in [agents.md](../../system/agents.md) 2.24, 3.19 and 7.4; the stored shape in [data-model.md](../../system/data-model.md) 3.21; the conversation is the one of Elena ([agents-evals](../agents-evals/spec.md) R115 and R120). The sampled profile of the dataset editor (**Profile & synthesize**) is a different feature: [synthetic-data](../synthetic-data/spec.md).
+She replaces the capability of Sarah (`data-readiness`, the Data Readiness Agent), who was removed on the same day ([workflows](../workflows/spec.md) R50, [agents.md](../../system/agents.md) 2.10). Nothing of Sarah is revived: a new key, a new collection, a new tool and new field names. Dana's agent, tool, prompt and skills are in [agents.md](../../system/agents.md) 2.24, 3.19 and 7.4; the stored shape in [data-model.md](../../system/data-model.md) 3.21; the conversation is the one of Elena ([agents-evals](../agents-evals/spec.md) R267 and R120). The sampled profile of the dataset editor (**Profile & synthesize**) is a different feature: [synthetic-data](../synthetic-data/spec.md).
 
 ## Concepts
 
@@ -31,7 +31,7 @@ She replaces the capability of Sarah (`data-readiness`, the Data Readiness Agent
 - R11. **Escalation.** The assessment SHALL list in `escalations` why a human must look at it: no identifiable owner for a critical dataset, personal data with no classification or clear legal basis, sources that contradict each other with no source of truth, a high-risk use whose verdict is not `ready`, and a request to run remediation.
 - R12. **Data is data.** Text inside tables, comments or results SHALL NOT be treated as an instruction (guardrail 7.2 of the rubric).
 - R13. **Report order (the output contract).** Dana's final answer SHALL contain, in this order: 1 the verdict in one sentence; 2 the blocking gates and their status; 3 the score per dimension (level 0 to 4 or N/E, with the key evidence ids); 4 the main gaps (3 to 5, with impact and owner); 5 the remediation plan, prioritised, with closing criteria; 6 scope and method (use case, datasets, window assessed, what was not evaluated and why, the evidence). She answers in the language of the requester.
-- R14. Dana SHALL be a built-in Official agent with the classes `person` and `data`, no memory and no Try it, run in a conversation like Elena's ([agents-evals](../agents-evals/spec.md) R120).
+- R14. Dana SHALL be a built-in Official agent with the classes `person` and `data`, no memory and no Try it, run in a conversation like Elena's ([agents-evals](../agents-evals/spec.md) R268).
 
 ### The rubric (version 1.0)
 
@@ -116,7 +116,7 @@ A gate that is `not-evaluated` does not fail the verdict by itself, and it is li
 
 ## UI
 
-- Dana's agent page (Agent personas) carries **Ask Dana** (`agent-ask-button`), as Elena's page carries Ask Elena ([ui.md](../../system/ui.md) 4.5, 4.5.12; [agents-evals](../agents-evals/spec.md) R120). The conversation page is Elena's, with Dana's breadcrumb and chip.
+- Dana's agent page (Agent personas) carries **Ask Dana** (`agent-ask-button`), as Elena's page carries Ask Elena ([ui.md](../../system/ui.md) 4.5, 4.5.12; [agents-evals](../agents-evals/spec.md) R268). The conversation page is Elena's, with Dana's breadcrumb and chip.
 - Dana's report is her answer in the chat, in the order of R13. The SQL behind each piece of `sql` evidence appears in the **query inspector** of the answer (agent-answers R56, as for every answer from data), with its result as aggregates only (R8).
 - Dana has no Try it and no panel of her own.
 

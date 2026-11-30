@@ -34,6 +34,7 @@ import { LlmService } from '../llm/llm.service';
 import { AgentPromptsService } from './agent-prompts.service';
 import type { AgentPromptView } from './entities/agent-prompt-override.entity';
 import { evalSetsFor } from '../../mastra/evals/eval-sets';
+import { UNCATEGORISED } from '../../mastra/evals/eval-summary';
 import {
   effectiveConfig,
   hasUnpublishedChanges,
@@ -162,6 +163,10 @@ export interface AgentEvalCase {
   question: string;
   /** What the question probes for. */
   intent: string;
+  /** The case's category, shown as a chip (agents-evals R150). */
+  category: string;
+  /** `dev`, or `held-out` for cases kept out of prompt tuning. */
+  split: string;
   checks: AgentEvalCheck[];
 }
 
@@ -541,6 +546,8 @@ export class AgentsService {
         id: evalCase.id,
         question: evalCase.question,
         intent: evalCase.intent,
+        category: evalCase.category ?? UNCATEGORISED,
+        split: evalCase.split ?? 'dev',
         // Every check it is scored on: its scorers, then its custom checks
         // (Elena's ported sets have only these, ADR-0059).
         checks: [

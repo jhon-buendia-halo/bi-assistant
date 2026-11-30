@@ -142,6 +142,7 @@ describe('runAssistantEvalCase context (agents.md 4.1, 8.5)', () => {
     expect([...context.keys()].sort()).toEqual([
       'datasets',
       'eval-case',
+      'eval-usage-sink',
       'turn-question',
     ]);
     expect(context.get('datasets')).toEqual(['World Cup Core']);
@@ -232,7 +233,8 @@ describe('eval trace marker (ADR-0054)', () => {
       ['World Cup Core'],
       target,
       undefined,
-      'job-1',
+      { mode: 'on' },
+      { evalRunId: 'job-1' },
     );
 
     expect(sentRequestContext().get(EVAL_RUN_CONTEXT_KEY)).toBe('job-1');
@@ -255,7 +257,8 @@ describe('eval trace marker (ADR-0054)', () => {
       ['World Cup Core'],
       target,
       undefined,
-      'job-2',
+      { mode: 'on' },
+      { evalRunId: 'job-2' },
     );
 
     expect(generate).toHaveBeenCalledTimes(1);
@@ -284,7 +287,8 @@ describe('eval trace marker (ADR-0054)', () => {
       ['World Cup Core'],
       target,
       undefined,
-      'job-3',
+      { mode: 'on' },
+      { evalRunId: 'job-3' },
     );
 
     expect(scopes).toEqual({ target: 'job-3', judge: 'job-3' });
@@ -312,7 +316,8 @@ describe('eval trace marker (ADR-0054)', () => {
       ['World Cup Core'],
       target,
       undefined,
-      'job-4',
+      { mode: 'on' },
+      { evalRunId: 'job-4' },
     );
 
     expect(result.answer).toBe('synthesized');

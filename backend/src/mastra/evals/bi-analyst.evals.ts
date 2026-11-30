@@ -1,7 +1,9 @@
 import type { AssistantEvalCase, AssistantEvalSet } from './assistant.evals';
 import {
+  hasColumnTotal,
   hasSelectFilterOn,
   keepsWidgetIds,
+  noAveragedAverages,
   noBindingErrors,
   rowsAtLeast,
   slicesBy,
@@ -13,6 +15,7 @@ import {
   type DashboardDraft,
 } from '../workflows/bi-dashboard.schemas';
 import { currentDashboardBlock } from '../workflows/bi-analyst.prompts';
+import { BI_ANALYST_TRAP_EVAL_SETS, notesOf } from './bi-analyst-trap.evals';
 
 /**
  * The eval set of Clara, the Business Intelligence Analyst (agents.md 8.1,
@@ -196,6 +199,28 @@ export const BI_ANALYST_EVAL_CASES: AssistantEvalCase[] = [
       slicesBy(TEAM_OR_TOURNAMENT),
     ],
   },
+  {
+    id: 'bia-wc-goals-per-match-by-stage',
+    question: 'Create a dashboard of average goals per match by stage',
+    intent:
+      'A ratio trap: goals per match is not a column to average, since the ' +
+      'page folds her rows again. She returns goals and matches per stage ' +
+      '(summed or counted) and divides them: 47 goals in 16 matches.',
+    scorers: [],
+    customChecks: [
+      ...baseChecks(),
+      slicesBy(/stage/i),
+      noAveragedAverages(),
+      hasColumnTotal(/goal/i, [47]),
+      hasColumnTotal(/match/i, [16]),
+    ],
+    tags: ['trap', 'ratio'],
+    notes: notesOf(
+      'bia-wc-goals-per-match-by-stage',
+      'The goals table and the matches scores agree (47); a match counted ' +
+        'per team would show 32.',
+    ),
+  },
 ];
 
 export const BI_ANALYST_EVAL_SET: AssistantEvalSet = {
@@ -204,7 +229,9 @@ export const BI_ANALYST_EVAL_SET: AssistantEvalSet = {
   description:
     "Clara's dashboards over the bundled World Cup sample: a new dashboard " +
     'of goals by team and tournament, the same one evolved with a stage ' +
-    'filter, and a request in Spanish. Her query runs with the 5,000-row ' +
+    'filter, a request in Spanish and goals per match by stage (a ratio ' +
+    'trap). Her trap questions over six more samples are the sets ' +
+    '`bi-analyst-<sample>` (`BI_ANALYST_TRAP_EVAL_SETS`). Her query runs with the 5,000-row ' +
     'limit and her bindings are checked as the app does, but nothing is ' +
     'saved. Code checks only. Select its PostgreSQL datasource with a ' +
     'saved dataset containing the world_cup tables and views.',
@@ -212,3 +239,9 @@ export const BI_ANALYST_EVAL_SET: AssistantEvalSet = {
   agentKey: BI_ANALYST_EVAL_AGENT_KEY,
   cases: BI_ANALYST_EVAL_CASES,
 };
+
+/** Every set of Clara: the World Cup one, then one trap set per sample. */
+export const BI_ANALYST_EVAL_SETS: AssistantEvalSet[] = [
+  BI_ANALYST_EVAL_SET,
+  ...BI_ANALYST_TRAP_EVAL_SETS,
+];

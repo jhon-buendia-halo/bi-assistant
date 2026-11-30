@@ -20,6 +20,10 @@ export interface AcceptedDashboard {
   rowCount: number;
   /** The columns the query returned. */
   columns: string[];
+  /** The sum of every numeric column of the result, by column name. */
+  totals: Record<string, number>;
+  /** How many distinct values each text column of the result holds. */
+  distinct: Record<string, number>;
 }
 
 /** What one run of Clara did: every refusal, and the accepted submission. */
@@ -33,8 +37,51 @@ export interface BiAnalystRun {
 
 /** The host's answer to one submission (what the eval runtime returns). */
 export type SubmissionVerdict =
-  | { accepted: true; rowCount: number; columns: string[] }
+  | {
+      accepted: true;
+      rowCount: number;
+      columns: string[];
+      totals: Record<string, number>;
+      distinct: Record<string, number>;
+    }
   | { accepted: false; error: string };
+
+/** A cell as a number: a number, or text that is only a number. */
+function numberOf(value: unknown): number | undefined {
+  if (typeof value === 'number')
+    return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * What the result holds, so a check can tell a right figure from a wrong
+ * one without keeping the rows: the sum of each numeric column and the
+ * distinct values of each text column.
+ */
+export function profileRows(
+  columns: string[],
+  rows: Record<string, unknown>[],
+): Pick<AcceptedDashboard, 'totals' | 'distinct'> {
+  const totals: Record<string, number> = {};
+  const distinct: Record<string, number> = {};
+  for (const column of columns) {
+    const values = rows
+      .map((row) => row[column])
+      .filter((value) => value !== null && value !== undefined);
+    if (!values.length) continue;
+    const numbers = values.map(numberOf);
+    if (numbers.every((n) => n !== undefined)) {
+      totals[column] = numbers.reduce((a, b) => a + b, 0);
+    } else if (values.every((value) => typeof value === 'string')) {
+      distinct[column] = new Set(values).size;
+    }
+  }
+  return { totals, distinct };
+}
 
 /**
  * The host's check of one submission, as the app does it (agents.md 3.17):
@@ -43,7 +90,7 @@ export type SubmissionVerdict =
  */
 export function judgeSubmission(
   draft: DashboardDraft,
-  result: { columns: string[]; rows: unknown[] },
+  result: { columns: string[]; rows: Record<string, unknown>[] },
 ): SubmissionVerdict {
   if (result.rows.length > DASHBOARD_ROWS_CAP) {
     return {
@@ -57,6 +104,7 @@ export function judgeSubmission(
     accepted: true,
     rowCount: result.rows.length,
     columns: result.columns,
+    ...profileRows(result.columns, result.rows),
   };
 }
 
@@ -185,6 +233,90 @@ export function keepsWidgetIds(ids: readonly string[]): EvalCustomCheck {
       const have = new Set(draft.widgets.map((widget) => widget.id));
       const lost = ids.filter((id) => !have.has(id));
       return lost.length ? `widgets dropped: ${lost.join(', ')}` : undefined;
+    },
+  );
+}
+
+/** What the sums of the columns matching `column` were, for a refusal. */
+function totalsMatching(
+  totals: Record<string, number>,
+  column: RegExp,
+): [string, number][] {
+  return Object.entries(totals).filter(([name]) => column.test(name));
+}
+
+/**
+ * A numeric column matching `column` sums to one of the `expected` figures
+ * (within half a unit): the right rows were read, once each, in the right
+ * unit. The figure is the trap's: a test row, a duplicate or a currency
+ * mix moves it.
+ */
+export function hasColumnTotal(
+  column: RegExp,
+  expected: readonly number[],
+): EvalCustomCheck {
+  return acceptedCheck(
+    `column-total-${column.source.replace(/\W+/g, '-')}`,
+    `a column matching ${column} sums to ${expected.join(' or ')}`,
+    ({ totals }) => {
+      const found = totalsMatching(totals, column);
+      if (
+        found.some(([, sum]) =>
+          expected.some((value) => Math.abs(sum - value) <= 0.5),
+        )
+      )
+        return undefined;
+      return found.length
+        ? `no column matching ${column} sums to ${expected.join(' or ')}; found ${found.map(([name, sum]) => `${name}=${sum}`).join(', ')}`
+        : `no numeric column matching ${column} in the result`;
+    },
+  );
+}
+
+/**
+ * The text columns matching `column` hold at most `max` distinct values:
+ * messy labels (case, trailing blanks) were folded to one each.
+ */
+export function limitsDistinct(column: RegExp, max: number): EvalCustomCheck {
+  return acceptedCheck(
+    'distinct-values',
+    `the text columns matching ${column} hold at most ${max} distinct values`,
+    ({ distinct }) => {
+      const found = Object.entries(distinct).filter(([name]) =>
+        column.test(name),
+      );
+      if (!found.length)
+        return `no text column matching ${column} in the result`;
+      const over = found.filter(([, count]) => count > max);
+      return over.length
+        ? `too many distinct values: ${over.map(([name, count]) => `${name}=${count}`).join(', ')}`
+        : undefined;
+    },
+  );
+}
+
+const RATIO_COLUMN =
+  /avg|average|mean|ratio|rate|pct|percent|per_|_per|share|cost_per/i;
+
+/**
+ * No widget averages a column that is already a ratio or an average: the
+ * page folds her rows again, so that mean is wrong (her prompt, step 4).
+ */
+export function noAveragedAverages(): EvalCustomCheck {
+  return acceptedCheck(
+    'no-averaged-averages',
+    'no widget averages a column that is already an average or a ratio',
+    ({ draft }) => {
+      const bad = draft.widgets.flatMap((widget) =>
+        widget.measures
+          .filter(
+            (measure) =>
+              measure.aggregation === 'avg' &&
+              RATIO_COLUMN.test(measure.column),
+          )
+          .map((measure) => `${widget.id}: avg of ${measure.column}`),
+      );
+      return bad.length ? bad.join('; ') : undefined;
     },
   );
 }

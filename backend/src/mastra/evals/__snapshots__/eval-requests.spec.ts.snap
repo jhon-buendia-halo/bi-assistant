@@ -3,12 +3,7 @@
 exports[`the requests an eval case sends each agent insights-lead: the first case 1`] = `
 {
   "agent": "insights-lead",
-  "context": [
-    {
-      "content": "",
-      "role": "system",
-    },
-  ],
+  "context": [],
   "datasets": [
     "World Cup Core",
   ],
@@ -17,6 +12,7 @@ exports[`the requests an eval case sends each agent insights-lead: the first cas
   "requestContextKeys": [
     "datasets",
     "eval-case",
+    "eval-usage-sink",
     "turn-question",
   ],
 }

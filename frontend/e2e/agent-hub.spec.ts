@@ -36,11 +36,12 @@ const V2_TOOLS = [
 const V2_SKILLS = ['curated-knowledge', 'result-validation', 'sql-analysis'];
 /**
  * The Official cards in hub order under the Official owner, all in Analysis
- * ("Elena", "Michael"; agents-evals R1, R107, R115).
+ * ("Dana", "Elena", "Michael"; agents-evals R1, R107, R267, R268).
  */
-const OFFICIAL_KEYS = ['insights-lead', V2_KEY];
+const OFFICIAL_KEYS = ['data-readiness-assessor', 'insights-lead', V2_KEY];
 /** The hub's sections under All, in domain order (agents-evals R1). */
 const DOMAIN_SECTIONS = [
+  'data-foundations',
   'analysis',
   'sql',
   'storytelling',
@@ -54,8 +55,8 @@ const ANALYSIS_KEYS = [
   'chief-of-staff',
   'result-explorer',
 ];
-/** Every card under All: 8 built-in agents and the Background's 2. */
-const ALL_CARDS = 10;
+/** Every card under All: 9 built-in agents and the Background's 2. */
+const ALL_CARDS = 11;
 const HEALTH = 'Health plan analyst';
 const HEALTH_DESCRIPTION = 'Answers questions about the 2026 health plan';
 const CLAIMS = 'Claims triage';
@@ -253,6 +254,7 @@ test('pills and the owner menu limit the hub', async ({ page }) => {
   ).toHaveText([
     'All',
     'Pinned',
+    'Data Foundations',
     'Analysis',
     'SQL Engineering',
     'Storytelling',
@@ -267,10 +269,11 @@ test('pills and the owner menu limit the hub', async ({ page }) => {
   expect(await sectionIds(page)).toEqual(['general']);
 
   await owner.selectOption({ label: 'Official' });
-  // Elena and Insights Analyst are Official, both in Analysis (R1, R107, R115).
+  // Dana is Official in Data Foundations, Elena and Insights Analyst in
+  // Analysis (R1, R107, R267, R268).
   await expect(cards(page)).toHaveCount(OFFICIAL_KEYS.length);
   expect(await cardKeys(page)).toEqual(OFFICIAL_KEYS);
-  expect(await sectionIds(page)).toEqual(['analysis']);
+  expect(await sectionIds(page)).toEqual(['data-foundations', 'analysis']);
 
   await filter(page, 'Analysis').click();
   await expect(filter(page, 'Analysis')).toHaveAttribute(
@@ -520,7 +523,7 @@ test(
     );
     await scenarioStep(
       page,
-      'Then I see "Elena" and "Michael", and no other agent persona',
+      'Then I see "Dana", "Elena" and "Michael", and no other agent persona',
       async () => {
         await expect(page.getByTestId('agent-card-insights-lead')).toBeVisible();
         expect(await cardKeys(page)).toEqual(OFFICIAL_KEYS);

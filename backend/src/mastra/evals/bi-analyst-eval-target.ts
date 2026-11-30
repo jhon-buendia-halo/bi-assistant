@@ -69,6 +69,8 @@ export function evalDashboardRuntime(
         sql: input.sql,
         rowCount: verdict.rowCount,
         columns: verdict.columns,
+        totals: verdict.totals,
+        distinct: verdict.distinct,
       };
       return verdict;
     },
@@ -76,6 +78,8 @@ export function evalDashboardRuntime(
 }
 
 type GenerateOptions = {
+  /** The runner's context messages (`targetOptions.context`). */
+  context?: unknown;
   requestContext?: {
     get(key: string): unknown;
     set(key: string, value: unknown): void;

@@ -20,6 +20,7 @@ import { CONVERSATION_EXPORT_SKILL } from '../workflows/export-request';
 import {
   INSIGHTS_LEAD_ASK_RULE_START,
   INSIGHTS_LEAD_INSTRUCTIONS,
+  INSIGHTS_LEAD_MEASURE_RULE_START,
   INSIGHTS_LEAD_NO_CLARIFICATION_RULE,
 } from '../workflows/insights-lead.prompts';
 import {
@@ -122,8 +123,19 @@ export function insightsLeadInstructions(requestContext?: ContextLike): string {
     tools,
   );
   if ('ask_clarification' in tools) return served;
-  return served
-    .split('\n')
+  const lines = served.split('\n');
+  // The ask-back rule asks the user; with no way to ask, its section goes
+  // (with the blank line before its heading) and the no-clarification rule
+  // covers the same questions.
+  const measure = lines.findIndex((line) =>
+    line.startsWith(INSIGHTS_LEAD_MEASURE_RULE_START),
+  );
+  if (measure >= 2 && lines[measure - 2] === '') {
+    lines.splice(measure - 2, 3);
+  } else if (measure >= 0) {
+    lines.splice(measure, 1);
+  }
+  return lines
     .map((line) =>
       line.startsWith(INSIGHTS_LEAD_ASK_RULE_START)
         ? INSIGHTS_LEAD_NO_CLARIFICATION_RULE

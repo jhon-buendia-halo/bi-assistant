@@ -525,7 +525,7 @@ Controller prefix `/agents`. Capability: agents-evals. `:key` is the Mastra regi
 - For a user agent `key` equals `id`, and `name`, `role`, `description`, `datasets`, `starterQuestions` and `tools` come from the Live version when there is one, else the draft. For a built-in agent `status` is `builtin`, `hasUnpublishedChanges` is `false` and `datasets`, `starterQuestions` and `missingDatasets` are empty, except for a built-in agent that declares a dataset for its sessions (none today; the `rfp` agent that did was removed on 2026-11-12, and `GET /agents/rfp` answers `Agent "rfp" not found`, as for the showcase agents below). The four former showcase agents (`benchmarking`, `survey`, `lad-coe`, `strategy`) were removed in 1.23.8: they are not in the registry, so `GET /agents` does not list them and `GET /agents/benchmarking` answers `Agent "benchmarking" not found`; a pin or prompt override saved for one of those keys is ignored. The Data Readiness Agent (`data-readiness`) is removed (2026-11-26, [workflows](../capabilities/workflows/spec.md) R50): `GET /agents/data-readiness` answers `Agent "data-readiness" not found` and a pin or prompt override saved for it is ignored. The **Insights Analyst** agent (`insights-analyst`; [agents.md](agents.md) 2.11) has no dataset of its own, like Elena: empty `datasets`, `missingDatasets` and `starterQuestions`. `kind` is `official` for `insights-analyst`, `insights-lead` and `data-readiness-assessor` (Dana, the Data Readiness Assessor, `domain` `data-foundations`, [agents.md](agents.md) 2.24; no dataset of her own: empty `datasets`, `missingDatasets` and `starterQuestions`), and `system` for the other built-in agents. Emily (`assistant`), Ryan (`visualization`) and Rachel (`sql-verifier`) are removed (2026-11-26, ADR-0059): they are not in the registry, `GET /agents` does not list them, `GET /agents/assistant`, `GET /agents/visualization` and `GET /agents/sql-verifier` answer `404 "Agent \"<key>\" not found"`, and a pin or prompt override saved for one of them is ignored. **A user agent runs on Elena** (agents.md 2.23): its `tools` are those its selection gives her.
 
 #### 34. `GET /agents/:key`
-- Response `200`: `AgentDetail = AgentSummary & { draft?: AgentConfig; live?: AgentConfig /* user agents only; shapes in data-model 3.10 */; instructions: string /* prompt flattened to text */; toolDetails: { name, description, inputs: string[] /* top-level input param names */ }[]; memory: { storage: string|null; lastMessages: number|false|null; semanticRecall: boolean; workingMemory: boolean; generateTitle: boolean } | null; model: { id: string; provider: string } | null /* null when no LLM settings saved */; toolLinks?: { name: string; status: 'always-on'|'linked'|'not-linked'; linkedVia: { instructions: boolean; skills: string[] /* skill names, sorted */ } }[] /* user agents only: every library tool sorted by name, from the Live version, else the draft */; llm: { provider: string | null; providerName: string | null; model: string | null; apiKeyConfigured: boolean; maxOutputTokens: number | null; reasoningEffort: string | null } /* the effective LLM settings the agent resolves to; never the key; every field null/false when no LLM is saved */; prompt?: { editable: string /* as served: the override, else the shipped text */; shipped: string; modified: boolean; builtInChanged: boolean /* modified and the shipped text's hash differs from baseHash */; linksAllowed: boolean /* true for insights-analyst only; false for every other agent */; updatedAt: string | null /* the override's */ } /* built-in agents only */; workflow?: AgentWorkflow /* workflow-backed built-in agents only (today insights-analyst); no screen shows it since the agent page's Graph tab was removed on 2026-11-15 */; usedInWorkflows: { id: string; name: string }[] /* always present */; conversation?: { workflowId: string } /* since 2026-11-25: set for a built-in conversational agent (today `insights-lead`, `workflowId` `agent:insights-lead`, ADR-0058, and `data-readiness-assessor`, `workflowId` `agent:data-readiness-assessor`, ADR-0060); the agent page shows Ask <name> when it is set (agents-evals R115, R120) */ }`.
+- Response `200`: `AgentDetail = AgentSummary & { draft?: AgentConfig; live?: AgentConfig /* user agents only; shapes in data-model 3.10 */; instructions: string /* prompt flattened to text */; toolDetails: { name, description, inputs: string[] /* top-level input param names */ }[]; memory: { storage: string|null; lastMessages: number|false|null; semanticRecall: boolean; workingMemory: boolean; generateTitle: boolean } | null; model: { id: string; provider: string } | null /* null when no LLM settings saved */; toolLinks?: { name: string; status: 'always-on'|'linked'|'not-linked'; linkedVia: { instructions: boolean; skills: string[] /* skill names, sorted */ } }[] /* user agents only: every library tool sorted by name, from the Live version, else the draft */; llm: { provider: string | null; providerName: string | null; model: string | null; apiKeyConfigured: boolean; maxOutputTokens: number | null; reasoningEffort: string | null } /* the effective LLM settings the agent resolves to; never the key; every field null/false when no LLM is saved */; prompt?: { editable: string /* as served: the override, else the shipped text */; shipped: string; modified: boolean; builtInChanged: boolean /* modified and the shipped text's hash differs from baseHash */; linksAllowed: boolean /* true for insights-analyst only; false for every other agent */; updatedAt: string | null /* the override's */ } /* built-in agents only */; workflow?: AgentWorkflow /* workflow-backed built-in agents only (today insights-analyst); no screen shows it since the agent page's Graph tab was removed on 2026-11-15 */; usedInWorkflows: { id: string; name: string }[] /* always present */; conversation?: { workflowId: string } /* since 2026-11-25: set for a built-in conversational agent (today `insights-lead`, `workflowId` `agent:insights-lead`, ADR-0058, and `data-readiness-assessor`, `workflowId` `agent:data-readiness-assessor`, ADR-0060); the agent page shows Ask <name> when it is set (agents-evals R267, R120) */ }`.
 - `usedInWorkflows` lists the workflows whose steps call the agent ([agents.md](agents.md) 5.12): `insights-analyst` and `chief-of-staff` (Avery) → `[{ id: 'orchestrated-answer-michael', name: 'Answer a Business Question (Avery + Michael)' }]` (`insights-analyst` is its primary agent and Michael, agents.md 5.23); every other agent (Elena, every user agent, the other System agents) → `[]`. Agents are a library, not workflows (ADR-0042).
 - `AgentWorkflow = { id: string; steps: { id: string; title: string; kind: 'code' | 'agent'; summary: string; input: string[]; output: string[]; agent?: { key: string; name: string; role: string; tools: string[]; maxSteps: number } /* agent steps only; `key` is the registry key of the step's own agent, `name` and `role` its persona (agents.md 1.1) */; exits: { label: string; outcome: 'fails' | 'stops' }[] }[] }`. The steps are in catalogue order (how they connect is 117's `edges`), and it is built from the workflow's step catalogue ([agents.md](agents.md) 5.11): for Avery + Michael, `id` is `orchestrated-answer-michael` and its one step is Orchestrate (agent `chief-of-staff`, `Avery`, `role` `Chief of Staff`, with her four tools `answer_from_data`, `build_dashboard`, `export_conversation` and `ask_clarification` and `maxSteps` 16); its `exits` are `the model returns an error` (`fails`), `you stop it` (`stops`) and `if it asks you a question` (`waits`). An exit's `label` is the rest of the sentence the app writes about it (`Fails if …`, `Ends if …`, `Waits …`; [ui.md](ui.md) 4.4b). It is read-only and never stored ([agents-evals](../capabilities/agents-evals/spec.md) R108).
 - For a built-in agent, `instructions` is the prompt as served, so it reflects an override (ADR-0026), and `prompt` carries the editable text, the shipped text and the override state ([data-model.md](data-model.md) 3.10.3). For Michael and Elena, `editable` and `shipped` exclude the generated `## Tools` section ([agents.md](agents.md) 2.11, 2.23).
@@ -554,22 +554,22 @@ Controller prefix `/agents`. Capability: agents-evals. `:key` is the Mastra regi
 - Errors (Style B): `404 "Agent \"<key>\" not found"`; `404 "Agent \"<key>\" has no skill \"<name>\""`; `400 "Invalid skill file path \"<path>\""` for an empty, absolute or `..` path; `404 "Skill \"<name>\" has no file \"<path>\""`.
 
 #### 35. `GET /agents/:key/evals`
-- Response `200`: `{ sets: AgentEvalSet[] }`: the sets whose agent is `:key` (a set's `agentKey`, required; [agents.md](agents.md) 8.1). Only the agents of agents-evals R10 have sets; any other key returns `{ sets: [] }` (no 404). `AgentEvalSet = { id, name, description, cases: { id, question, intent, checks: { id, name, description }[] }[] }`.
+- Response `200`: `{ sets: AgentEvalSet[] }`: the sets whose agent is `:key` (a set's `agentKey`, required; [agents.md](agents.md) 8.1). Only the agents of agents-evals R10 have sets; any other key returns `{ sets: [] }` (no 404). `AgentEvalSet = { id, name, description, cases: { id, question, intent, category: string, split: 'dev'|'held-out', checks: { id, name, description }[] }[] }`. The sets are those of [agents-evals](../capabilities/agents-evals/spec.md) R11: Elena's ported sets, Insights Analyst's question bank sets (one per variant of the question bank files, [data-model.md](data-model.md) 4.9) and the other agents' sets, defined in code. `category` is one of the eighteen of data-model 4.9, or `uncategorised` for a case with none (every case defined in code), and `split` defaults to `dev` (agents-evals R150; added 2026-10-13, BA-184). A case's notes and reference queries are not part of the response, and `checks` lists the case's scorer checks then its custom checks (not the result-set match or the judge).
 
 #### 36. `POST /agents/:key/evals/run`
-- Body: `{ datasourceId: string; caseIds?: string[] }`. `caseIds` omitted = all questions.
+- Body: `{ datasourceId: string; caseIds?: string[]; judge?: 'off'|'on'|'categories'; judgeCategories?: string[]; repeats?: 1|3|5; arm?: { memory?: 'none'|'mastra'|'hindsight-mastra' } }`. `caseIds` omitted = all questions. `judge` omitted (or `null`) = `'off'`: no judge call, judge checks recorded as not scored ([agents-evals](../capabilities/agents-evals/spec.md) R144, R145). `judgeCategories` is read only with `judge: 'categories'`, where it is required and non-empty, each entry one of the eighteen categories of [data-model.md](data-model.md) 4.9; with `'off'` or `'on'` it is ignored. The UI sends `'off'` or `'on'` (R149). `repeats` omitted (or `null`) = `1`: the attempts per question, the number `1`, `3` or `5` (R209, R210; added 2026-10-20, BA-242). The UI sends the value of its Repeats select (R214). `arm` omitted (or `null`, or with no `memory`) = `{ memory: 'none' }`: the cross-session memory the run measures (R231, added 2026-11-02, BA-190); the UI does not send it.
 - Success: `{ ok:true, message:"Eval run started", jobId }`. Returns immediately; the run is long-running (see [3.3](#33-eval-runs)).
-- Failures (Style A, `ok:false`): `"Agent \"<key>\" has no evals to run"` (an agent with no sets: none of `insights-lead`, `data-readiness-assessor`, `insights-analyst`, `query-explainer`); `"An eval run is already in progress for this agent"` (also returns the running `jobId`); `"Pick a datasource to run against"`; `"That datasource has no datasets — create one in Datasets before running evals"`; `"Pick at least one question to run"`; fixture/dataset coverage errors (the datasets bound to the datasource must expose the entities the selected questions need).
-- Side effects: persists an initial run record, which also records the run's `setId`, `provider`, `model` and `source: 'app'` (data-model 3.8, agents-evals R112); spawns the run, passing the run's `jobId` as the `eval-run-id` marker of every call (ADR-0054; one throwaway session is created for the run to host visual tools and deleted afterwards).
+- Failures (Style A, `ok:false`), in the order of R19: `"Agent \"<key>\" has no evals to run"` (an agent with no sets: none of `insights-lead`, `data-readiness-assessor`, `insights-analyst`, `query-explainer`, `result-explorer`, `bi-analyst`, `chief-of-staff`); `"An eval run is already in progress for this agent"` (also returns the running `jobId`); `"Pick a datasource to run against"`; `"That datasource has no datasets — create one in Datasets before running evals"`; `"Pick at least one question to run"`; fixture/dataset coverage errors (the datasets bound to the datasource must expose the entities the selected questions need); then the judge option: `"Unknown judge option \"<value>\""`; `"Pick at least one category to judge"` (`'categories'` with no or an empty `judgeCategories`); `"Unknown judge category \"<value>\". Known categories: <the eighteen, comma-separated>."`; then the repeats: `"Repeats must be 1, 3 or 5 (got \"<value>\")"`, `<value>` a string as sent and anything else JSON-encoded (a string `"3"` is refused too); then the memory arm (R232), in this order: `"Unknown memory arm \"<value>\"; use none, mastra or hindsight-mastra"` (an unknown name, or an `arm` that is not an object or whose `memory` is not a string, such as `"mastra"` or `[]`; `<value>` as R209 writes it; the API does not trim); `"Memory arms ran only on the removed assistant"` (`mastra` or `hindsight-mastra` on any set: the arms ran on the assistant only, removed on 2026-11-26).
+- Side effects: persists an initial run record (with `repeats`, `arm`, the run's `setId`, `provider`, `model` and `source: 'app'`, [data-model.md](data-model.md) 3.8, agents-evals R264); spawns the run, passing the run's `jobId` as the `eval-run-id` marker of every call (ADR-0054).
 
 #### 37. `GET /agents/:key/evals/runs`
-- Response `200`: `{ runs: EvalRunView[] }`, newest first; in-flight runs reflect live in-memory state.
+- Response `200`: `{ runs: EvalRunView[] }`, newest first, each with its `arm` (`{ memory: 'none' }` for a run saved before it, data-model 3.8); in-flight runs reflect live in-memory state. Runs saved by the command line on the same data directory are listed too (`source: 'cli'`, agents-evals R223).
 
 #### 38. `GET /agents/:key/evals/runs/:jobId`
-- Response `200`: `{ ok:true, message:<status>, ...EvalRunView }`; unknown job: `{ ok:false, message:"Eval run \"<jobId>\" not found" }` (HTTP 200). `:key` is ignored by the lookup.
+- Response `200`: `{ ok:true, message:<status>, ...EvalRunView }`; unknown job: `{ ok:false, message:"Eval run \"<jobId>\" not found" }` (HTTP 200). `:key` is ignored by the lookup. While a question runs, `currentQuestion` and `currentAttempt` name it and its attempt; each finished result carries its `split`, its attempts (`passes`, `runs`, `flaky`, and `attempts` when `repeats` is above 1), its `usage` and its `costUsd`, and the run its `repeats`, `arm`, `model`, `usage`, `costUsd`, `rates` and `source` (agents-evals R209 to R223, R231); under a memory arm each result and attempt also carries its `memory` record (data-model 3.8). A saved response is one of the run files the improvement-loop tools read (R224).
 
 #### 39. `GET /agents/:key/evals/runs/:jobId/download`
-- Response `200`: `text/markdown; charset=utf-8`, `Content-Disposition: attachment; filename="eval-run-<agentKey>-<YYYY-MM-DD-HH-mm-ss>-<first 8 of jobId>.md"`. Body: summary, failures, traces, answers, and the regression comparison when present; the datasource is shown by name.
+- Response `200`: `text/markdown; charset=utf-8`, `Content-Disposition: attachment; filename="eval-run-<agentKey>-<YYYY-MM-DD-HH-mm-ss>-<first 8 of jobId>.md"`. Body: the judge line, the repeats, dev and held-out, flaky, tokens and cost lines, the By category (with its Dev, Held-out, Flaky, Not scored and Total columns) and By criterion tables, summary (with a Split column), failures, traces with each question's split, attempts, tokens and cost, answers, and the regression comparison when present; the datasource is shown by name. Format: [agents-evals](../capabilities/agents-evals/spec.md) R38, R41, R153 and R218.
 - Errors (Style B): `404 "Eval run \"<jobId>\" not found"`.
 
 #### 40. `DELETE /agents/:key/evals/runs/:jobId`
@@ -604,27 +604,78 @@ Controller prefix `/agents`. Capability: agents-evals. `:key` is the Mastra regi
 ```ts
 interface EvalRunView {
   jobId: string; agentKey: string; datasourceId: string;
-  datasets: string[];            // dataset names bound to the datasource
+  datasets: string[];            // dataset names bound to the datasource (the command line: the datasets it names)
   caseIds: string[]; totalCases: number;
   status: 'running' | 'completed' | 'failed';
   results: AssistantEvalCaseResult[];   // finished questions, in order
   currentQuestion?: string; error?: string;
+  currentAttempt?: number;              // the attempt of currentQuestion in flight, 1..repeats (R210)
   startedAt: string; finishedAt?: string;
   setId?: string | null;         // the eval set of the questions; null when they span several sets; absent on old runs
   provider?: string; model?: string;   // what the run ran on; absent on old runs
   source?: 'app' | 'cli';        // absent = 'app'
   comparison?: { previousRunId: string; regressions: {id,question}[]; improvements: {id,question}[]; unchanged: {id,question}[] };
+  judge: { mode: 'off' | 'on' | 'categories'; categories?: string[] };   // the run option (R144); { mode: 'on' } on runs saved before it
+  repeats: 1 | 3 | 5;                   // attempts per question (R209); 1 on runs saved before it
+  model?: string;                       // router id the evaluated agent ran on, e.g. 'openai/gpt-4o-mini' (R219)
+  usage?: ModelUsageEntry[];            // sum of the results' usage; absent: not recorded (runs saved before BA-242)
+  costUsd?: number | null;              // US dollars; null = not priced (R221); absent: not recorded
+  rates?: Record<string, ModelRate>;    // the rates the cost was computed with (R220)
+  source: 'app' | 'cli';                // where it was started (R223); 'app' on runs saved before it
+  summary: EvalRunSummary;              // from the finished results, live while running (R148, R213)
 }
+type EvalStatus = 'passed' | 'failed' | 'not-scored';
+interface EvalCheckResult {
+  id: string; description: string; score: number; passed: boolean; reason?: string;
+  status: EvalStatus;                                 // 'not-scored' only for a judge check the run did not call (R145, R146)
+  criterion?: string;                                 // D1…C4 (R146)
+}
+type EvalToolCall = { name: string; input?: string; output?: string; error?: string };   // JSON-encoded, truncated to ~2000 chars each
 interface AssistantEvalCaseResult {
   id: string; question: string;
+  category?: string;                                  // the case's category; absent on runs saved before BA-184
+  split: 'dev' | 'held-out';                          // R215; from the question bank on runs saved before it, else 'dev'
   scores: Record<string, number>;                     // per scorer id, 0..1
-  checkResults: { id: string; description: string; score: number; passed: boolean; reason?: string }[];
+  checkResults: EvalCheckResult[];
   answer: string;
-  toolCalls: { name: string; input?: string; output?: string; error?: string }[];   // JSON-encoded, truncated to ~2000 chars each
-  passed: boolean;                                    // every scorer scored 1
+  toolCalls: EvalToolCall[];
+  status: EvalStatus;                                 // R147; over all attempts, pass^k (R211)
+  passed: boolean;                                    // status === 'passed'
+  error?: string; durationMs: number;                 // with runs > 1, these and the fields above are the representative attempt's
+  passes: number; runs: number; flaky: boolean;       // attempts passed, attempts made (R211); 1 attempt on runs saved before
+  attempts?: EvalAttempt[];                           // only when runs > 1
+  usage?: ModelUsageEntry[];                          // sum over its attempts (R219)
+  costUsd?: number | null;                            // null = not priced (R221)
+}
+interface EvalAttempt {
+  attempt: number;                                    // 1-based
+  status: EvalStatus; passed: boolean;
+  scores: Record<string, number>; checkResults: EvalCheckResult[];
+  answer: string; toolCalls: EvalToolCall[];
   error?: string; durationMs: number;
+  usage: ModelUsageEntry[]; costUsd: number | null;
+}
+interface ModelUsageEntry {
+  agent: 'assistant' | 'sql-fixer' | 'designer' | 'judge';
+  model: string;                                      // without provider prefix, lower case: 'gpt-4o-mini'
+  inputTokens: number; cachedInputTokens: number;     // cached is part of input
+  outputTokens: number; reasoningTokens: number;      // reasoning is part of output
+  calls: number; unreportedCalls: number;             // calls with and without token counts
+}
+interface ModelRate { inputPerMillionUsd: number; cachedInputPerMillionUsd?: number; outputPerMillionUsd: number; source?: string; readOn?: string }
+interface EvalSplitSummary {
+  passed: number; failed: number; notScored: number; flaky: number; total: number;
+  interval?: { low: number; high: number };           // Wilson 95% of passed / (passed + failed), 0..1 (R212)
+}
+interface EvalRunSummary {
+  passed: number; failed: number; notScored: number; flaky: number;   // questions per status; flaky ones count as failed
+  bySplit: { dev: EvalSplitSummary; heldOut: EvalSplitSummary };      // R213
+  byCategory: { category: string; passed: number; failed: number; notScored: number; flaky: number; total: number; dev: EvalSplitSummary; heldOut: EvalSplitSummary }[];
+  byCriterion: { criterion: string; passed: number; failed: number; total: number }[];   // scored checks with a criterion, over every attempt
 }
 ```
+
+Runs saved before 2026-10-13 (BA-184) are served with the defaults of [agents-evals](../capabilities/agents-evals/spec.md) R144, R147 and R148: `judge` `{ mode: 'on' }`, every `status` from its `passed` flag, no `category` (counted under `uncategorised`) and no `criterion`, and a `summary` computed on read. `status` and `summary` are always present on the wire. Runs saved before 2026-10-20 (BA-242) are served with the defaults of [data-model.md](data-model.md) 3.8: `repeats` 1, `source` `'app'`, each result's `split` from the question bank (else `'dev'`) and `passes`, `runs` and `flaky` as one attempt, with no `usage`, `costUsd`, `model` or `rates`. `repeats`, `source`, every result's `split`, `passes`, `runs` and `flaky`, and the summary's `flaky` and `bySplit` are always present on the wire.
 
 ### 2.6.1 Skills
 
@@ -889,7 +940,7 @@ Controller prefix `/workflow-runs`. Capability: [workflows](../capabilities/work
     attempts?: number;               // times the run has started (1 on its first start); absent while never started and on legacy runs; run-level, not a step's `attempt`
     startedAt: string;               // set at insert (= queuedAt), set again each time the run starts
     finishedAt?: string;
-    conversationId?: string;         // a run of Answer a Business Question (Avery + Michael) or of `agent:insights-lead` or `agent:data-readiness-assessor`: its conversation with Avery, Elena or Dana (workflows R45, agents-evals R115 and R120), the first run's id
+    conversationId?: string;         // a run of Answer a Business Question (Avery + Michael) or of `agent:insights-lead` or `agent:data-readiness-assessor`: its conversation with Avery, Elena or Dana (workflows R45, agents-evals R267 and R120), the first run's id
     archivedAt?: string;             // ISO: its conversation was archived (159)
   };
   ```
@@ -1225,7 +1276,7 @@ type ConversationExportRef = {
 
 ### 2.6.6 Conversations
 
-Controller prefix `/conversations`. Capability: [agents-evals](../capabilities/agents-evals/spec.md) R115 ([workflows](../capabilities/workflows/spec.md) R46). The runs of a conversational binding ([agents.md](agents.md) 5.14) that share a `conversationId` are one conversation; this route lists them, one row each, for the conversations panel of Elena's page (ui.md 4.5.12). Decision: ADR-0058.
+Controller prefix `/conversations`. Capability: [agents-evals](../capabilities/agents-evals/spec.md) R267 ([workflows](../capabilities/workflows/spec.md) R46). The runs of a conversational binding ([agents.md](agents.md) 5.14) that share a `conversationId` are one conversation; this route lists them, one row each, for the conversations panel of Elena's page (ui.md 4.5.12). Decision: ADR-0058.
 
 | # | Method + path | Purpose | FE |
 |---|---|---|---|
@@ -1395,16 +1446,19 @@ interface AgentQualityRow {
       | { state: 'needs-runs'; runs: 0 | 1 | 2 }
       | { state: 'unknown-model' }
       | null;                     // null unless eval.state === 'ok'
-    questions: number;            // case results counted for the tool figures
+    questions: number;            // case results of the runs on M
+    answers: number;              // their answers: each attempt of a repeated question (monitoring R63)
     toolCalls: number;
-    toolCallsPerQuestion: number | null;
+    toolCallsPerQuestion: number | null; // tool calls over answers
     toolErrorRate: number | null; // 0..1
+    p95Ms: number | null;         // nearest-rank p95 of the answers' wall time (monitoring R64a)
+    costPerAnswerUsd: number | null; // mean cost of the priced answers (monitoring R64a)
   };
   live: { calls: number; p95Ms: number | null; pricedCalls: number; costPerCallUsd: number | null };
 }
 ```
 
-- Live calls are the `model_generation` calls of the row's `agentId` in the period (and of the model when filtered) whose trace has no span with `metadata."eval-run-id"` (data-model 1.2); the formulas for pass rate, pass^3, tool figures, p95 and cost are monitoring R61-R65.
+- Live calls are the `model_generation` calls of the row's `agentId` in the period (and of the model when filtered) whose trace has no span with `metadata."eval-run-id"` (data-model 1.2); the formulas for pass rate, pass^3, tool figures, p95 and cost are monitoring R61-R65 (eval latency and cost R64a). A run whose questions went to another target (`target`, agents-evals R252) counts in the target's row (R61).
 
 ### 2.9 Testing data
 
@@ -1429,7 +1483,7 @@ interface SampleFixtureView {
     loaded: boolean;               // datasource AND dataset exist with all required entities
     datasourceId?: string; datasourceName?: string; datasetName?: string;
     entityCount?: number; requiredCount: number;
-    connection?: Omit<PostgresConnection, 'password'>;   // never carries the password
+    connection?: Omit<PostgresConnection, 'password'>;   // never carries the password; PostgreSQL datasources only
   };
 }
 interface PostgresConnection { host: string; port: number; database: string; user: string; password: string; ssl: boolean }
@@ -1438,8 +1492,8 @@ interface PostgresConnection { host: string; port: number; database: string; use
 #### 56. `POST /testing-data/:fixtureId/load`
 - Body: `{ host, port, database, user, password?, ssl? }` (all coerced from untyped JSON). Required: non-empty `host`, `database`, `user`; `port` an integer 1..65535; `database` must not contain `"`. `password` defaults to `''`; `ssl` true only for `true` or `"true"`.
 - Response `200` (Style A): `{ ok, message, datasourceId?, datasetName?, entityCount?, createdDatabase?, seeded? }`.
-  - Success messages: seedable `"Seeded <schema> on <host:port> and loaded <n> entities into dataset \"<name>\"[ — created the database]"`; register-only `"Registered <host:port>/<db> and loaded <n> entities into dataset \"<name>\" — the <name> sample ships no seed SQL, so nothing was written to the database"`.
-  - Failure messages: unknown fixture (`Unknown sample fixture "<id>"`), REST-kind fixtures (registered by a script, not here), field validation, connection failure, missing database that cannot be created, seed failure, and `"Missing entities after seeding|registering: <list>. ..."` (returns `ok:false` but still includes `datasourceId`, `createdDatabase`, `seeded`).
+  - Success messages: seedable `"Seeded <schema> on <host:port> and loaded <n> entities into dataset \"<name>\"[ — created the database][ — added <k> knowledge entries and <m> metrics]"`, the last part only when the sample's knowledge seed created something, or `[ — could not add its knowledge seed: <detail>]` when it failed ([testing-data](../capabilities/testing-data/spec.md) R26); register-only `"Registered <host:port>/<db> and loaded <n> entities into dataset \"<name>\" — the <name> sample ships no seed SQL, so nothing was written to the database"`.
+  - Failure messages: unknown fixture (`Unknown sample fixture "<id>"`), REST-kind and Databricks-kind fixtures (registered by a script, not here: [testing-data](../capabilities/testing-data/spec.md) R9, R28), field validation, connection failure, missing database that cannot be created, seed failure, and `"Missing entities after seeding|registering: <list>. ..."` (returns `ok:false` but still includes `datasourceId`, `createdDatabase`, `seeded`).
 - **Removed fixture `intellify-api`** (2026-11-12): it is no longer in the catalogue, so `GET /testing-data` does not list it and loading it answers the unknown-fixture error `Unknown sample fixture "intellify-api"`. Other REST-kind fixtures (`world-cup-rest`) stay register-only by script.
 - Side effects (seedable): connects (8 s timeout); if the database is absent, creates it from the `postgres` maintenance database; **drops and recreates the sample's schema** (`DROP SCHEMA IF EXISTS "<schema>" CASCADE`) and runs the bundled SQL in batches (120 s statement timeout); upserts a datasource named after the fixture (reusing the existing id when present); forces an inventory refresh; saves the fixture's dataset (with sampled values and join graph, same as `POST /datasets`). Register-only fixtures skip the seed and require the data to exist already.
 
@@ -1703,12 +1757,12 @@ Removed with ADR-0042: no deep analysis job, poll or workflow exists. Section nu
 
 Pattern: **start, poll, list, download, delete**. Endpoints 36-40.
 
-- One running run per agent (`conflictWith` surfaced as `ok:false` + `jobId`).
-- A run executes the selected questions sequentially against the datasets bound to the datasource. After every question the finished result is appended to `results` and the record is persisted (a crash mid-suite keeps finished questions). `currentQuestion` names the question in flight.
+- One running run per agent (`conflictWith` surfaced as `ok:false` + `jobId`), within one process: a command-line run on the same data directory is not seen (agents-evals R223).
+- A run executes the selected questions sequentially against the datasets bound to the datasource. With `repeats` k, each question runs k attempts back to back before the next question (R210). After every question (all of its attempts) the finished result is appended to `results` and the record is persisted (a crash mid-suite keeps finished questions). `currentQuestion` names the question in flight and `currentAttempt` its attempt.
 - Observed by polling `GET /agents/:key/evals/runs/:jobId` (the shipped UI polls every **1500 ms** until `status !== "running"`); the run history (`…/runs`) reads persisted records with live in-memory state overlaid for in-flight runs. Persisted runs survive restart; an interrupted run is not resumed and its stored `status` may stay `running` (G4).
 - On completion the run is compared with the most recent previous completed run for the same agent, datasource and datasets, and `comparison` (regressions, improvements, unchanged by case id) is attached; a comparison failure never fails the run.
 - Cannot delete a run while it is `running`.
-- Runs started by the CLI runner (6.2, `source: 'cli'`) are persisted too and listed here (agents-evals R113).
+- Runs started by the CLI runner (6.2, `source: 'cli'`) are persisted too and listed here (agents-evals R265).
 
 ### 3.4 Ontology bootstrap stream (removed 2026-11-26)
 
@@ -1963,13 +2017,21 @@ The CLI banner no longer prints an `Intellify API:` line, and the flags `--intel
 | `DESKTOP_PARENT_PID` | `main.ts` (set by Electron main only) | PID of the desktop main process; the backend exits once it is gone (4.3 Orphan exit). Unset or not a positive integer: no watch. | unset |
 | `BACKEND_INSTANCE_ID` | `main.ts` (set by Electron main only) | Sent back on every response as `X-Backend-Instance`, so the readiness probe can tell its own backend from another server on the port (4.3). Unset: no header. | unset |
 | `WEB_ROOT` | `app-bootstrap.ts` | Directory holding the built web UI (`index.html`). | `<package>/public` |
-| `INIT_CWD`, `PWD` | Mastra storage | Launch directory used to place the fallback `data/` folder (Studio changes `cwd`). | process cwd |
+| `INIT_CWD`, `PWD` | Mastra storage; `INIT_CWD` also the eval command line | Launch directory used to place the fallback `data/` folder (Studio changes `cwd`). `INIT_CWD` (set by npm) is also the folder the eval command line reads a relative `EVAL_RUN_FILE` or `EVAL_RESULTS_FILE` against (R223). | process cwd |
 | `VISUAL_MODEL` | visual designer agent | Forces the designer model (router id `provider/model`). Unset: reasoning-family models are swapped for `openai/gpt-4.1-mini` and `nano` models upgraded to their `mini` sibling; others kept. | unset |
 | `OPENAI_API_KEY` | Mastra's env-bound model router (via model resolver) | Fallback model credential (`openai/gpt-4o-mini`) when no LLM settings are saved. | unset |
 | `WORLD_CUP_DB_PORT` | testing-data fixture registry | Port of the sample PostgreSQL server in the form prefill and compose stack. | `55432` |
-| `EVAL_DATASETS` | `mastra/evals/run-evals.ts` (CLI eval script only, `npm run evals`) | Comma-separated dataset names to run the evals against. Required by that script. Every `EVAL_*` run is saved to `eval_runs` (`source: 'cli'`) and printed as `Saved as eval run <jobId>` (agents-evals R113). | none |
-| `EVAL_SET` | `mastra/evals/run-evals.ts` (CLI eval script only) | The question set to run (`world-cup`, `world-cup-rest`, `world-cup-excel`, `formula-1`, `insights-lead`, …). That script needs this or `EVAL_CASES`, not both ([agents.md](agents.md) 8.5). | none |
+| `EVAL_DATASETS` | `mastra/evals/run-evals.ts` and `mastra/evals/validate-eval-sets.ts` (CLI eval scripts only) | Comma-separated dataset names to run the evals, or validate a set's reference queries, against. Required by both scripts. Every run of `run-evals.ts` is saved to `eval_runs` (`source: 'cli'`) with its set, provider and model (agents-evals R265, ADR-0054). | none |
+| `EVAL_SET` | the same two scripts | The id of one eval set ([agents-evals](../capabilities/agents-evals/spec.md) R11). Required by the validator (R250), which takes only a question bank file's set. The run needs this or `EVAL_CASES`, not both (R251, [agents.md](agents.md) 8.5). | none |
 | `EVAL_CASES` | `mastra/evals/run-evals.ts` (CLI eval script only) | Comma-separated eval case ids to run instead of a whole set; all from one set's fixture. | none |
+| `EVAL_JUDGE` | `mastra/evals/run-evals.ts` | The run's judge option ([agents-evals](../capabilities/agents-evals/spec.md) R144, R154): `off`, `on` or `categories`. Any other value is refused before the backend boots. | `off` |
+| `EVAL_JUDGE_CATEGORIES` | the same script | With `EVAL_JUDGE=categories`, the categories to judge, comma-separated (blanks ignored), each one of the eighteen of [data-model.md](data-model.md) 4.9. Required and non-empty then; ignored otherwise. | unset |
+| `EVAL_REPEATS` | the same script | Attempts per question: `1`, `3` or `5` ([agents-evals](../capabilities/agents-evals/spec.md) R209, R222). Any other value is refused before the backend boots. | `1` |
+| `EVAL_MEMORY` | the same script | The run's memory arm: `none`, `mastra` or `hindsight-mastra` (R231, R232; BA-190). Unset or blank: `none`. An unknown value is refused before the backend boots, after the `EVAL_REPEATS` check, and so is `mastra` or `hindsight-mastra`: the arms ran only on the assistant, removed on 2026-11-26. | `none` |
+| `EVAL_SPLIT` | the same script | Runs only the selected questions of this split: `dev` or `held-out` (R222). Any other value is refused before the backend boots, and so is a selection it leaves empty. | unset (both) |
+| `EVAL_CATEGORY` | the same script | Runs only the selected questions of these categories, comma-separated (blanks ignored), each one of the eighteen of [data-model.md](data-model.md) 4.9 (R222). Refused like `EVAL_SPLIT`. | unset (all) |
+| `EVAL_RESULTS_FILE` | the same script | A path: the run's results, answers and tool calls included, are written there as a JSON array when the run ends (R224). A relative path is read against `INIT_CWD` when npm set it, else the working directory (R223). | unset |
+| `EVAL_RUN_FILE` | the same script | A path: the saved run record, as endpoint 38 returns it without `ok` and `message`, is written there as JSON when the run ends (R223, R224). A relative path is read against `INIT_CWD` when npm set it, else the working directory (R223). | unset |
 | `EVAL_LLM_PROVIDER`, `EVAL_LLM_API_STYLE`, `EVAL_LLM_BASE_URL`, `EVAL_LLM_API_KEY`, `EVAL_LLM_MODEL` | `mastra/evals/run-evals.ts` (CLI eval script only) | `EVAL_LLM_PROVIDER=custom` runs the evals on a custom endpoint instead of the saved LLM settings: API style (`openai` \| `anthropic`), base URL and model required, key optional ([agents.md](agents.md) 8.5). | unset (saved settings) |
 
 ### 6.2 CLI-only
@@ -1991,7 +2053,7 @@ The CLI banner no longer prints an `Intellify API:` line, and the flags `--intel
 
 ### 6.4 Developer scripts (not part of the shipped app)
 
-`BACKEND_URL` (default `http://127.0.0.1:3000`) and `WORLD_CUP_API_URL` (`http://127.0.0.1:55080`) for `setup-worldcup-rest.ts`; `WORLD_CUP_API_PORT` (`55080`) for the sample REST server; `WORLD_CUP_DB_HOST|PORT|DATABASE|USER|PASSWORD` (`127.0.0.1|55432|world_cup|world_cup|world_cup_dev`) for the dump script; `EVAL_ROW_LIMIT` (`500`), `EVAL_TIMEOUT_MS` (`300000`) for `run-eval.ts`; `CHECK_TIMEOUT_MS` (`180000`), `CHECK_MODEL` (`gpt-4o-mini`), `CHECK_ARM`, `CHECK_TRIALS` for `check-answers.ts`.
+`BACKEND_URL` (default `http://127.0.0.1:3000`; the scripts call that backend's HTTP API directly, with no sign-in and no token), `REST_API_URL` or `WORLD_CUP_API_URL` (`http://127.0.0.1:55080`) and `REST_API_TOKEN` for `setup-fixture-rest.ts` and its wrapper `setup-worldcup-rest.ts`; the `REST_API_*` switches and `WORLD_CUP_API_PORT` (`55080`) for the sample REST server ([delivery.md](delivery.md) section 2, *The fixture REST API*); `WORLD_CUP_DB_HOST|PORT|DATABASE|USER|PASSWORD` (`127.0.0.1|55432|world_cup|world_cup|world_cup_dev`) for the dump script; `APP_DATA_DIR` as the data directory `eval:diff` and `eval:export-failures` read runs from when `--data-dir` is not given (default `data` in the backend folder; [agents-evals](../capabilities/agents-evals/spec.md) R225, R228). The improvement-loop tools take everything else as flags ([delivery.md](delivery.md) section 2), and read a relative path flag against npm's `INIT_CWD`, else the working directory (agents-evals, *Improvement loop tools*).
 
 ### 6.5 Frontend build/runtime
 

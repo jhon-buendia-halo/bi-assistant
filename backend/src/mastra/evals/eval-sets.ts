@@ -13,11 +13,12 @@ import {
 import {
   QUERY_EXPLAINER_EVAL_AGENT_KEY,
   QUERY_EXPLAINER_EVAL_SET,
+  QUERY_EXPLAINER_TRAP_EVAL_SETS,
   queryExplainerEvalTarget,
 } from './query-explainer.evals';
 import {
   BI_ANALYST_EVAL_AGENT_KEY,
-  BI_ANALYST_EVAL_SET,
+  BI_ANALYST_EVAL_SETS,
 } from './bi-analyst.evals';
 import { biAnalystEvalTarget } from './bi-analyst-eval-target';
 import { INSIGHTS_ANALYST_EDGE_EVAL_SET } from './insights-analyst-edge.evals';
@@ -30,10 +31,19 @@ import {
   insightsLeadEvalTarget,
 } from './insights-lead-target';
 import {
+  MATRIX_EXPLAIN_EVAL_SET,
+  MATRIX_READINESS_EVAL_SET,
+  MATRIX_TRAPS_EVAL_SET,
+} from './persona-matrix.evals';
+import { INSIGHTS_LEAD_AGENT_KEY } from '../agents/insights-lead-catalog';
+import { loadEvalSets, type EvalCaseDefinition } from './eval-set-files';
+import { toAssistantEvalSets } from './eval-check-scorers';
+import {
   AVERY_WORKFLOW_EVAL_TARGET,
   averyWorkflowEvalTarget,
 } from './avery-workflow-target';
 import { DATA_READINESS_ASSESSOR_EVAL_SET } from './data-readiness-assessor.evals';
+import { DATA_READINESS_ASSESSOR_TRAP_SETS } from './data-readiness-assessor-traps.evals';
 import {
   DATA_READINESS_ASSESSOR_EVAL_TARGET,
   dataReadinessAssessorEvalTarget,
@@ -45,18 +55,78 @@ import {
  * Elena's (her own and the four data sets ported from the assistant) and
  * Dana's. A set runs on the agent its `agentKey` names.
  */
+/**
+ * Whether a bank case can still pass, by the reasons the ported sets dropped
+ * theirs (`insights-lead-data.evals.ts`): not one that needs a visual built
+ * (`builtVisual` other than `built: false`, `visualKeywords`, a
+ * `create_visual` call), as the visual designer is gone, and not one with a
+ * tool selection (`agentTools`), which needs a user agent's draft run.
+ */
+function portable(evalCase: EvalCaseDefinition): boolean {
+  if (evalCase.agentTools) return false;
+  return !evalCase.checks.some(
+    (check) =>
+      (check.type === 'builtVisual' && check.args?.built !== false) ||
+      check.type === 'visualKeywords' ||
+      (check.type === 'calledTool' && check.args.tool === 'create_visual'),
+  );
+}
+
+/**
+ * Elena's data sets (agents.md 8.1): the four ported from the assistant and
+ * the question bank files (ADR-0015, BA-9), whose owner, Emily, she
+ * replaced. Every bank set runs on her target (one whole run of her
+ * conversation); `EVAL_TARGET=insights-analyst` puts the same questions to
+ * Michael's turn (R252). A bank set whose id a ported set holds
+ * (`world-cup`, `world-cup-rest`, `formula-1`) is merged into it: one set
+ * per dataset, the ported set's name, description and cases first, then
+ * every bank case whose id it does not hold (a shared id is the same
+ * question, so the ported case stays). Left out, as the port left them out:
+ * the memory sets, whose arms ran on the removed assistant only, and every
+ * case that no run can pass now (`portable`).
+ */
+function insightsLeadDataSets(): AssistantEvalSet[] {
+  const definitions = loadEvalSets().map((set) => ({
+    ...set,
+    cases: set.cases.filter(portable),
+  }));
+  const bank = toAssistantEvalSets(definitions, INSIGHTS_LEAD_AGENT_KEY)
+    .filter((set) => !set.cases.some((evalCase) => evalCase.memoryChecks))
+    .map((set) => ({ ...set, target: INSIGHTS_LEAD_EVAL_TARGET }));
+  const bankById = new Map(bank.map((set) => [set.id, set]));
+  const merged = INSIGHTS_LEAD_DATA_EVAL_SETS.map((ported) => {
+    const extra = bankById.get(ported.id);
+    if (!extra) return ported;
+    const held = new Set(ported.cases.map((evalCase) => evalCase.id));
+    return {
+      ...ported,
+      cases: [
+        ...ported.cases,
+        ...extra.cases.filter((evalCase) => !held.has(evalCase.id)),
+      ],
+    };
+  });
+  const portedIds = new Set(INSIGHTS_LEAD_DATA_EVAL_SETS.map((set) => set.id));
+  return [...merged, ...bank.filter((set) => !portedIds.has(set.id))];
+}
+
 export const EVAL_SETS: AssistantEvalSet[] = [
-  ...INSIGHTS_LEAD_DATA_EVAL_SETS,
+  ...insightsLeadDataSets(),
   INSIGHTS_ANALYST_EDGE_EVAL_SET,
   INSIGHTS_ANALYST_RETAIL_EVAL_SET,
   INSIGHTS_ANALYST_EVAL_SET,
   QUERY_EXPLAINER_EVAL_SET,
+  ...QUERY_EXPLAINER_TRAP_EVAL_SETS,
   RESULT_EXPLORER_EVAL_SET,
   RESULT_EXPLORER_EDGE_EVAL_SET,
-  BI_ANALYST_EVAL_SET,
+  ...BI_ANALYST_EVAL_SETS,
   AVERY_EVAL_SET,
   INSIGHTS_LEAD_EVAL_SET,
   DATA_READINESS_ASSESSOR_EVAL_SET,
+  ...DATA_READINESS_ASSESSOR_TRAP_SETS,
+  MATRIX_EXPLAIN_EVAL_SET,
+  MATRIX_READINESS_EVAL_SET,
+  MATRIX_TRAPS_EVAL_SET,
 ];
 
 /** The registry key a set runs on. */
@@ -158,8 +228,19 @@ export function evalTargetFor(
 export function evalTargetOf(targetId: string, agentKey: string): EvalTarget {
   const factory = EVAL_TARGET_FACTORIES[targetId];
   if (factory) return factory(setsOfTarget(targetId));
-  if (agentKey === INSIGHTS_ANALYST_EVAL_AGENT_KEY)
-    return insightsAnalystEvalTarget();
+  // Insights Analyst runs his own sets and `matrix-traps` on his turn, and
+  // any other set `EVAL_TARGET=insights-analyst` puts to him (agents.md 8.1).
+  if (agentKey === INSIGHTS_ANALYST_EVAL_AGENT_KEY) {
+    const own = insightsAnalystEvalTarget();
+    const ownIds = new Set(own.sets.map((set) => set.id));
+    return {
+      ...own,
+      sets: [
+        ...own.sets,
+        ...setsOfTarget(targetId).filter((set) => !ownIds.has(set.id)),
+      ],
+    };
+  }
   if (agentKey === QUERY_EXPLAINER_EVAL_AGENT_KEY)
     return queryExplainerEvalTarget();
   if (agentKey === RESULT_EXPLORER_EVAL_AGENT_KEY)

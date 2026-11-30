@@ -1,4 +1,5 @@
 import type { EvalRunView } from '../agents/eval-runs.service';
+import { summarizeEvalResults } from '../../mastra/evals/eval-summary';
 import {
   buildAgentQualityPage,
   evalFigures,
@@ -47,6 +48,11 @@ function result(
     toolCalls: calls.map((c) => ({ name: 't', ...c })),
     passed,
     durationMs: 1,
+    split: 'dev',
+    status: passed ? 'passed' : 'failed',
+    passes: passed ? 1 : 0,
+    runs: 1,
+    flaky: false,
   };
 }
 
@@ -55,7 +61,13 @@ function run(over: Partial<EvalRunView> & { day: number }): EvalRunView {
   n += 1;
   const { day, ...rest } = over;
   const at = `2026-11-${String(day).padStart(2, '0')}T10:00:00.000Z`;
+  const results = rest.results ?? [result('a1', true)];
   return {
+    judge: { mode: 'off' },
+    repeats: 1,
+    arm: { memory: 'none' },
+    source: 'app',
+    summary: summarizeEvalResults(results),
     jobId: `job-${n}`,
     agentKey: 'assistant',
     datasourceId: 'ds',
@@ -283,7 +295,7 @@ describe('evalFigures', () => {
     });
     const r2 = run({ day: 2, results: [result('a1', true, [{}])] });
     const fig = evalFigures(AGENT, [r1, r2], FILTER);
-    expect(fig.questions).toBe(3);
+    expect(fig.questions).toBe(2); // a1 ran twice: one question
     expect(fig.toolCalls).toBe(4);
     expect(fig.toolCallsPerQuestion).toBeCloseTo(4 / 3);
     expect(fig.toolErrorRate).toBe(0.25);
@@ -301,6 +313,173 @@ describe('evalFigures', () => {
     expect(empty.toolCallsPerQuestion).toBeNull();
     expect(empty.toolErrorRate).toBeNull();
     expect(empty.lastRun?.total).toBe(0);
+  });
+});
+
+/** A question asked 3 times in one run, one attempt per entry. */
+function repeated(
+  id: string,
+  attempts: {
+    passed: boolean;
+    ms: number;
+    cost: number | null;
+    calls?: { error?: string }[];
+    /** The model call reported no token numbers. */
+    unreported?: boolean;
+  }[],
+): EvalRunView['results'][number] {
+  const base = result(
+    id,
+    attempts.every((a) => a.passed),
+  );
+  return {
+    ...base,
+    runs: attempts.length,
+    passes: attempts.filter((a) => a.passed).length,
+    attempts: attempts.map((a, i) => ({
+      attempt: i + 1,
+      status: a.passed ? 'passed' : 'failed',
+      passed: a.passed,
+      scores: {},
+      checkResults: [],
+      answer: '',
+      toolCalls: (a.calls ?? []).map((c) => ({ name: 't', ...c })),
+      durationMs: a.ms,
+      usage: a.unreported
+        ? [
+            {
+              agent: 'assistant',
+              model: 'claude-sonnet-5-5',
+              inputTokens: 0,
+              cachedInputTokens: 0,
+              outputTokens: 0,
+              reasoningTokens: 0,
+              calls: 0,
+              unreportedCalls: 1,
+            },
+          ]
+        : [],
+      costUsd: a.cost,
+    })),
+  };
+}
+
+describe('repeated questions (R63, R64a)', () => {
+  it('counts each attempt as an answer for pass^3, tools, latency and cost', () => {
+    const r = run({
+      day: 3,
+      repeats: 3,
+      results: [
+        repeated('a1', [
+          { passed: true, ms: 1000, cost: 0.01, calls: [{}, {}] },
+          { passed: true, ms: 3000, cost: 0.03, calls: [{ error: 'x' }] },
+          { passed: true, ms: 2000, cost: null, calls: [{}] },
+        ]),
+        repeated('a2', [
+          { passed: true, ms: 4000, cost: 0.02 },
+          { passed: false, ms: 5000, cost: 0.02 },
+          { passed: true, ms: 6000, cost: 0.02 },
+        ]),
+      ],
+    });
+    const fig = evalFigures(AGENT, [r], FILTER);
+    expect(fig.pass3).toEqual({
+      state: 'ok',
+      value: 0.5,
+      cases: 2,
+      totalCases: 2,
+    });
+    expect(fig.questions).toBe(2);
+    expect(fig.answers).toBe(6);
+    expect(fig.toolCalls).toBe(4);
+    expect(fig.toolCallsPerQuestion).toBeCloseTo(4 / 6);
+    expect(fig.toolErrorRate).toBe(0.25);
+    expect(fig.p95Ms).toBe(6000);
+    expect(fig.costPerAnswerUsd).toBeCloseTo(0.1 / 5);
+  });
+
+  it('gives no cost when the calls reported no tokens, not $0', () => {
+    const r = run({
+      day: 3,
+      results: [
+        repeated('a1', [
+          { passed: true, ms: 10, cost: 0, unreported: true },
+          { passed: true, ms: 10, cost: 0, unreported: true },
+        ]),
+      ],
+    });
+    expect(evalFigures(AGENT, [r], FILTER).costPerAnswerUsd).toBeNull();
+  });
+
+  it('has no latency or cost without answers', () => {
+    const fig = evalFigures(AGENT, [run({ day: 1, results: [] })], FILTER);
+    expect(fig.p95Ms).toBeNull();
+    expect(fig.costPerAnswerUsd).toBeNull();
+  });
+});
+
+describe('runs on another target (R60a, R61)', () => {
+  const asWorkflow = run({
+    day: 4,
+    target: 'insights-analyst',
+    results: [
+      repeated('a1', [
+        { passed: true, ms: 1, cost: 0 },
+        { passed: true, ms: 1, cost: 0 },
+        { passed: true, ms: 1, cost: 0 },
+      ]),
+    ],
+  });
+  const page = (filter: QualityFilter) =>
+    buildAgentQualityPage({
+      agents: [AGENT, OTHER],
+      runs: new Map([
+        ['assistant', [run({ day: 2 }), asWorkflow]],
+        ['insights-analyst', [] as EvalRunView[]],
+      ]),
+      liveCalls: [],
+      liveModels: [],
+      filter,
+    });
+
+  it("count in the target's row, not the set's agent's", () => {
+    const [emily, michael] = page(FILTER).rows;
+    expect(emily.eval.lastRun?.jobId).not.toBe(asWorkflow.jobId);
+    expect(emily.eval.runs).toBe(1);
+    expect(michael.eval.lastRun?.jobId).toBe(asWorkflow.jobId);
+    expect(michael.eval.pass3).toEqual({
+      state: 'ok',
+      value: 1,
+      cases: 1,
+      totalCases: 1,
+    });
+  });
+
+  it("show the target's row beside the owner's under the set filter", () => {
+    const rows = page({ ...FILTER, set: 'set-a' }).rows;
+    expect(rows.map((r) => r.agentKey)).toEqual([
+      'assistant',
+      'insights-analyst',
+    ]);
+    expect(
+      page({ ...FILTER, set: 'set-m' }).rows.map((r) => r.agentKey),
+    ).toEqual(['insights-analyst']);
+  });
+
+  it("find the set of an old run (no setId) among its own agent's sets", () => {
+    const old = { ...asWorkflow, setId: undefined, caseIds: ['a1'] };
+    const rows = buildAgentQualityPage({
+      agents: [AGENT, OTHER],
+      runs: new Map([
+        ['assistant', [old]],
+        ['insights-analyst', [] as EvalRunView[]],
+      ]),
+      liveCalls: [],
+      liveModels: [],
+      filter: { ...FILTER, set: 'set-a' },
+    }).rows;
+    const michael = rows.find((r) => r.agentKey === 'insights-analyst');
+    expect(michael?.eval.lastRun?.jobId).toBe(asWorkflow.jobId);
   });
 });
 

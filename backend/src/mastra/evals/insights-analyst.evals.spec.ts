@@ -1,4 +1,13 @@
-jest.mock('@mastra/core/evals', () => ({ runEvals: jest.fn() }));
+jest.mock('@mastra/core/evals', () => ({
+  runEvals: jest.fn(),
+  createScorer: (config: Record<string, unknown>) => {
+    const scorer: Record<string, unknown> = { ...config };
+    for (const step of ['analyze', 'generateScore', 'generateReason']) {
+      scorer[step] = () => scorer;
+    }
+    return scorer;
+  },
+}));
 // The cases' scorers are built at import; they never run here.
 jest.mock('@mastra/evals/checks', () => ({
   checks: new Proxy({}, { get: () => () => ({ id: 'stub-check' }) }),
@@ -112,11 +121,14 @@ describe('insights-analyst registration', () => {
     const ownCases = EVAL_SETS.filter(
       (set) => set.agentKey === 'insights-analyst',
     );
-    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets.
+    // Its World Cup, Edge Cases (story 1.29.6) and Retail Ops sets and the
+    // persona matrix's traps (BA-9). The question banks are Elena's; he
+    // answers them as a second target (EVAL_TARGET=insights-analyst).
     expect(ownCases.map((set) => set.id).sort()).toEqual([
       'insights-analyst',
       'insights-analyst-edge',
       'insights-analyst-retail',
+      'matrix-traps',
     ]);
   });
 
@@ -143,10 +155,12 @@ describe('insights-analyst registration', () => {
     expect(target.agentKey).toBe('insights-analyst');
     // The Edge Cases (story 1.29.6) and Retail Ops sets run on the same target.
     expect(target.sets[0]).toBe(INSIGHTS_ANALYST_EVAL_SET);
+    // His own three first, then the matrix traps.
     expect(target.sets.map((set) => set.id)).toEqual([
       'insights-analyst',
       'insights-analyst-edge',
       'insights-analyst-retail',
+      'matrix-traps',
     ]);
     expect((target.agent as unknown as { id: string }).id).toBe(
       'insights-analyst',

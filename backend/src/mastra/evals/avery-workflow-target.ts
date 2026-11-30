@@ -7,8 +7,17 @@ import type {
   EvalRawToolCall,
   EvalTarget,
 } from './assistant.evals';
-import { EVAL_DETAILS_KEY, type EvalRunDetails } from './eval-details';
+import {
+  EVAL_DETAILS_KEY,
+  type EvalRunDetails,
+  type EvalRunRecord,
+} from './eval-details';
 import { answerResult } from './query-explainer-eval-answer';
+import {
+  runInvocations,
+  waitingOutcome,
+  withRunTurn,
+} from './run-target-scoring';
 
 /**
  * The `avery-michael-workflow` eval target (agents.md 8.1, 5.23): every case
@@ -340,12 +349,28 @@ export function averyRawToolCalls(view: AveryRunView): EvalRawToolCall[] {
   }));
 }
 
-/** The view as an agent result: the shape `runAssistantEvalCase` reads. */
-export function averyTargetResult(input: unknown, view: AveryRunView) {
+/**
+ * The view as an agent result: the shape `runAssistantEvalCase` reads.
+ * `records` are the stored answer's query rows (the step keeps only
+ * Michael's row counts): the result-set check compares them with a
+ * question-bank case's `expectedSql`, and the scored message carries every
+ * call with them and her wait, so the bank's deterministic checks
+ * (`numbersGrounded`, `calledTool`, `askedClarification`, …) read the run
+ * as they read Elena's.
+ */
+export function averyTargetResult(
+  input: unknown,
+  view: AveryRunView,
+  records: EvalRunRecord[] = [],
+) {
   const raw = averyRawToolCalls(view);
   const ids = raw.map((_call, index) => `avery-run-call-${index + 1}`);
   return {
-    ...answerResult(input, averyScoredAnswer(view)),
+    ...withRunTurn(
+      answerResult(input, averyScoredAnswer(view)),
+      runInvocations(view.calls, records, 'avery-run-call'),
+      waitingOutcome(view.waitingFor),
+    ),
     steps: [
       {
         toolCalls: raw.map((call, index) => ({
@@ -364,7 +389,7 @@ export function averyTargetResult(input: unknown, view: AveryRunView) {
         })),
       },
     ],
-    [EVAL_DETAILS_KEY]: { output: view } satisfies EvalRunDetails,
+    [EVAL_DETAILS_KEY]: { output: view, records } satisfies EvalRunDetails,
   };
 }
 
@@ -393,7 +418,11 @@ export function averyWorkflowTurnAgent(
       datasets,
     });
     try {
-      return averyTargetResult(input, averyRunView(run));
+      return averyTargetResult(
+        input,
+        averyRunView(run),
+        run.answer?.data ?? [],
+      );
     } finally {
       await runs.remove(run.id).catch(() => undefined);
     }

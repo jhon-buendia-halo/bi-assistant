@@ -6,10 +6,14 @@ import {
   biaSeedDraft,
 } from './bi-analyst.evals';
 import {
+  hasColumnTotal,
   hasSelectFilterOn,
   judgeSubmission,
   keepsWidgetIds,
+  limitsDistinct,
+  noAveragedAverages,
   noBindingErrors,
+  profileRows,
   rowsAtLeast,
   slicesBy,
   submitAccepted,
@@ -35,6 +39,8 @@ function accepted(patch: Partial<AcceptedDashboard> = {}): AcceptedDashboard {
     sql: BIA_SEED_SQL,
     rowCount: 120,
     columns: SEED_COLUMNS,
+    totals: {},
+    distinct: {},
     ...patch,
   };
 }
@@ -182,15 +188,21 @@ describe('judgeSubmission', () => {
     expect(
       judgeSubmission(biaSeedDraft(), {
         columns: SEED_COLUMNS,
-        rows: new Array(5000).fill({}),
+        rows: new Array<Record<string, unknown>>(5000).fill({}),
       }),
-    ).toEqual({ accepted: true, rowCount: 5000, columns: SEED_COLUMNS });
+    ).toEqual({
+      accepted: true,
+      rowCount: 5000,
+      columns: SEED_COLUMNS,
+      totals: {},
+      distinct: {},
+    });
   });
 
   it('rejects more than 5000 rows', () => {
     const verdict = judgeSubmission(biaSeedDraft(), {
       columns: SEED_COLUMNS,
-      rows: new Array(5001).fill({}),
+      rows: new Array<Record<string, unknown>>(5001).fill({}),
     });
     expect(verdict).toMatchObject({ accepted: false });
     expect(JSON.stringify(verdict)).toContain('5000');
@@ -232,6 +244,8 @@ describe('evalDashboardRuntime', () => {
       accepted: true,
       rowCount: 2,
       columns: SEED_COLUMNS,
+      totals: {},
+      distinct: {},
     });
     expect(run.submissions).toBe(1);
     expect(run.accepted?.rowCount).toBe(2);
@@ -257,11 +271,12 @@ describe('evalDashboardRuntime', () => {
 });
 
 describe('BI_ANALYST_EVAL_CASES', () => {
-  it('are three, prefixed bia-, with code checks only', () => {
+  it('start with the three plain cases, prefixed bia-, with code checks only', () => {
     expect(BI_ANALYST_EVAL_CASES.map((c) => c.id)).toEqual([
       'bia-goals-by-team-tournament',
       'bia-evolve-stage-filter',
       'bia-es-goles-por-equipo',
+      'bia-wc-goals-per-match-by-stage',
     ]);
     for (const c of BI_ANALYST_EVAL_CASES) {
       expect(c.judgeRubric).toBeUndefined();
@@ -277,5 +292,60 @@ describe('BI_ANALYST_EVAL_CASES', () => {
         .filter(Boolean);
     expect(runAll(withStage())).toEqual([]);
     expect(runAll(accepted())).toHaveLength(1);
+  });
+});
+
+describe('profileRows', () => {
+  it('sums numeric columns (also numeric text) and counts distinct text', () => {
+    const profile = profileRows(
+      ['status', 'amount', 'n', 'empty'],
+      [
+        { status: 'open', amount: '10.50', n: 1, empty: null },
+        { status: 'Open ', amount: '4.50', n: 2, empty: null },
+        { status: 'open', amount: null, n: 3, empty: null },
+      ],
+    );
+    expect(profile.totals).toEqual({ amount: 15, n: 6 });
+    expect(profile.distinct).toEqual({ status: 2 });
+  });
+});
+
+describe('the trap checks', () => {
+  it('hasColumnTotal passes on a listed figure and names the sums it found', async () => {
+    const check = hasColumnTotal(/billed/i, [246596400, 2465964]);
+    expect(
+      await verdict(check, accepted({ totals: { billed_cents: 246596400 } })),
+    ).toBeUndefined();
+    expect(
+      await verdict(check, accepted({ totals: { billed_cents: 253545000 } })),
+    ).toContain('billed_cents=253545000');
+    expect(await verdict(check, accepted({ totals: { other: 1 } }))).toContain(
+      'no numeric column matching',
+    );
+  });
+
+  it('limitsDistinct fails on unfolded labels', async () => {
+    const check = limitsDistinct(/status/i, 4);
+    expect(
+      await verdict(check, accepted({ distinct: { status: 4 } })),
+    ).toBeUndefined();
+    expect(
+      await verdict(check, accepted({ distinct: { status: 6 } })),
+    ).toContain('status=6');
+    expect(await verdict(check, accepted())).toContain('no text column');
+  });
+
+  it('noAveragedAverages fails on an avg of a ratio column only', async () => {
+    const check = noAveragedAverages();
+    const draft = biaSeedDraft();
+    expect(await verdict(check, accepted({ draft }))).toBeUndefined();
+    draft.widgets[0].measures[0] = {
+      ...draft.widgets[0].measures[0],
+      column: 'goals_per_match',
+      aggregation: 'avg',
+    };
+    expect(await verdict(check, accepted({ draft }))).toContain(
+      'avg of goals_per_match',
+    );
   });
 });

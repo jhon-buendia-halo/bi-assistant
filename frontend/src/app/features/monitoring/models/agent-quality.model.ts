@@ -47,9 +47,15 @@ export interface AgentQualityEval {
   lastRun: { jobId: string; at: string; passed: number; total: number } | null;
   pass3: QualityPass3 | null;
   questions: number;
+  /** Each attempt of a repeated question is one answer. */
+  answers: number;
   toolCalls: number;
   toolCallsPerQuestion: number | null;
   toolErrorRate: number | null;
+  /** p95 wall time of the answers (eval runs). */
+  p95Ms: number | null;
+  /** Mean cost of the priced answers (eval runs). */
+  costPerAnswerUsd: number | null;
 }
 
 export interface AgentQualityLive {
@@ -128,9 +134,22 @@ export const TONE_CHIPS: Record<QualityTone, string> = {
   danger: 'chip-danger',
 };
 
-/** "7/9 · 78%". */
-export function formatPassRate(passed: number, total: number): string {
-  return `${passed}/${total} · ${Math.round((100 * passed) / total)}%`;
+/** "414 questions · 1,242 answers". */
+export function formatVolume(questions: number, answers: number): string {
+  const n = (count: number, one: string) =>
+    `${count.toLocaleString('en-US')} ${one}${count === 1 ? '' : 's'}`;
+  return `${n(questions, 'question')} · ${n(answers, 'answer')}`;
+}
+
+/** "312 of 414 right", plus how many still need runs: "4 of 8 right, 2 need more runs". */
+export function formatPass3Count(
+  value: number,
+  cases: number,
+  totalCases: number,
+): string {
+  const right = Math.round(value * cases);
+  const missing = totalCases - cases;
+  return `${right.toLocaleString('en-US')} of ${cases.toLocaleString('en-US')} right${missing > 0 ? `, ${missing.toLocaleString('en-US')} need more runs` : ''}`;
 }
 
 /** "83%". */

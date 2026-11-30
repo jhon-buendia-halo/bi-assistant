@@ -36,7 +36,7 @@ import {
 
 /**
  * The left conversations panel of an agent's conversation (ui.md 4.5.12,
- * agents-evals R115): a 56 px strip by default, 272 px expanded, pushing the
+ * agents-evals R267): a 56 px strip by default, 272 px expanded, pushing the
  * chat. Its state is kept on this computer for every agent; first visit is
  * collapsed. Opening the dashboard panel collapses it without saving.
  */

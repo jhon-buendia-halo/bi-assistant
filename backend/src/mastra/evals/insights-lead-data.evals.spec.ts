@@ -5,6 +5,14 @@
 // port is checked against what it replaced. The cases run here on her real
 // target over a stand-in run service: no model, engine or store is used.
 jest.mock('@mastra/core/evals', () => ({
+  // The question bank files' checks are wrapped with it when the sets load.
+  createScorer: (config: Record<string, unknown>) => {
+    const scorer: Record<string, unknown> = { ...config };
+    for (const step of ['analyze', 'generateScore', 'generateReason']) {
+      scorer[step] = () => scorer;
+    }
+    return scorer;
+  },
   // As Mastra's runEvals: one generate of the target, then the item callback.
   runEvals: jest.fn(
     async (config: {
@@ -163,6 +171,13 @@ function asks(evalCase: BaseCase): boolean {
   );
 }
 
+/** The set of that id as the suite registers it (merged with the bank's). */
+function registeredSet(id: string): AssistantEvalSet {
+  const set = EVAL_SETS.find((s) => s.id === id);
+  if (!set) throw new Error(`no registered set ${id}`);
+  return set;
+}
+
 function portedSet(id: string): AssistantEvalSet {
   const set = INSIGHTS_LEAD_DATA_EVAL_SETS.find((s) => s.id === id);
   if (!set) throw new Error(`no ported set ${id}`);
@@ -175,14 +190,39 @@ describe('the ported data sets: what they hold', () => {
       PORTED_SET_IDS,
     );
     for (const set of INSIGHTS_LEAD_DATA_EVAL_SETS) {
-      expect(EVAL_SETS).toContain(set);
-      expect(set.agentKey).toBe(INSIGHTS_LEAD_AGENT_KEY);
-      expect(set.target).toBe(INSIGHTS_LEAD_EVAL_TARGET);
-      expect(set.fixtureId).toBe(
+      const registered = registeredSet(set.id);
+      expect(registered.agentKey).toBe(INSIGHTS_LEAD_AGENT_KEY);
+      expect(registered.target).toBe(INSIGHTS_LEAD_EVAL_TARGET);
+      expect(registered.fixtureId).toBe(
         base.sets.find((baseSet) => baseSet.id === set.id)?.fixtureId,
       );
-      expect(setsOfTarget(INSIGHTS_LEAD_EVAL_TARGET)).toContain(set);
+      expect(setsOfTarget(INSIGHTS_LEAD_EVAL_TARGET)).toContain(registered);
     }
+  });
+
+  it('are merged with the question bank set of the same id: hers first, then every bank question she lacks', () => {
+    // A shared id is the same question: her case is the one kept.
+    const sizes = Object.fromEntries(
+      INSIGHTS_LEAD_DATA_EVAL_SETS.map((set) => [
+        set.id,
+        registeredSet(set.id).cases.length,
+      ]),
+    );
+    expect(sizes).toEqual({
+      'world-cup': 60,
+      'world-cup-excel': 8,
+      'world-cup-rest': 60,
+      'formula-1': 9,
+    });
+    for (const set of INSIGHTS_LEAD_DATA_EVAL_SETS) {
+      const registered = registeredSet(set.id);
+      expect(registered.name).toBe(set.name);
+      expect(registered.cases.slice(0, set.cases.length)).toEqual(set.cases);
+    }
+    // A bank question of World Cup her port does not hold.
+    expect(
+      registeredSet('world-cup').cases.map((evalCase) => evalCase.id),
+    ).toContain('argentina-penalties-2022');
   });
 
   it('keep every base case but the dropped ones, by the same ids and in the same order', () => {
@@ -307,7 +347,7 @@ describe('the ported data sets: they run on her target', () => {
     for (const set of INSIGHTS_LEAD_DATA_EVAL_SETS) {
       const target = evalTargetFor(INSIGHTS_LEAD_AGENT_KEY, [set.cases[0].id]);
       expect(target.agentKey).toBe(INSIGHTS_LEAD_AGENT_KEY);
-      expect(target.sets).toContain(set);
+      expect(target.sets).toContain(registeredSet(set.id));
       expect(target.sendsKnowledge).toBe(false);
     }
   });
@@ -372,6 +412,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('champion-2022'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(
@@ -426,6 +469,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('rest-champion-2022'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(
@@ -449,6 +495,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('ambiguous-best-team'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(
@@ -484,6 +533,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('f1-ambiguous-dominant-driver'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(
@@ -529,6 +581,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('schema-discovery'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(result.checkResults.filter((check) => !check.passed)).toEqual([]);
@@ -556,6 +611,9 @@ describe('the ported data sets: they run on her target', () => {
       evalCase('ambiguous-best-team'),
       datasets,
       target,
+      undefined,
+      // The judge reads these cases (off unless a run turns it on, R144).
+      { mode: 'on' },
     );
 
     expect(

@@ -2,8 +2,9 @@ import {
   EMPTY_QUALITY_FILTERS,
   formatErrorRate,
   formatLastEval,
-  formatPassRate,
+  formatPass3Count,
   formatPerQuestion,
+  formatVolume,
   qualityRangeStart,
   qualityTone,
   toQualityQuery,
@@ -43,7 +44,10 @@ describe('agent quality model', () => {
   });
 
   it('formats figures', () => {
-    expect(formatPassRate(7, 9)).toBe('7/9 · 78%');
+    expect(formatVolume(414, 1242)).toBe('414 questions · 1,242 answers');
+    expect(formatVolume(1, 1)).toBe('1 question · 1 answer');
+    expect(formatPass3Count(0.7536, 414, 414)).toBe('312 of 414 right');
+    expect(formatPass3Count(0.5, 8, 10)).toBe('4 of 8 right, 2 need more runs');
     expect(formatPerQuestion(2.345)).toBe('2.3');
     expect(formatPerQuestion(null)).toBe('—');
     expect(formatErrorRate(0.125)).toBe('12.5 %');

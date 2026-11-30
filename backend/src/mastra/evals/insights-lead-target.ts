@@ -22,6 +22,11 @@ import {
   type EvalRunRecord,
 } from './eval-details';
 import { answerResult } from './query-explainer-eval-answer';
+import {
+  runInvocations,
+  waitingOutcome,
+  withRunTurn,
+} from './run-target-scoring';
 
 /**
  * The `insights-lead` eval target (agents.md 8.1, plan Elena 5): every case
@@ -199,7 +204,14 @@ export function insightsLeadTargetResult(
   const raw = insightsLeadRawToolCalls(view);
   const ids = raw.map((_call, index) => `insights-lead-run-call-${index + 1}`);
   return {
-    ...answerResult(input, insightsLeadScoredAnswer(view)),
+    // The scored message carries her calls and her wait, which the
+    // deterministic checks read (`checks/turn.ts`); her own sets' custom
+    // checks read `evalDetails` and are unaffected.
+    ...withRunTurn(
+      answerResult(input, insightsLeadScoredAnswer(view)),
+      runInvocations(view.calls, records, 'insights-lead-run-call'),
+      waitingOutcome(view.waitingFor),
+    ),
     steps: [
       {
         toolCalls: raw.map((call, index) => ({

@@ -37,7 +37,7 @@ export class AgentsNavState {
   }
 
   /**
-   * A conversation with a built-in conversational agent (agents-evals R115):
+   * A conversation with a built-in conversational agent (agents-evals R267):
    * Ask <name> on its page opens a new one (no run); a run of its binding
    * from Runs opens that conversation.
    */

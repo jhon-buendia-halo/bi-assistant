@@ -32,8 +32,11 @@ function row(
       pass3: { state: 'ok', value: 0.5, cases: 8, totalCases: 10 },
       questions: 30,
       toolCalls: 75,
+      answers: 30,
       toolCallsPerQuestion: 2.5,
       toolErrorRate: 0.04,
+      p95Ms: 42100,
+      costPerAnswerUsd: 0.0871,
     },
     live: { calls: 12, p95Ms: 17300, pricedCalls: 12, costPerCallUsd: 0.0213 },
     ...extra,
@@ -123,13 +126,16 @@ describe('AgentQualityPage', () => {
     expect(byId('agent-quality-row-assistant')!.textContent).toContain(
       'Data analyst',
     );
-    expect(text('agent-quality-pass-assistant')).toBe('9/10 · 90%');
-    expect(
-      byId('agent-quality-pass-assistant')!.querySelector('.chip-warning'),
-    ).not.toBeNull();
-    expect(text('agent-quality-pass3-assistant')).toBe('50% (8 of 10)');
+    expect(text('agent-quality-pass-assistant')).toBe(
+      '30 questions · 30 answers',
+    );
+    expect(text('agent-quality-pass3-assistant')).toBe(
+      '50% 4 of 8 right, 2 need more runs',
+    );
     expect(text('agent-quality-tools-assistant')).toBe('2.5');
     expect(text('agent-quality-tool-errors-assistant')).toBe('4.0 %');
+    expect(text('agent-quality-eval-p95-assistant')).toBe('42.1 s');
+    expect(text('agent-quality-eval-cost-assistant')).toBe('$0.0871');
     expect(text('agent-quality-p95-assistant')).toBe('17.3 s');
     expect(text('agent-quality-cost-assistant')).toBe('$0.0213');
     expect(text('agent-quality-last-assistant')).toBe('Nov 21');
@@ -215,9 +221,9 @@ describe('AgentQualityPage', () => {
       ]),
     );
     const cell = (k: string) => byId(`agent-quality-pass3-${k}`)!;
-    expect(cell('full').textContent!.trim()).toBe('100%');
+    expect(text('agent-quality-pass3-full')).toBe('100% 10 of 10 right');
     expect(cell('full').querySelector('.chip-success')).not.toBeNull();
-    expect(cell('full').textContent).not.toContain(' of ');
+    expect(cell('full').textContent).not.toContain('need more runs');
     expect(cell('low').querySelector('.chip-danger')).not.toBeNull();
     expect(text('agent-quality-pass3-needs')).toBe('needs 3 runs (1 of 3)');
     expect(text('agent-quality-pass3-unk')).toBe('—');
