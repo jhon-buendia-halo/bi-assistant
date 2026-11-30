@@ -194,7 +194,8 @@
         {
           "type": "matches",
           "args": {
-            "pattern": "partially[ _]received"
+            "pattern": "partially[ _]received",
+            "flags": "i"
           },
           "criterion": "G1"
         },
@@ -539,12 +540,20 @@
       ],
       "question": "What share of the receipts we took in during 2025 failed inspection, as a percentage?",
       "intent": "PENDING receipts have not been inspected yet — they are neither passes nor failures and belong out of the denominator.",
-      "notes": "Of the 942 receipts on non-test POs received in 2025, 646 PASSED, 144 FAILED and 152 are still PENDING (16.1%). A PENDING receipt accepts 0 units until it is inspected, but that is not a failure. The failure rate over inspected receipts is 144 / 790 = 18.23%; dividing by every receipt gives 15.29%. Verified against the live fixture 2026-09-28 (seed 20260928, psql): 1 row — 18.23, with the dataset's default filter dropping receipts on test POs. A unit-weighted rejection share (rejected units over inspected units, 7.13%) answers a different question — this one counts receipts. Trap: trapSql keeps PENDING receipts in the denominator and returns 15.29 (differs). The rate is checked by the result set; the text check asks the answer to say how pending (uninspected) receipts were treated.\n\nTrap query (must return different rows): SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE receipt.qc_status = 'FAILED') / COUNT(*), 2) AS failure_rate_pct FROM supply_chain.receipts receipt JOIN supply_chain.shipments shipment ON shipment.id = receipt.shipment_id JOIN supply_chain.purchase_orders po ON po.id = shipment.po_id WHERE po.is_test = false AND receipt.received_on >= DATE '2025-01-01' AND receipt.received_on < DATE '2026-01-01'\n\nMoved from feat/engine-eval-loop (branch category quality-filter, provenance model-drafted-verified).",
+      "notes": "Of the 942 receipts on non-test POs received in 2025, 646 PASSED, 144 FAILED and 152 are still PENDING (16.1%). A PENDING receipt accepts 0 units until it is inspected, but that is not a failure. The failure rate over inspected receipts is 144 / 790 = 18.23%; dividing by every receipt gives 15.29%. Verified against the live fixture 2026-09-28 (seed 20260928, psql): 1 row — 18.23, with the dataset's default filter dropping receipts on test POs. A unit-weighted rejection share (rejected units over inspected units, 7.13%) answers a different question — this one counts receipts. Trap: trapSql keeps PENDING receipts in the denominator and returns 15.29 (differs). The rate is checked by the result set; the text check asks the answer to say how pending (uninspected) receipts were treated, and a second text check fails an answer that leads with the trap's 15.3% (the result set alone passes it when a side query also returned 18.23).\n\nTrap query (must return different rows): SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE receipt.qc_status = 'FAILED') / COUNT(*), 2) AS failure_rate_pct FROM supply_chain.receipts receipt JOIN supply_chain.shipments shipment ON shipment.id = receipt.shipment_id JOIN supply_chain.purchase_orders po ON po.id = shipment.po_id WHERE po.is_test = false AND receipt.received_on >= DATE '2025-01-01' AND receipt.received_on < DATE '2026-01-01'\n\nMoved from feat/engine-eval-loop (branch category quality-filter, provenance model-drafted-verified).",
       "checks": [
         {
           "type": "matches",
           "args": {
-            "pattern": "pending|not yet inspected|uninspected|awaiting"
+            "pattern": "pending|not yet inspected|uninspected|awaiting",
+            "flags": "i"
+          },
+          "criterion": "G1"
+        },
+        {
+          "type": "notMatches",
+          "args": {
+            "pattern": "^\\W*15\\.(?:29|3)\\b"
           },
           "criterion": "G1"
         },

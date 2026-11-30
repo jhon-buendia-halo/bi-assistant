@@ -932,7 +932,8 @@
         {
           "type": "matches",
           "args": {
-            "pattern": "overturn"
+            "pattern": "overturn",
+            "flags": "i"
           },
           "criterion": "G1"
         },
